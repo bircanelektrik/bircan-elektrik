@@ -79,3 +79,12 @@
  #app .farm-return{margin-bottom:14px}
  #app .solution-copy strong{font-size:clamp(17px,5.1vw,22px)}
 }
+
+@media screen and (min-width:801px) and (min-aspect-ratio:7/10), screen and (min-width:1101px){
+ #app .sulama-detay .sd-body table.result-rows{
+  width:100%;min-width:0;table-layout:auto;font-size:14px;
+ }
+ #app .sulama-detay table.result-rows :is(th,td){
+  overflow-wrap:normal;word-break:normal;white-space:normal;padding:8px 6px;
+ }
+}

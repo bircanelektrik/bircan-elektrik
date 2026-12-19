@@ -38,3 +38,28 @@
   }).observe(report,{childList:true});
  }
 })();
+
+// Keep each result value paired with its own column heading on narrow screens.
+// Reapply when a new estimate or a different scenario replaces the report.
+(()=>{
+ const app=document.getElementById('app');
+ if(!app)return;
+ function labelTables(){
+  for(const table of app.querySelectorAll('.sd-scroll table,table.cmp-tbl,table.mini')){
+   const labels=Array.from(table.tHead?.rows[0]?.cells||[],cell=>cell.textContent.trim());
+   if(!labels.length&&!table.matches('.mini'))continue;
+   table.classList.add('result-rows');
+   for(const body of table.tBodies)for(const row of body.rows){
+    if(row.cells.length<2)continue;
+    for(const cell of row.cells){
+     if(cell.cellIndex===0||!labels.length||labels.length===2)continue;
+     cell.dataset.field=labels[cell.cellIndex]||'';
+    }
+   }
+  }
+ }
+ labelTables();
+ new MutationObserver(changes=>{
+  if(changes.some(c=>Array.from(c.addedNodes).some(n=>n.nodeType===1&&(n.matches('table,tbody,tr,td,th')||n.querySelector('table')))))labelTables();
+ }).observe(app,{subtree:true,childList:true});
+})();
