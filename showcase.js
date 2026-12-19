@@ -124,6 +124,7 @@ function evTour(){
  ['H1','Besleme hattı','Pano ile park yeri arasındaki mesafe, geçişler ve montaj yüzeyi kablo güzergâhını ve uygulama maliyetini etkiler.','charge:2'],
  ...isSatiri('A5'),
  [null,'Prizli şarj panosu','Bu uygulamada şarj prizini ve koruma elemanlarını aynı panoya yerleştirdik. Kapağı açtığınızda hem prize hem de sigortalara erişebilirsiniz.','saha-sarj-priz'],
+ ...isSatiri('A5','Sayaç Panoları','saha-ara-sayac','Şarj tüketimini ayrı izlemek','Şarj hattı için ayrı bir sayaç panosu hazırladık. Araç şarjında kullanılan elektrik bu sayaçtan takip edilebiliyor.'),
  [null,'Montaj kapsamı','Park yerinizin konumunu ve nasıl kullanacağınızı yazın. Cihazın ve seçeneklerin uyumu, sahayı gördükten sonra netleşir.','charge:3',null,fields]
  ],'Araç şarj altyapısı')
 }
@@ -142,12 +143,12 @@ const saha={
 };
 // V5: galerideki gerçek işi tek birincil hizmet sayfasına bağlar. Metin ve görsel galerinin kendisinden gelir (data/projeler.js, img/work-N).
 const isler={A3:'İstanbul TOKİ',A5:'22 kW Araç',C1:'Gerilim Koruma',A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D3:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
-function isSatiri(id,project=isler[id]){
+function isSatiri(id,project=isler[id],photo,title,copy){
  const list=window.BIRCAN_IMAGES?.projeler||[],i=project?list.findIndex(p=>p.baslik.startsWith(project)):-1;
  if(i<0)return [];
  const p=list[i];
  const description=id==='D2'?'Grobeton dökülmeden önce topraklama şeridini doğrudan toprağın üzerine serdik. Proje galerisinde temel donatısı içindeki uygulamayı da görebilirsiniz.':p.aciklama;
- return [[null,p.baslik,description,id==='A3'?'saha-tava-donus':p.cover,null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
+ return [[null,title||p.baslik,copy||description,photo||(id==='A3'?'saha-tava-donus':p.cover),null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
 }
 document.addEventListener('click',e=>{const l=e.target.closest?.('a[data-proje]');if(l)try{sessionStorage.setItem('bircanProje',l.dataset.proje)}catch(err){}});
 function shortTour(id){
@@ -164,7 +165,9 @@ function shortTour(id){
  return chapter([[null,first,selection,photoId],...(saha[id]||[]),
  ...(id==='A2'?[...isSatiri(id,'Mağaza Aydınlatması'),
  [null,'Sarkıtların yerleşimi','Bu mağazada sarkıtları sergilenen mobilyaların üzerine yerleştirdik. Tavandaki ray spotları ise ürünlere yönelttik.','saha-sarkit']]:[]),
- [link,title,example,secondFrame(id,link),tool],...isSatiri(id)],pages[id].title)
+ ...(id==='A2'?[[null,'Gömme spotların yerleşimi','Armatürler takılmadan önce tavandaki spot yuvalarının hizasını ve duvarlara olan mesafelerini kontrol ediyoruz.','saha-spot-yuva']]:[]),
+ [link,title,example,secondFrame(id,link),tool],...isSatiri(id),
+ ...(id==='D5'?isSatiri(id,'Çatı Hasarı',null,null,'Çatının uçmasıyla havai besleme kablosu zarar gördü. Hasarlı kabloyu yeniledik. Proje fotoğraflarında hattın çatıya girişini ve eski kablodaki hasarı görebilirsiniz.'):[])],pages[id].title)
 }
 function secondFrame(id,link){
  return ({A1:7,A2:'isik-4',A3:'v5-a3-makine-ikinci',A4:8,B1:12,B2:'field:1',B3:15,C1:17,C2:18,C3:16,C4:20,D1:'v5-d1-ikinci',D2:'v5-d2-ikinci',D3:'v5-d3-ikinci',D4:'v5-d4-ikinci',D5:'v5-d5-ikinci',E1:'v5-e1-ikinci',E2:'v5-e2-ikinci',F2:'v5-f2-ikinci',G1:'v5-g1-ikinci',G2:'v5-g2-ikinci',G3:'v5-g3-ikinci',G4:'field:0',G5:'v5-g5-ikinci',H1:4,H2:40,H3:41,H4:42})[id]

@@ -79,12 +79,10 @@ foto: https://i.ibb.co/p6LvvHfH/Whats-App-mage-2026-07-07-at-13-18-33-2.jpg
 
 ### Gerilim Koruma Rölesi Montajı
 kategori: konut
-etiket: Konut / Güvenlik
+etiket: Pano / Gerilim koruma
 yer: Yahyalı, Kayseri
-aciklama: Şebekedeki gerilim dalgalanmalarına ve faz-nötr arızalarına karşı cihazları koruyan gerilim koruma rölesi montajı.
-detay: Şebekede sizin kontrolünüz dışında sorunlar çıkabilir: faz-nötr dengesizliği, nötr veya faz kopması, trafo arızası, ani gerilim yükselmesi ya da düşük voltaj. Bunlar klima, kombi, buzdolabı, televizyon ve bilgisayar gibi cihazlarda ciddi hasara yol açabilir.
-detay: Gerilim koruma rölesi şebekeyi sürekli izler; gerilim güvenli sınırın dışına çıkınca enerjiyi keser, şebeke normale dönünce ayarlanan süre sonunda yeniden verir. Cihazlarınızı bu tür arızalardan korumaya yardımcı olur.
-ozellikler: Gerilim koruma rölesi, Gerilim kontrolü, Mal güvenliği, Tesisat revizyonu
+aciklama: Farklı panolarda gerilim koruma röleleri kullandık. İlk karede röle ve kontaktörün yan yana yerleşimi, diğer karelerde ayrı devreler için röleler ve dijital göstergeler görülüyor.
+ozellikler: Gerilim koruma rölesi, Kontaktör, Faz gerilimlerinin izlenmesi
 foto: https://i.ibb.co/DHDzyjFq/20260731-175330.jpg
 foto: https://i.ibb.co/965XGQX/20260806-012733.jpg
 
@@ -198,7 +196,7 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
  shots(projects[3],['lift'],true);
  shots(projects[5],['kutuphane','okuma','baffle']);
  shots(projects[6],['grobeton','serim','temel']);
- shots(projects[7],['role'],true);
+ shots(projects[7],['role-kontaktor','role','role-cift','role-ekran']);
  shots(projects[11],['kapi'],true);
  projects.splice(1,0,projects.splice(10,1)[0]);
  function add(baslik,kategori,etiket,aciklama,ozellikler,names){
@@ -209,4 +207,7 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
  add('22 kW Araç Şarj Panoları','saha','Araç şarj altyapısı','İki farklı şarj noktası için 22 kW panolar hazırladık. Bir uygulamada şarj cihazını pano içindeki prize bağladık. Diğerinde prizleri pano gövdesine monte ettik.',['Pano montajı','Şarj prizi'],['sarj','sarj-kapak','sarj-priz','sarj-baglanti','sarj-montaj']);
  add('Mağaza Aydınlatması','ticari','Aydınlatma','Mobilya sergilenen alanlarda yönlendirilebilir spotlar kullandık. Yemek masalarının üzerini farklı yüksekliklerdeki sarkıtlarla aydınlattık.',['Ray spot','Dekoratif sarkıt'],['magaza','sarkit','oturma','sarkit-detay','vitrin']);
  add('Manyetik Ray Aydınlatması','konut','Aydınlatma','Tavandaki iki paralel raya lineer armatürler yerleştirdik. Tavan çevresindeki dolaylı ışık, odanın kenarlarını aydınlatıyor.',['Manyetik ray','Lineer armatür'],['magnet','ray']);
+
+ add('Çatı Hasarı Sonrası Havai Hat Kablosu Değişimi','saha','Arıza ve onarım','Çatının uçmasıyla hasar gören havai besleme kablosunu yeniledik. İlk karede hattın çatıdaki bağlantı noktası, ikinci karede eski kablonun hasarlı bölümü görülüyor.',['Havai besleme hattı','Kablo değişimi'],['cati-besleme','kablo-hasar']);
+ add('Sayaç Panoları','saha','Enerji ölçümü','İlk uygulamada binanın dış cephesine sayaç panosu monte ettik. İkinci uygulamada araç şarjında tüketilen elektriği ayrı izlemek için ara sayaç kullandık.',['Dış cephe panosu','Ara sayaç'],['cephe-sayac','ara-sayac']);
 })();
