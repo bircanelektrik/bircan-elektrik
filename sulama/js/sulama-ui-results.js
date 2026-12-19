@@ -232,7 +232,7 @@ function renderCostLedger(cost,label,comparison){
   const detail = section=>viewRows(section).map(r=>{
     const i = r.rowIndex;
     if(r.section!==section) return '';
-    const price = n=>n==null?(r.awaiting?'Fiyat bekleniyor':'Teklif gerekli'):ledgerTl(n);
+    const price = n=>n==null?(r.ayriTeklif?'Ayrıca teklif alınız':(r.awaiting?'Fiyat bekleniyor':'Teklif gerekli')):ledgerTl(n);
     return '<tr><th scope="row">'+esc(r.name)+(firma&&r.spec?'<small class="row-spec">'+esc(r.spec)+'</small>':'')+(firma&&r.source?'<small><a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">'+esc(r.source)+'</a></small>':'')+(firma&&(r.priceSource||r.priceDate)?'<small class="price-meta">Liste/kaynak: <b>'+esc(r.priceSource||'belirtilmedi')+'</b> · Tarih: <b>'+esc(fmtPriceDate(r.priceDate))+'</b>'+(r.priceBase==='USD'?(/USD/.test(r.priceSource||'')?'':' · USD bazlı')+', güncel kurla TL gösterilir':'')+'</small>':'')+'</th><td>'+number(r.quantity)+'</td><td>'+esc(r.unit)+'</td><td>'+price(r.unitPrice)+'</td><td>'+price(r.total)+'</td></tr>';
   }).join('');
   const table = section=>'<details class="cost-lines"><summary>'+ (section==='electric'?'Elektrik altyapısı':'Sulama sistemi')+' kalemleri</summary><div class="cost-scroll"><table><thead><tr><th>Kalem</th><th>Miktar</th><th>Birim</th><th>Birim fiyat</th><th>Satır toplamı</th></tr></thead><tbody>'+detail(section)+'</tbody></table></div></details>';
@@ -252,6 +252,7 @@ function renderCostLedger(cost,label,comparison){
     metrics.map(([title,key])=>'<tr><th>'+title+'</th>'+comparison.map(x=>'<td>'+(x.cost.available?amount(x.cost,key):'Hesaplanamadı')+'</td>').join('')+'</tr>').join('')+
     '<tr><th>Şebeke tüketimi</th>'+comparison.map(x=>'<td>'+(x.cost.available?energy(x.cost):'—')+'</td>').join('')+'</tr></tbody></table></div></details>' : '';
   return '<section class="inv-block cost-ledger"><div class="quote-head"><strong>'+esc(hdr.title)+'</strong><small>'+esc(hdr.sub)+'</small>'+saveBtn+'</div><header class="cost-header"><h3>Kurulum bedeli ve tüketim</h3>'+scenarioControl+'</header>'+
+    ((cost.ayriTeklifKalemleri||[]).length?'<p><strong>Toplama dahil değildir.</strong> Kuyu içi H07RN8-F su altı kablosu için fiyat verilmez; bu kablo için ayrıca teklif alınız.</p>':'')+
     (cost.unpricedCore.length?'<p><strong>Kısmi toplam.</strong> Fiyatı bekleyen kalemler toplama dahil edilmedi: '+cost.unpricedCore.map(esc).join(', ')+'.</p>':'')+
     (firma&&(cost.assumedItems||[]).length?'<p><small>Kabul fiyatıyla girilen (kaynaksız) kalem: '+cost.assumedItems.map(esc).join(', ')+'. Teyit edin.</small></p>':'')+
     (firma&&(cost.priceWarnings||[]).length?'<details class="box warn price-freshness"><summary>Fiyat güncelliği: '+cost.priceWarnings.length+' kaynak eskimiş olabilir</summary><ul>'+cost.priceWarnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>':'')+

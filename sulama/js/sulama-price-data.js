@@ -1427,6 +1427,7 @@ function pricedLine(item, quantity, unitPrice, unit, source, url, extra){
   if(extra && extra.priceKind === 'liste' && source && !/LİSTE FİYATI/.test(source)) source = source + ' · LİSTE FİYATI (satış, KDV hariç, kâr eklenmez)';
   return Object.assign({status:'priced', quantity, unitPrice, total, low:total, high:total, record:{birim:unit}, source, sourceUrl:url, optional:!!item.optional}, extra||{});
 }
+const AYRI_TEKLIF_KABLO_NOTU = 'Kuyu içi H07RN8-F su altı kablosu için ayrıca teklif alınız; fiyatı toplama dahil değildir';
 function sourcedItemLine(item, scenario, profile){
   const qty = item.amount ?? parseBomQuantity(item.quantity);
   // 1) Kablo: yalnız yapısal tam eşleşme
@@ -1435,12 +1436,13 @@ function sourcedItemLine(item, scenario, profile){
     if(/^dalgic/.test(normalizePriceText(item.material)) && item.cable.type !== 'H07RN-F'){
       return {status:'unpriced', key:'Kablo', awaiting:true, source:item.cable.type+' kuyu içinde su altında kullanılamaz · H07RN-F gerekli · fiyat bekleniyor'};
     }
+    // Kuyu içi su altı kablosu (H07RN8-F): fiyat verilmez, toplama dahil edilmez; müşteriden ayrıca teklif alması istenir.
+    if(/^dalgic/.test(normalizePriceText(item.material))) return {status:'unpriced', key:'Kablo', ayriTeklif:true, source:AYRI_TEKLIF_KABLO_NOTU};
     const q = cablePrice(item.cable);
     if(q.price == null) return {status:'unpriced', key:'Kablo', awaiting:true, source:q.reason};
     // Net alış (EVM, bayi listesi) zararına satılmaz: malzeme payı eklenir. Liste fiyatı satış fiyatıdır: pay eklenmez.
     const cm = q.kind === 'alis' ? 1 + getMaterialMarkupPct()/100 : 1;
-    const suAltiNot = item.cable.type === 'H07RN-F' && /^dalgic/.test(normalizePriceText(item.material)) ? ' · fiyat H07RN-F kauçuk kablo liste fiyatıdır; su altı tipi (H07RN8-F) için bayiden teyit edilir' : '';
-    const csrc = (q.kind === 'alis' ? q.source + ' + %' + getMaterialMarkupPct() + ' malzeme payı' : q.source) + suAltiNot;
+    const csrc = q.kind === 'alis' ? q.source + ' + %' + getMaterialMarkupPct() + ' malzeme payı' : q.source;
     return pricedLine(item, qty, money(q.price * cm), 'm', csrc, q.url, {key:'Kablo '+item.cable.label, priceKind:q.kind, netPrice:q.net != null ? q.net : q.price,
       priceDate:q.date, priceBase:'TL', priceSource:q.group});
   }
@@ -1722,7 +1724,7 @@ function buildInvestmentModel(bom, scenario){
       quantity:line.quantity ?? item.amount ?? parseBomQuantity(item.quantity),
       source:line.source, sourceUrl:line.sourceUrl, priceKind:line.priceKind, netPrice:line.netPrice, awaiting:!!line.awaiting,
       priceDate:line.priceDate, priceBase:line.priceBase || 'TL', priceSource:line.priceSource, spec:kademeSpec(item.spec, line.urun),
-      kademeUyumsuz:!!line.kademeUyumsuz, marka:line.marka || null, mensei:line.mensei || null, paket:item.paket || null,
+      kademeUyumsuz:!!line.kademeUyumsuz, ayriTeklif:!!line.ayriTeklif, marka:line.marka || null, mensei:line.mensei || null, paket:item.paket || null,
       unit:line.record?.birim || item.unit || '', unitPrice:line.unitPrice,
       total:line.total});
   }
@@ -1765,10 +1767,12 @@ function buildInvestmentModel(bom, scenario){
   const seasonCost = money(gridKwh*days*tariff);
   const totalInvestment = money(totals.electric+totals.water);
   const materialRows = rows.filter(r=>!r.labor);
-  const unpricedCore = materialRows.filter(r=>r.total==null).map(r=>r.name);
+  const ayriTeklifKalemleri = materialRows.filter(r=>r.ayriTeklif).map(r=>r.name);   // toplama dahil değil, ayrıca teklif alınacak (kısmi sayılmaz)
+  const fiyatlanabilir = materialRows.filter(r=>!r.ayriTeklif);
+  const unpricedCore = fiyatlanabilir.filter(r=>r.total==null).map(r=>r.name);
   const assumedItems = materialRows.filter(r=>r.priceKind==='kabul' && r.total>0).map(r=>r.name);
-  const priced = materialRows.length-unpricedCore.length;
-  const coverage = materialRows.length ? priced/materialRows.length : 1;
+  const priced = fiyatlanabilir.length-unpricedCore.length;
+  const coverage = fiyatlanabilir.length ? priced/fiyatlanabilir.length : 1;
   const partial = unpricedCore.length > 0;
   const priceDate = YATIRIM_REFERANS_2026.updatedAt;
   const laborWarnings = [];
@@ -1779,21 +1783,23 @@ function buildInvestmentModel(bom, scenario){
   }
   const priceWarnings = priceFreshnessWarnings(materialRows);
   return {available:true,profile,rows,...totals,breakdown,laborSettings:set,laborCost:laborCostAll,days,tariff,gridKwh,solarKwh,unmetKwh:Math.max(0,demand-gridKwh-solarKwh),demandKwh:demand,solarSupplyKwh:solarSupply,
-    priceWarnings, usdTry:YATIRIM_REFERANS_2026.usdTry, cableListSetting:{column:getCableListColumn(), discountPct:getCableDiscountPct()},
+    priceWarnings, ayriTeklifKalemleri, usdTry:YATIRIM_REFERANS_2026.usdTry, cableListSetting:{column:getCableListColumn(), discountPct:getCableDiscountPct()},
     dailyCost,seasonCost,totalInvestment,firstSeason:money(totalInvestment+seasonCost), materialCenter,unpricedCore,assumedItems,partial,laborWarnings,laborReferences:LABOR_REFERENCES,
     totalInvestmentText:ledgerTl(totalInvestment)+(partial?' (kısmi toplam)':''),
     materialCenterText:ledgerTl(materialCenter), materialRangeText:'ön keşif',rangeText:'ön keşif',
-    matchedText:priced+'/'+materialRows.length+' kalem',coverageText:Math.round(100*coverage)+'% fiyat kapsamı',
+    matchedText:priced+'/'+fiyatlanabilir.length+' kalem',coverageText:Math.round(100*coverage)+'% fiyat kapsamı',
     confidence:buildInvestmentConfidence({unpricedCore},coverage),
     quoteHeader:quoteHeaderText(priceDate),
     exclusions:LABOR_EXCLUSIONS,
     totalNote:'Tüm tutarlar KDV hariçtir (KDV %20 ayrıca eklenir). Malzeme: liste/rayiç fiyatı satış fiyatı olarak girer (kâr eklenmez); Bircan Elektrik alış kayıtlarına %'+getMaterialMarkupPct()+' malzeme payı eklenir. '+
       'İşçilik ekip-saat normundan hesaplanır ve malzeme fiyatından bağımsızdır; genel gider ve kâr ayrı satırdadır. '+LABOR_EXCLUSIONS+
       (partial ? ' Fiyatı bekleyen kalem olduğu için toplam kısmidir: '+unpricedCore.join(', ')+'.' : '') +
-      (assumedItems.length ? ' Kabul fiyatıyla girilen kalem: '+assumedItems.join(', ')+'.' : ''),
+      (assumedItems.length ? ' Kabul fiyatıyla girilen kalem: '+assumedItems.join(', ')+'.' : '') +
+      (ayriTeklifKalemleri.length ? ' Toplama dahil değildir, ayrıca teklif alınız: '+ayriTeklifKalemleri.join(', ')+' (H07RN8-F su altı kablosu).' : ''),
     // Müşteri görünümü notu: alış, pay, genel gider, kâr ve ekip-saat bilgisi içermez.
     // Kapsam dışı işler ve kısmi toplam uyarısı ekranda ayrıca gösterildiği için burada tekrarlanmaz.
-    customerNote:'Tüm tutarlar KDV hariçtir (KDV %20 ayrıca eklenir). İşçilik, montaj, test ve devreye alma tek kalemde gösterilir.'};
+    customerNote:'Tüm tutarlar KDV hariçtir (KDV %20 ayrıca eklenir). İşçilik, montaj, test ve devreye alma tek kalemde gösterilir.' +
+      (ayriTeklifKalemleri.length ? ' Kuyu içi H07RN8-F su altı kablosunun bedeli toplama dahil değildir; bu kablo için ayrıca teklif alınız.' : '')};
 }
 // "Bircan Elektrik | Aralık 2026 tahmini kurulum bedeli · KDV hariç" — ay/yıl gerçek tarihten gelir.
 function quoteHeaderText(priceDate, now){

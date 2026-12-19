@@ -104,7 +104,7 @@ function dcTeklifKontrolu(r){
   var esc = escapeReportHtml, v = function(n){ return Number(n).toLocaleString('tr-TR', {maximumFractionDigits:1}) + ' V'; };
   var ok = function(b){ return b ? '<span class="ok">✓ Uygun</span>' : '<span class="err">✗ Uygun değil</span>'; };
   var rows = r.cost && r.cost.rows || [];
-  var fiyat = function(ad){ var x = rows.find(function(k){ return k.name === ad; }); if(!x) return '—'; if(x.awaiting || !(x.unitPrice > 0)) return 'Fiyat bekleniyor'; return ledgerTl(x.unitPrice) + (x.priceKind === 'kabul' ? ' (kabul, teyit)' : ''); };
+  var fiyat = function(ad){ var x = rows.find(function(k){ return k.name === ad; }); if(!x) return '—'; if(x.ayriTeklif) return 'Ayrıca teklif alınız'; if(x.awaiting || !(x.unitPrice > 0)) return 'Fiyat bekleniyor'; return ledgerTl(x.unitPrice) + (x.priceKind === 'kabul' ? ' (kabul, teyit)' : ''); };
   var dizi = [
     ['Soğukta açık devre gerilimi (' + dc.tmin + ' °C)', dc.ns + ' × ' + String(dc.vocCold).replace('.', ',') + ' V = ' + v(dc.vocStr), '≤ ' + v(dc.vdcMax) + ' (sürücü azami DC)', ok(dc.vocOk)],
     ['Sıcakta çalışma gerilimi (hücre 70 °C)', dc.ns + ' × ' + String(dc.vmpHot).replace('.', ',') + ' V = ' + v(dc.vmpHotStr), '≥ ' + v(dc.mpptMin) + ' (MPPT alt sınırı)', ok(dc.mpptOk)],
@@ -386,7 +386,7 @@ function sistemCiktisi(r){
       motorDevresi:r.circuit ? {akimA:yuv(r.circuit.I), yuzey:r.circuit.surface && r.circuit.surface.label, kuyuIci:r.circuit.well && r.circuit.well.label, gerilimDusumuYuzde:r.circuit.dropPct, butceYuzde:r.circuit.budgetPct} : null,
       besleme:r.feeder && r.feeder.spec ? {kablo:r.feeder.spec.label, akimA:yuv(r.feeder.I), gerilimDusumuYuzde:r.feeder.dropPct} : null},
     malzeme:(c.rows || []).map(function(x){ return {kalem:x.name, tur:x.labor ? 'işçilik' : 'malzeme', miktar:x.quantity, birim:x.unit, birimFiyat:x.unitPrice, tutar:x.total, kaynak:x.priceSource || x.source || '', tarih:x.priceDate || '', ozellik:x.spec || '', durum:x.unitPrice == null ? 'FİYAT YOK' : ''}; }),
-    toplamlar:{yatirimKdvHaric:c.totalInvestment, metin:c.totalInvestmentText, elektrik:c.electric, iscilik:c.laborCost, fiyatiEksik:c.unpricedCore || []},
+    toplamlar:{yatirimKdvHaric:c.totalInvestment, metin:c.totalInvestmentText, elektrik:c.electric, iscilik:c.laborCost, fiyatiEksik:c.unpricedCore || [], ayriTeklif:c.ayriTeklifKalemleri || []},
     uyarilar:r.checks || [], notlar:r.notes || []
   };
 }
@@ -403,7 +403,7 @@ function sistemCiktisiMetin(o){
   if(o.araHesaplar.besleme) L.push('  Besleme: ' + o.araHesaplar.besleme.kablo + ' · ΔU %' + f(o.araHesaplar.besleme.gerilimDusumuYuzde));
   L.push('', 'MALZEME (miktar × birim fiyat = tutar · kaynak)');
   o.malzeme.forEach(function(m){ L.push('  ' + m.kalem + ': ' + f(m.miktar) + ' ' + m.birim + ' × ' + f(m.birimFiyat) + ' = ' + f(m.tutar) + (m.durum ? ' [' + m.durum + ']' : '') + ' · ' + m.kaynak + (m.ozellik ? ' · ' + m.ozellik : '')); });
-  L.push('', 'TOPLAM (KDV hariç): ' + (o.toplamlar.metin || f(o.toplamlar.yatirimKdvHaric)) + (o.toplamlar.fiyatiEksik.length ? ' · fiyatı eksik: ' + o.toplamlar.fiyatiEksik.join(', ') : ''), '', 'UYARILAR');
+  L.push('', 'TOPLAM (KDV hariç): ' + (o.toplamlar.metin || f(o.toplamlar.yatirimKdvHaric)) + (o.toplamlar.fiyatiEksik.length ? ' · fiyatı eksik: ' + o.toplamlar.fiyatiEksik.join(', ') : '') + ((o.toplamlar.ayriTeklif || []).length ? ' · toplama dahil değil, ayrıca teklif alınız: ' + o.toplamlar.ayriTeklif.join(', ') + ' (H07RN8-F su altı kablosu)' : ''), '', 'UYARILAR');
   o.uyarilar.forEach(function(u){ L.push('  - ' + u); });
   L.push('', 'JSON', JSON.stringify(o));
   return L.join('\n');
@@ -425,7 +425,7 @@ function topluSistemCiktisi(){
       var mal = rows.filter(function(x){ return !x.labor; });
       var kontrol = {
         teklifUretildi:!!r.available, eksikGirdi:r.available ? [] : (r.missing || []),
-        fiyatiEksik:mal.filter(function(x){ return x.unitPrice == null || x.awaiting; }).map(function(x){ return x.name; }),
+        fiyatiEksik:mal.filter(function(x){ return !x.ayriTeklif && (x.unitPrice == null || x.awaiting); }).map(function(x){ return x.name; }),
         sifirTl:mal.filter(function(x){ return x.total === 0; }).map(function(x){ return x.name; }),
         carpimHatasi:rows.filter(function(x){ return x.unitPrice != null && x.total != null && Math.abs(x.quantity * x.unitPrice - x.total) > 0.02 * Math.max(1, x.quantity); }).map(function(x){ return x.name; }),
         toplamTutarli:r.available ? Math.abs(rows.reduce(function(a, x){ return a + (x.total || 0); }, 0) - r.cost.totalInvestment) < 1 : false

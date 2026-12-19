@@ -601,7 +601,7 @@ function musteriSatirlari(rows, section){
     if(r.section !== section) return;
     if(r.labor){ anyLabor = true; labor += Number(r.total) || 0; return; }
     out.push({section:r.section, name:r.name, quantity:r.quantity, unit:r.unit, unitPrice:r.unitPrice, total:r.total,
-      id:r.id, spec:r.spec || '', awaiting:r.awaiting, status:r.status, optional:r.optional, rowIndex:i});
+      id:r.id, spec:r.spec || '', awaiting:r.awaiting, ayriTeklif:r.ayriTeklif, status:r.status, optional:r.optional, rowIndex:i});
   });
   if(anyLabor) out.push({section:section, name:'İşçilik, montaj, test ve devreye alma', quantity:1, unit:'iş',
     unitPrice:Math.round(labor*100)/100, total:Math.round(labor*100)/100});
@@ -617,7 +617,7 @@ function hariciFiyatOzeti(rows){
   (rows || []).forEach(function(r){
     if(r.labor) return;
     const item = {name:r.name, source:r.source || '', date:r.priceDate || '', url:r.sourceUrl || '', unitPrice:r.unitPrice, unit:r.unit, total:r.total};
-    if(r.unitPrice == null){ if(r.awaiting || r.status === 'unpriced') out.bekliyor.push(item); return; }
+    if(r.unitPrice == null){ if(r.ayriTeklif) return; if(r.awaiting || r.status === 'unpriced') out.bekliyor.push(item); return; }
     if(r.priceKind === 'kabul') out.kabul.push(item);
     else if(r.priceKind === 'alis'){ if(/tahmini/i.test(r.source || '')) out.tahmin.push(item); }
     else if(/^Listede yok/.test(r.priceSource || '')) out.tablo.push(item); // listesiz, USD bazlı

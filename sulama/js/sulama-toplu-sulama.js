@@ -145,7 +145,7 @@ function topluSulamaCiktisi(){
       var mal = rows.filter(function(x){ return !x.labor; });
       var teklifSatiri = function(x){ return /Şebeke bağlantı bedeli|Trafo temin/.test(x.name); };   // dağıtım şirketi / trafo teklifi: kullanıcı girer
       var fiyat = {teklifUretildi:!!cost.available,
-        fiyatiEksik:mal.filter(function(x){ return (x.unitPrice == null || x.awaiting) && !x.optional && !teklifSatiri(x); }).map(function(x){ return x.name; }),
+        fiyatiEksik:mal.filter(function(x){ return (x.unitPrice == null || x.awaiting) && !x.optional && !x.ayriTeklif && !teklifSatiri(x); }).map(function(x){ return x.name; }),
         dagitimTeklifiBekleyen:mal.filter(teklifSatiri).filter(function(x){ return x.unitPrice == null; }).map(function(x){ return x.name; }),
         sifirTl:mal.filter(function(x){ return x.total === 0 && !x.optional; }).map(function(x){ return x.name; }),
         carpimHatasi:rows.filter(function(x){ return x.unitPrice != null && x.total != null && Math.abs(x.quantity * x.unitPrice - x.total) > 0.02 * Math.max(1, x.quantity); }).map(function(x){ return x.name; }),
