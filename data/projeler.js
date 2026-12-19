@@ -46,7 +46,7 @@ foto: https://i.ibb.co/Mk6kWjJ0/Fotoram-io-1.jpg
 kategori: Altyapı
 etiket: Kamu / Kablo Yenileme
 yer: Kayseri
-aciklama: Kapı girişini ve sokak aydınlatmasını besleyen kablo arızalandı. Ölçümler yapıldı, ilgili birimlere bilgi verildi ve gelen talep doğrultusunda kablolar yenilendi.
+aciklama: Giriş kapısını ve sokak aydınlatmasını besleyen kabloda izolasyon arızası tespit ettik. Ölçüm sonuçlarını ilgili birimlerle paylaştık ve talepleri üzerine hattın kablolarını yeniledik.
 detay: Arızalı kabloyu test ettik: L1 ve L2 fazlarında doğrudan faz-nötr kısa devresi, L3 fazında 30 mA üzerinde kaçak akım çıktı. Durumu çözüm önerileriyle birlikte sorumlu amirlere ilettik.
 detay: Seçilen yönteme göre yeni kablo kesitini ve güzergâhı belirledik, kablo seçimini yapıp ilgililere bildirdik. Sahada tava montajı ve kazı tamamlandı; kablo 0,50'lik kumla yataklandı ve üstü kapatıldı. Kablonun üzerine kazı uyarı şeridi çekildi, ileride ihtiyaç olursa diye yedek borulama yapıldı.
 detay: Tehlike levhaları ve etiketler tamamlandı, iki TMŞ arasındaki bağlantı kuruldu. Son testler başarıyla yapıldı; hat devreye alınıp teslim edildi.

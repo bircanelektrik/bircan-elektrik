@@ -26,7 +26,7 @@ const tours={
  ['D1','Koruma neden devreye giriyor?','Kesinti yağmurdan sonra ya da hep aynı cihaz çalışırken tekrarlanıyorsa, işe hangi devreden başlayacağımız belli olur.'],
  ['D3','Yalıtımın durumu','Kabloyu ve bağlı ekipmanı ayrı ayrı ölçeriz; yalıtım sorununun hatta mı, cihazda mı olduğunu böyle buluruz.'],
  ['D2','Topraklama ölçümü','Topraklama bağlantılarına sahada bakar, ölçümü yaparız. Sonucu tesisin koruma düzeniyle birlikte okuruz.'],
- ['D4','Kaçak akım testi','Koruma elemanının ne kadar sürede ve hangi akımda açtığını ölçüm cihazıyla görürüz.'],
+ ['D4','Kaçak akım testi hakkında','Bu test, rölenin açma akımını ve süresini ölçer. Şu anda bu hizmeti vermiyoruz.'],
  ['D5','Bulgudan bakıma','Hangi bölümde müdahale gerektiğini söyler, onarımdan sonra hangi kontrolleri tekrar edeceğimizi baştan yazarız.']],
  E:[
  ['E1','Gündüz sulanan bahçe','Sulama saatini güneşin güçlü olduğu saate kaydırabiliyorsanız, pompanın ihtiyacıyla gün içindeki üretimi yan yana koyarız.'],
@@ -75,6 +75,7 @@ function servicePage(id){
  return intro+(id==='A'?handover():'')+finale(id)
 }
 function finale(id){
+ if(id==='D4')return '<div class="finale"><div><p>'+esc(pages.D4.paragraphs.at(-1))+'</p>'+a('D','Arıza tespiti ve ölçüm hizmetleri','right')+'</div></div>';
  const isMain=!!tours[id],it=pages[id];
  return '<div class="finale">'+(isMain?enrich(id):'')+'<div><p>'+esc(isMain?it.paragraphs[0]:it.paragraphs.at(-1))+'</p>'+btn(id==='A5'?'Şarj altyapımı değerlendirin':'Talep oluştur')+'</div></div>'
 }
@@ -94,7 +95,7 @@ const examples={
  D1:[22,'Yağmurdan sonra kesinti','Kesintinin saatini, dış aydınlatmanın devreye girdiği saatle yan yana koyarız.','D3'],
  D2:[23,'Ek bina devreye girerken','Ek binanın topraklama bağlantısını kontrol ediyor, ölçüm sonuçlarını mevcut tesisin değerleriyle birlikte değerlendiriyoruz.','D4'],
  D3:[24,'Eski besleme hattı','Kabloyu bölümler hâlinde ölçerek sorunun hangi kısımda olduğunu ve ne kadar kablonun değişmesi gerektiğini araştırıyoruz.','D1'],
- D4:[25,'Birden çok koruma noktası','Ana dağıtımdaki ve kat panosundaki koruma elemanlarını, her birinin görevine göre ayrı ayrı test ederiz.','/salt/'],
+ D4:[25,'Röle neden sık sık atar?','Kesintinin nedeni bağlı bir cihaz veya tesisattaki bir yalıtım sorunu olabilir. Arıza tespitinde, kesintinin hangi devrede ve hangi koşullarda yaşandığı araştırılır.','D1'],
  D5:[18,'Aralıklı duran makine','Makinenin hangi yükler çalışırken durduğunu kaydeder, elektrik beslemesiyle kumanda sinyallerini karşılaştırırız.','B2'],
  E1:[28,'Gündüz dolan depo','Su depolanabiliyorsa pompanın çalışma saatlerini bahçenin sulama saatlerinden ayrı ele alabiliriz.','F1'],
  E2:[20,'Akşam sulanan parsel','Akşam sulaması için pompanın çalışma saatlerini ve vanaların açılma sırasını her parselin su ihtiyacına göre planlıyoruz.','F1'],
@@ -136,7 +137,7 @@ const saha={
  ]
 };
 // V5: galerideki gerçek işi tek birincil hizmet sayfasına bağlar. Metin ve görsel galerinin kendisinden gelir (data/projeler.js, img/work-N).
-const isler={A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D1:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
+const isler={A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D3:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
 function isSatiri(id){
  const list=window.BIRCAN_IMAGES?.projeler||[],i=isler[id]?list.findIndex(p=>p.baslik.startsWith(isler[id])):-1;
  if(i<0)return [];
@@ -147,9 +148,10 @@ document.addEventListener('click',e=>{const l=e.target.closest?.('a[data-proje]'
 function shortTour(id){
  if(id==='A5')return evTour();
  const [photoId,title,example,link]=examples[id],p=pages[id].paragraphs;
+ if(id==='D4')return chapter([[link,p[0],p[1],secondFrame(id,link),null,'<h2>'+esc(title)+'</h2><p>'+esc(example)+'</p>']],pages[id].title);
  const first=p.length===4?p[0]:pages[id].title;
  const selection=p.length===4?p[1]:p[0];
- const tool={A1:'/mpa/',E1:'H2',E2:'H2',C4:'F2',D4:'D1',H2:'E',H4:'H'}[id];
+ const tool={A1:'/mpa/',E1:'H2',E2:'H2',C4:'F2',H2:'E',H4:'H'}[id];
  return chapter([[null,first,selection,photoId],...(saha[id]||[]),[link,title,example,secondFrame(id,link),tool],...isSatiri(id)],pages[id].title)
 }
 function secondFrame(id,link){

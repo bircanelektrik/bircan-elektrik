@@ -192,7 +192,7 @@ function render(){
  align();window.scrollTo(0,0);main.focus({preventScroll:true});startMotion();
  if(key==='hizmetler'||key==='teknik')openPanel('all',main.querySelector('header [data-action=all]'));
  if(raw!=='Isletme'&&['maliyet','isletme'].includes(key))document.getElementById(key)?.scrollIntoView();
- if(key==='teklif'||key.startsWith('teklif-')){openPanel('request')}
+ if(id!=='D4'&&(key==='teklif'||key.startsWith('teklif-'))){openPanel('request')}
 }
 const observer=new ResizeObserver(align);
 function align(){
@@ -258,6 +258,7 @@ document.addEventListener('focusin',e=>{
 });
 window.addEventListener('scroll',()=>{if(panel.open&&!panel.matches(':modal'))dismissMenu()},{passive:true});
 function openPanel(kind,trigger,hover=false){
+ const requestId=current==='D4'?'Bolge':current;
  clearMenuTimers();
  const fly=!!trigger?.closest('header')&&['all','tools'].includes(kind)&&innerWidth>1050&&!phoneView.matches;
  if(panel.open&&trigger===anchor&&!hover){
@@ -279,9 +280,9 @@ function openPanel(kind,trigger,hover=false){
  }
  const title=({all:'Tüm hizmetler',tools:'Teknik araçlar',request:'Talep oluştur',contact:'İletişim'})[kind];
  const contact='<a href="tel:+905340140949">Burak Bircan (SMM) · 0534 014 09 49</a><a href="tel:+905378754414">İkinci telefon · 0537 875 44 14</a>';
- const body={all:directory(),tools:toolList.map(([k,t])=>a(k,t)).join(''),contact:contact+contactInfo()+btn('Teklif al'),request:requestForm(current)}[kind];
+ const body={all:directory(),tools:toolList.map(([k,t])=>a(k,t)).join(''),contact:contact+contactInfo()+btn('Teklif al'),request:requestForm(requestId)}[kind];
  panel.innerHTML='<button class="close" aria-label="Kapat">×</button><h2 id="panel-title">'+title+'</h2>'+body+(backToMenu?btn('Hizmetlere dön','all','back-menu','left'):'');
- const form=panel.querySelector('form:not([role])');if(form)bindRequest(form,current);
+ const form=panel.querySelector('form:not([role])');if(form)bindRequest(form,requestId);
  panel.scrollTop=0;
  if(fly)panel.open=true;else panel.showModal();
  if(kind==="all")setupDirectory(panel.querySelector(".directory"));

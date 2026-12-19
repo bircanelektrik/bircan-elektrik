@@ -43,16 +43,16 @@ function screenFor(n,id){
  case 6:return top('Anahtar teslim elektrik')+image+row([['A1','Bina tesisatı'],['A2','Aydınlatma'],['A3','Kablo tavası'],['A4','Akıllı ev'],['A5','Araç şarjı'],['G5','Yangın algılama'],['/mpa/','Malzeme planı']]);
  case 8:return baseScene+'<div class="bar"><div><h1>Aydınlatma</h1>Işığın duvarda ve masada nasıl durduğunu karşılaştırın.</div>'+selector(['Genel','Masa','Duvar','Kapalı'],1)+a('/aydinlatma/','Aydınlatma hesabı')+'</div>';
  case 16:return header+'<div class="crumb"></div>'+image.replace('</div>','<div class="shop-title"><h1>Pano projelendirme<br>ve imalat hizmeti</h1><button data-plan>Pano siparişi oluştur '+arrow('right')+'</button>'+a('A5','Araç şarj panosu')+'</div></div>')+selector(Workshop.types.map(t=>t.name),2)+'<div class="bar"><h2>Motor kumandası</h2><div aria-live="polite"></div>'+a('/salt/','Şalt ve koruma')+btn('Teklif al')+'</div>';
- case 21:return baseScene+'<div class="meter"><h1>Test, ölçüm ve arıza analizi</h1>'+row([['D1','Kaçak akım rölesi sürekli atıyor'],['D2','Topraklama ölçümü'],['D3','İzolasyon ölçümü'],['D4','Kaçak akım testi'],['D5','Arıza tespiti']],'tests')+btn('Servis talep et')+'</div>';
+ case 21:return baseScene+'<div class="meter"><h1>Test, ölçüm ve arıza analizi</h1>'+row([['D1','Kaçak akım rölesi sürekli atıyor'],['D2','Topraklama ölçümü'],['D3','İzolasyon ölçümü'],['D4','Kaçak akım testi hakkında'],['D5','Arıza tespiti']],'tests')+btn('Servis talep et')+'</div>';
  case 22:return baseScene+'<div class="cut"><h1>Kaçak akım rölesi<br>sürekli atıyor</h1><p>Kesinti ne zaman oluyor? Hangi alanlar etkileniyor?</p><hr><h2>Serviste ne yapıyoruz?</h2><p>Devreleri tek tek ayırır, arızanın hatta mı cihazda mı olduğunu buluruz.</p>'+btn('Servis talep et')+a('D','Tüm testler','right')+'</div>';
- case 25:return header+image+'<div class="bar"><h1>Kaçak akım testi</h1><p>Kaçak akım rölesinin hangi akımda ve ne kadar sürede devreyi açtığını ölçüyoruz.</p>'+btn('Test talep et','request','cta',false)+a('D1','Röle sürekli atıyor','right')+'</div>';
+ case 25:return header+image+'<div class="bar"><h1>Kaçak akım testi</h1><p>Bu sayfa bilgilendirme amaçlıdır. Şu anda cihazla kaçak akım rölesi testi yapmıyoruz.</p>'+a('D1','Röle sürekli atıyor','right')+'</div>';
  case 33:return top('Kamera, güvenlik ve yangın algılama')+image+row([['G1','Bahçede SIM kartlı kamera'],['G2','Ev ve iş yeri'],['G3','Kayıt ve uzaktan izleme'],['G5','Yangın algılama'],['G4','Diyafon']]);
  }
  const [t,p,x,y,size,action,width,focus]=scenes[n];
  let parent=serviceFamily(id),prev=id.length===2?back(parent,backTitles[parent]):'',after='',side='';
  if(n===7){prev='<span class="count">01 / 03</span>';after='<div class="stage"><button aria-label="Önceki">'+arrow('left')+'</button>'+selector(['Kaba tesisat','Montaj','Kontrol'])+'<button aria-label="Sonraki">'+arrow('right')+'</button></div>'}
  if(n===12){prev=back('Isletme','İşletme');after='<div class="link-tip">'+a('C','Kumanda panoları')+'</div><div class="bar">'+a('B1','Algılama','right')+a('B2','Motor kontrolü','right')+a('B3','İzleme',false)+btn('Projemi paylaş','request','')+'</div>'}
- if(n===24){prev='';side=a('D','Tüm testler','right');after='<div class="bar">İlgili hizmet'+a('D4','Kaçak akım testi')+'</div>'}
+ if(n===24){prev='';side=a('D','Tüm testler','right');after='<div class="bar">Bilgi'+a('D4','Kaçak akım testi hakkında')+'</div>'}
  if(n===26)prev=back('D','Test, ölçüm ve arıza analizi');
  if(n===27)after=row([['E1','Güneş enerjili sulama'],['F','Sulama sistemleri'],['/sulama/','Sulama maliyeti']]);
  if(n===30){prev=back('Bolge','Ana sayfa');side=a('F1','Sulama maliyetini hesapla','right');after='<div class="link-tip">'+a('C4','Pompa panoları')+'</div>'+row([['E2','Şebekeli sulama'],['H2','Elektrik projesi'],['F2','Sulama otomasyonu'],['G1','SIM kartlı kamera'],['E','Güneş enerjisi']],'bar',false)}

@@ -255,7 +255,7 @@ window.sayfalar={
     "title": "Kaçak akım rölesi sürekli atıyor",
     "paragraphs": [
       "Kesinti bazen gece, yağmurdan sonra veya bir cihaz kullanılırken mi oluyor?",
-      "Önce rölenin ne zaman attığını ve o sırada neyin çalıştığını soruyoruz. Sonra tesisatı, bağlı cihazları ve rölenin kendisini ayrı ayrı denetleyerek arızanın hangisinde olduğunu ararız. Bulguyu ve gerekli onarımı açıklarız.",
+      "Önce kesintinin ne zaman olduğunu ve o sırada hangi cihazların çalıştığını soruyoruz. Ardından tesisatı ve bağlı cihazları ayrı ayrı inceleyerek arızanın kaynağını araştırıyoruz.",
       "İlk görüşme için",
       "Yalnızca daha önce gözlemlediğiniz durumu ve ilçenizi iletin. Sorunu yeniden oluşturmanız gerekmez."
     ],
@@ -291,12 +291,12 @@ window.sayfalar={
     ]
   },
   "D4": {
-    "title": "Kaçak akım testi",
+    "title": "Kaçak akım testi hakkında",
     "paragraphs": [
-      "Rölenin koruma işlevini kontrol ettirmek istiyorsunuz.",
-      "Rölenin hangi akımda ve ne kadar sürede devreyi açtığını ölçüyoruz. Sık sık elektrik kesiliyorsa röleyle birlikte tesisatı ve bağlı cihazları da inceliyoruz.",
-      "İlk görüşme için",
-      "Yapı türü ve testin amacıyla birlikte ölçüm talebinizi iletin."
+      "Testte ne ölçülür?",
+      "Özel bir test cihazıyla rölenin hangi kaçak akım değerinde ve ne kadar sürede devreyi açtığı ölçülür.",
+      "Hizmet durumu",
+      "Bircan Elektrik olarak şu anda cihazla kaçak akım rölesi testi hizmeti vermiyoruz."
     ],
     "links": [
       "D1",
