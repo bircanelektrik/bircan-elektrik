@@ -1,0 +1,218 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Malzeme planı · Bircan Elektrik Mühendislik</title><link rel="canonical" href="https://bircanelektrik.com.tr/mpa/"><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../type.css"><link rel="stylesheet" href="../tools.css"><meta name="description" content="Daireleri, odaları ve ortak alanları girin; kablo, pano ve malzeme ihtiyacını tek listede görün. Bircan Elektrik Mühendislik, Yahyalı."><link rel="stylesheet" href="../motion.css"><script defer src="../motion.js"></script><link rel="stylesheet" href="../phone.css?v=20261219-01" media="(max-width: 800px), (max-width: 1100px) and (max-aspect-ratio: 7/10) and (any-pointer: coarse), (width: 980px) and (max-aspect-ratio: 7/10)"></head><body class="mpa">
+ <header><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><nav><a href="../index.html#hizmetler">Hizmetler</a><a href="tel:+905340140949">Bizi arayın ↗</a></nav></header><aside class="art"><img src="../img/07.webp" alt=""></aside>
+ <main><a class="back" href="../index.html#A">← Elektrik tesisatı</a><h1>Malzeme planı</h1><section class="mlz-step" id="mlz-s1">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Bina tipiniz nedir?</h2>
+<div class="mlz-step-desc">Yapı türünüzü seçin.</div>
+</div></div>
+<div class="mlz-tip-select">
+<button class="mlz-tip-btn" data-bina="mustakil"> Müstakil Ev</button>
+<button class="mlz-tip-btn" data-bina="villa"> Villa (2-3 Kat)</button>
+<button class="mlz-tip-btn" data-bina="apartman"> Apartman / Bina</button>
+</div>
+<div id="mlz-villa-kat" style="display:none">
+<label class="mlz-lbl">Kat sayısı:</label>
+<div class="mlz-hat-btns">
+<button class="mlz-kat-btn active" data-kat="2">2 Kat</button>
+<button class="mlz-kat-btn" data-kat="3">3 Kat</button>
+</div>
+</div>
+<div id="mlz-apt-detay" style="display:none">
+<label class="mlz-lbl">Kat sayısı:</label>
+<input aria-label="Kat sayısı:" class="mlz-input-sm" id="mlz-apt-kat" max="30" min="2" type="number" value="5"/>
+</div>
+<div class="mlz-field-grid">
+<div>
+<label class="mlz-lbl">Bina eni (m)</label>
+<input aria-label="Bina eni (m)" class="mlz-input-sm" id="mlz-bina-a" max="100" min="3" type="number" value="10"/>
+</div>
+<div>
+<label class="mlz-lbl">Bina boyu (m)</label>
+<input aria-label="Bina boyu (m)" class="mlz-input-sm" id="mlz-bina-b" max="100" min="3" type="number" value="20"/>
+</div>
+<div>ℹ Bina taban ölçüsü hem topraklama çevre hesabında hem de daire içi kablo metrajının mesafe ölçeğinde kullanılır (varsayılan taban alanı 200 m² referans alınarak kalibre edilmiştir — eni/boyu oranı değil, sadece alan önemlidir).</div>
+</div>
+</section><section class="mlz-step" id="mlz-s2" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Daire yapısını tanımlayın</h2>
+<div class="mlz-step-desc">Her daire tipinden kaç adet olduğunu belirtin. Farklı tip daireler için "Daire Tipi Ekle" butonunu kullanın.</div>
+</div></div>
+<div id="mlz-daire-listesi"></div>
+<button class="mlz-ekle-btn" id="mlz-daire-ekle">+ Farklı Daire Tipi Ekle</button>
+<button class="mlz-ekle-btn" id="mlz-ortak-hacim-ekle">+ Bodrum / Ortak Hacim Ekle</button>
+<div class="mlz-om-not">Bodrum, sığınak, kazan dairesi gibi hacimler daire tipi gibi eklenir ve odaları tek tek girilir. Malzemeleri normal hesaplanır; ancak konut olmadıkları için daire sayısına ve daire eş zamanlılık tablosuna girmezler — yükleri ortak mahal gibi tam (×1,00) alınır.</div>
+</section><section class="mlz-step" id="mlz-s2b" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Oda detaylarını ayarlayın</h2>
+<div class="mlz-step-desc">+/- ile değiştirin. Banyo/WC prizleri otomatik etanj (IP44) hesaplanır.</div>
+</div></div>
+<div id="mlz-oda-konteyner"></div>
+</section><section class="mlz-step" id="mlz-s3" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Besleme hattı bilgileri</h2>
+<div class="mlz-step-desc">Elektrik direğine mesafe ve kablo tercihleri.</div>
+</div></div>
+<div class="mlz-field-grid">
+<div>
+<label class="mlz-lbl">Direk mesafesi (m)</label>
+<input aria-label="Direk mesafesi (m)" class="mlz-input-sm" id="mlz-direk" max="200" min="1" type="number" value="10"/>
+</div>
+<div>
+<label class="mlz-lbl">Dış hat tipi</label>
+<div class="mlz-hat-btns">
+<button class="mlz-hat-btn active" data-hat="havai" id="mlz-hat-havai"> Havai</button>
+<button class="mlz-hat-btn" data-hat="yeralti"> Yeraltı</button>
+</div>
+</div>
+<div>
+<label class="mlz-lbl">Dış hat kablo malzemesi</label>
+<div class="mlz-hat-btns">
+<button class="mlz-kolon-btn active" data-kolon="bakir"> Bakır (NYY)</button>
+<button class="mlz-kolon-btn" data-kolon="aluminyum">⚪ Alüminyum (NAYY)</button>
+</div>
+</div>
+</div>
+<div>ℹ İç kolon hattı her zaman bakır (NYY) olarak hesaplanır.</div>
+<div class="mlz-om-not" id="mlz-hat-not" style="display:none">Apartmanda şebeke bağlantısı yeraltından yapılır; havai seçeneği bu yüzden listede yok. Havai hat en fazla 10mm² kesitle çekilir — müstakil/villa senaryosunda gereken kesit bunu aşarsa hat otomatik yeraltına çevrilir.</div>
+</section><section class="mlz-step" id="mlz-s4" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Güçlü cihazlar (daire tipine göre)</h2>
+<div class="mlz-step-desc">Fırın, bulaşık makinesi ve çamaşır makinesi her daire tipi için seçilidir. Diğer cihazları her daire tipi için ayrı ayrı seçebilirsiniz.</div>
+</div></div>
+<div id="mlz-cihaz-konteyner"></div>
+<div>ℹ Seçtiğiniz her cihaz için ayrı müstakil priz (topraklı, kendi hattı) otomatik olarak malzeme listesine eklenir — bu prizi oda kartındaki priz sayısına ayrıca eklemeyin.</div>
+</section><section class="mlz-step" id="mlz-s4b" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Topraklama sistemi</h2>
+<div class="mlz-step-desc">Topraklama yöntemini seçin (bina taban ölçüsü 1. adımda alınmıştı).</div>
+</div></div>
+<div class="mlz-field-grid">
+<div>
+<label class="mlz-lbl">Topraklama yöntemi</label>
+<div class="mlz-toprak-btns">
+<button class="mlz-toprak-btn active" data-toprak="kazik"> Kazık (Çubuk)</button>
+<button class="mlz-toprak-btn" data-toprak="serit"> Galvaniz Şerit</button>
+</div>
+</div>
+<div id="mlz-kazik-adet">
+<label class="mlz-lbl">Kazık adedi</label>
+<input aria-label="Kazık adedi" class="mlz-input-sm" id="mlz-toprak-kazik" max="10" min="1" type="number" value="1"/>
+</div>
+</div>
+</section><section class="mlz-step" id="mlz-s5" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Asansör var mı?</h2>
+<div class="mlz-step-desc">Asansör kuyu altyapısı ve besleme hesaba dahil edilir.</div>
+</div></div>
+<div class="mlz-asan-btns">
+<button class="mlz-asan-btn active" data-asan="yok">Yok</button>
+<button class="mlz-asan-btn" data-asan="var">Var</button>
+</div>
+<div class="mlz-om-grid" id="mlz-asan-detay" style="display:none">
+<div><label class="mlz-lbl">Kuyu armatürü (adet)</label><input aria-label="Kuyu armatürü (adet)" class="mlz-input-sm" id="mlz-asan-lamba" max="60" min="0" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Kuyu prizi (adet)</label><input aria-label="Kuyu prizi (adet)" class="mlz-input-sm" id="mlz-asan-priz" max="60" min="0" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Light buton (adet)</label><input aria-label="Light buton (adet)" class="mlz-input-sm" id="mlz-asan-buton" max="60" min="0" type="number" value="0"/></div>
+<div>
+<label class="mlz-lbl">Motor gücü (kW)</label>
+<input aria-label="Motor gücü (kW)" class="mlz-input-sm" id="mlz-asan-kw" max="60" min="0" step="0.1" type="number" value="0"/>
+<button class="mlz-yardim-btn" id="mlz-asan-kw-btn" type="button"> Kapasiteye göre seç</button>
+</div>
+</div>
+<div class="mlz-om-not">Kuyu armatürü ve light buton kat sayısı kadar, kuyu prizi 3 katta bir + en alt ve en üst kat olmak üzere otomatik dolar; saha teyidi sonrası elle değiştirebilirsiniz. Darbeli akım anahtarı her asansörde 1 adettir. Motor gücü 0 bırakılırsa kat sayısından tahmin edilir.</div>
+</section><section class="mlz-step" id="mlz-s5b" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Ortak mahal ve harici panolar</h2>
+<div class="mlz-step-desc">Bu yükler bina eş zamanlı gücüne, kolon hattına ve giriş koruma elemanlarına dahil edilir. Daire içi hesaplar bundan etkilenmez.</div>
+</div></div>
+<div class="mlz-om-blok">
+<div class="mlz-om-baslik"> Ortak Mahal (zorunlu)</div>
+<div class="mlz-om-btns">
+<button class="mlz-opano-btn active" data-opano="var">Ayrı ortak mahal panosu var</button>
+<button class="mlz-opano-btn" data-opano="yok">Ayrı pano yok — ADP içinden</button>
+</div>
+<div class="mlz-om-grid">
+<div><label class="mlz-lbl">Kat başına armatür</label><input aria-label="Kat başına armatür" class="mlz-input-sm" id="mlz-om-lamba" max="50" min="0" type="number" value="2"/></div>
+<div><label class="mlz-lbl">Kat başına priz</label><input aria-label="Kat başına priz" class="mlz-input-sm" id="mlz-om-priz" max="20" min="0" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Giriş / hol armatürü</label><input aria-label="Giriş / hol armatürü" class="mlz-input-sm" id="mlz-om-giris" max="50" min="0" type="number" value="2"/></div>
+<div><label class="mlz-lbl">Hidrofor / pompa (kW)</label><input aria-label="Hidrofor / pompa (kW)" class="mlz-input-sm" id="mlz-om-hidrofor" max="200" min="0" step="0.1" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Otopark + çevre ayd. (kW)</label><input aria-label="Otopark + çevre ayd. (kW)" class="mlz-input-sm" id="mlz-om-otopark" max="200" min="0" step="0.1" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Diğer ortak yük (kW)</label><input aria-label="Diğer ortak yük (kW)" class="mlz-input-sm" id="mlz-om-diger" max="200" min="0" step="0.1" type="number" value="0"/></div>
+</div>
+</div>
+<div class="mlz-om-blok">
+<div class="mlz-om-baslik"> Harici Panolar</div>
+<div id="mlz-hpano-liste"></div>
+<button class="mlz-ekle-btn" id="mlz-hpano-ekle">+ Harici Pano Ekle</button>
+<div class="mlz-om-not">Şarj panosu, sulama panosu, otopark/çevre panosu, jeneratör panosu… Hazır bir şablon yoktur: her pano için adı, gücü, fazı, ADP'ye mesafesi, eş zamanlılığı ve kaçak akım koruma tipi girilir; besleme kablosu, koruma elemanları ve sayacı bu girdilerden yazılır.</div>
+</div>
+</section><section class="mlz-step" id="mlz-s6" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Kapı zili / diyafon</h2>
+<div class="mlz-step-desc">Kapınızda nasıl bir sistem olsun?</div>
+</div></div>
+<div class="mlz-diyafon-btns">
+<button class="mlz-diyafon-btn active" data-diyafon="zil"> Basit Zil</button>
+<button class="mlz-diyafon-btn" data-diyafon="ahize"> Sesli Ahize</button>
+<button class="mlz-diyafon-btn" data-diyafon="kamera"> Kameralı Panel</button>
+</div>
+</section><section class="mlz-step" id="mlz-s6b" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">İnternet altyapısı</h2>
+<div class="mlz-step-desc">Telekom kutusundan daireye hangi kablo geliyor? Fiber varsa şaft/kolon hattı da listeye eklenir; sonlandırma cihazı ve fiber omurga hattının kendisi yine telekom operatörünün kapsamındadır — burada sorulan, Bircan Elektrik'in çekeceği fiziksel kablo güzergahıdır.</div>
+</div></div>
+<div class="mlz-net-btns">
+<button class="mlz-net-btn" data-net="yok"> Fiber Yok (VDSL/ADSL)</button>
+<button class="mlz-net-btn active" data-net="fiber_tek"> Sadece Fiber</button>
+<button class="mlz-net-btn" data-net="fiber_cat6"> Fiber + CAT6</button>
+</div>
+</section><section class="mlz-step" id="mlz-s7" style="display:none">
+<div class="mlz-step-header"><div>
+<h2 class="mlz-step-title">Güvenlik kamerası</h2>
+<div class="mlz-step-desc">Kamera sistemi istiyorsanız kamera sayısını ve kayıt süresini girin.</div>
+</div></div>
+<div>
+<div class="mlz-kam-btns">
+<button class="mlz-kam-btn active" data-kam="yok">Yok</button>
+<button class="mlz-kam-btn" data-kam="var">Var</button>
+</div>
+<div id="mlz-kam-adet" style="display:none">
+<label class="mlz-lbl">Kamera adedi</label>
+<input aria-label="Kamera adedi" class="mlz-input-sm" id="mlz-kamera-sayi" max="20" min="1" type="number" value="2"/>
+</div>
+<div id="mlz-kam-gun" style="display:none">
+<label class="mlz-lbl">Kayıt süresi (gün)</label>
+<input aria-label="Kayıt süresi (gün)" class="mlz-input-sm" id="mlz-kamera-gun" max="90" min="1" type="number" value="15"/>
+</div>
+</div>
+</section><section id="mlz-hesapla-wrap" style="display:none">
+<button class="mlz-hesapla" id="mlz-hesapla-btn"> Malzeme Listemi Oluştur</button>
+</section><section id="mlz-sonuc" style="display:none"></section><section class="mlz-akr" id="mlz-senaryo" style="display:none">
+<button class="mlz-akr-bas" onclick="mlzAkrAc(this)" type="button">
+<span> Senaryo kaydet / geri yükle</span><span class="mlz-akr-ok">▾</span>
+</button>
+<div class="mlz-akr-ic">
+<div class="mlz-om-not">Girdiğiniz bilgileri ve hesap sonuçlarını metin olarak kaydedebilirsiniz. Hesabı yeniden açmak için kaydettiğiniz metni yapıştırıp “Geri Yükle” düğmesine basın.</div>
+<div class="mlz-om-blok">
+<div class="mlz-om-baslik"> Not — bu senaryoda ne kontrol ediyorsun?</div>
+<input aria-label="Kayıt süresi (gün)" class="mlz-input-sm" id="mlz-sen-not" placeholder="ör. Yahyalı 10 daireli bina — TMŞ ve kolon kesiti kontrolü" type="text"/>
+</div>
+<div class="mlz-om-btns">
+<button class="mlz-sen-btn" id="mlz-sen-uret" type="button"> Metni Üret</button>
+<button class="mlz-sen-btn" id="mlz-sen-kopyala" type="button"> Kopyala</button>
+<button class="mlz-sen-btn" id="mlz-sen-yukle" type="button">⬇ Metinden Geri Yükle</button>
+<button class="mlz-sen-btn" id="mlz-sen-kaydet" type="button"> Tarayıcıya Kaydet</button>
+</div>
+<textarea aria-label="Kayıt süresi (gün)" class="mlz-sen-alan" id="mlz-sen-metin" placeholder='Önce hesaplama yapıp "Metni Üret"e bas — ya da elindeki senaryo metnini buraya yapıştırıp "Metinden Geri Yükle"ye bas.' spellcheck="false"></textarea>
+<div class="mlz-om-not" id="mlz-sen-durum"></div>
+<div class="mlz-om-baslik"> Bu tarayıcıda kayıtlı senaryolar</div>
+<div id="mlz-sen-liste"></div>
+</div>
+</section><div class="mlz-modal-ovl" id="mlz-modal-ovl" style="display:none">
+<div class="mlz-modal" id="mlz-modal">
+<div class="mlz-modal-head">
+<span> Asansör Motor Gücü — Kapasite Tablosu</span>
+<button class="mlz-modal-x" id="mlz-modal-x" type="button">✕</button>
+</div>
+<div class="mlz-modal-body" id="mlz-modal-body"></div>
+</div>
+</div><footer><a href="../index.html#rehber">Teknik rehber</a><a href="../index.html#teklif-A">Teklif al ↗</a><a href="https://wa.me/905340140949?text=Malzeme planı%20hakkında%20bilgi%20almak%20istiyorum.">WhatsApp ↗</a></footer></main><script src="jspdf.umd.min.js"></script><script defer src="pdf-font.js?v=f05"></script><script src="material.js?v=f05"></script><script src="../tools.js"></script></body></html>

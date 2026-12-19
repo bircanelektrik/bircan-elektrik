@@ -1,0 +1,61 @@
+.scene[data-id=Bolge]{height:100svh;min-height:520px;overflow:hidden;isolation:isolate;--head:white;color:white;background:#142435}
+[data-id=Bolge] header{color:white;text-shadow:0 1px 5px #0007}
+[data-id=Bolge] .wordmark{color:white;filter:drop-shadow(0 2px 4px #0003)}
+[data-id=Bolge]:before{display:none}
+.vista,.shade{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-2}
+.shade{background:linear-gradient(#03122090,transparent 25%,#05142132 48%,transparent 72%);z-index:-1}
+.vista .plate{position:absolute;top:0;left:0;max-width:none;transform-origin:0 0;will-change:transform}
+.sky{position:absolute;inset:-6%;width:112%;height:112%;animation:drift 16s linear infinite alternate}
+@keyframes drift{to{transform:translate(var(--wind,1%),1%)}}
+.vista.arrival,.scene.returnCover{position:fixed!important;inset:0!important;z-index:9999!important;pointer-events:none}
+.scene.returnCover{height:100svh}
+.met{position:absolute;top:calc(clamp(74px,9.4svh,126px) + 6px);left:3.2%;z-index:5;color:white;font-size:14px;text-shadow:0 1px 5px #000}
+.met summary{cursor:pointer;list-style:none}
+.met summary:before{content:'◷';margin-right:.5em}
+.met div{max-width:min(320px,88vw);background:#0a1928ec;padding:16px;margin-top:8px;line-height:1.55}
+.met a{text-decoration:underline}
+[data-id=Bolge] .map section:not(.active),[data-id=Bolge] .map section.active{position:absolute;bottom:auto;width:0;filter:none;--line:var(--rise)}
+[data-id=Bolge] .map section i{display:block;width:14px;height:14px;border:1.5px solid white;box-shadow:0 1px 5px #0009;pointer-events:auto;cursor:pointer}
+[data-id=Bolge] .map section i:before{height:calc(var(--rise) - 6px);width:1px;box-shadow:0 1px 3px #0007}
+[data-id=Bolge] .map section:is(.active,:not(.active)) .poi{top:auto;bottom:var(--rise);left:var(--shift);right:auto;margin:0!important;transform:translateX(-50%);width:max-content;color:white;text-align:left;transition:none}
+[data-id=Bolge] .map .poi button{font-size:16px;font-weight:550;letter-spacing:-.025em;text-shadow:0 1px 6px #000;display:flex;align-items:center;gap:.3em}
+[data-id=Bolge] .poi button[hidden],[data-id=Bolge] .drop[hidden]{display:none}
+[data-id=Bolge] .poi button .arrow{stroke-width:1.3}
+[data-id=Bolge] .map .poi:before{background:radial-gradient(ellipse,#09141bb8,transparent 70%);inset:-100% -50%}
+[data-id=Bolge] .map section.active .poi{top:var(--lift);bottom:auto}
+[data-id=Bolge] .map section.active .poi:before,[data-id=Bolge] .map section.active i{display:none}
+[data-id=Bolge] .map .poi .drop{display:flex;flex-direction:column;gap:0;width:min(326px,90vw);padding:16px 22px;background:linear-gradient(145deg,#0a1a26f5,#102222e8);border:1px solid #ffffff38;border-radius:10px;font-size:17px;box-shadow:0 12px 52px #0003;max-height:calc(100svh - 106px);overflow:auto;text-shadow:none;filter:none}
+[data-id=Bolge] .map .poi .drop[hidden]{display:none}
+[data-id=Bolge] .map .poi .drop a{display:flex;align-items:center;justify-content:space-between;font-size:16px;min-height:41px;border-bottom:1px solid #ffffff26}
+[data-id=Bolge] .map .poi .drop a:first-child{font-size:22px;font-weight:600;border:0}
+[data-id=Bolge] .drop small{font-size:13px;opacity:.76;padding-bottom:10px}
+[data-id=Bolge] .map .drop a:hover{color:#ffda99}
+[data-id=Bolge].moving :is(.poi,header,footer,.met,.shade){opacity:0;transition:opacity .18s;pointer-events:none}
+[data-id=Bolge].moving i{opacity:0}
+@media(max-width:610px){
+ [data-id=Bolge] .map .poi button{font-size:14px}
+ [data-id=Bolge] .met{font-size:12px;left:5%}
+ [data-id=Bolge] .map section i{width:11px;height:11px}
+ [data-id=Bolge] .map section.active{z-index:8}
+}
+@media(prefers-reduced-motion:reduce){.sky{animation:none}}
+.vista .detail{mask-composite:intersect}
+.scene[data-id=Bolge] .map section:not(.active) i{background:none;transition:none}
+.scene[data-id=Bolge] .map section:not(.active) i:before{display:block}
+.scene[data-id=Bolge] .map section i:after{border:none}
+.scene[data-id=Bolge] .map section:not(.active) .poi:before{background:radial-gradient(ellipse,#08101ca6,transparent 70%)}
+.scene[data-id=Bolge] .map section.active .poi{bottom:auto}
+.scene[data-id=Bolge] .map section.active .drop a:first-child{justify-content:center;gap:10px}
+[data-id=Bolge] .map .poi .drop a:hover{color:#fed795}
+@media(max-width:610px){.scene[data-id=Bolge] .map section.active .poi{top:var(--lift)}}
+
+[data-id=Bolge]:not(.ready) :is(.map,.met,footer,header){visibility:hidden}
+.scene[data-id=Bolge] .map section:not(.active) .poi:before{background:radial-gradient(ellipse,#0714237d,transparent 70%);inset:-60% -48%}
+@media(max-width:610px){
+.scene[data-id=Bolge] .map section:not(.active) .poi:before{background:radial-gradient(ellipse,#07142365,transparent 70%);inset:-25% -45%}
+}
+
+.cloudBank{position:absolute;inset:-5%;background-size:100% 100%;animation:drift 32s ease-in-out infinite alternate;transition:opacity 1.5s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cloudBank{animation:none;transition:none}}
+@media(max-aspect-ratio:1/1){.cloudBank{bottom:38%;background-size:100% 100%;mask-image:linear-gradient(black 75%,transparent)}}
+

@@ -1,0 +1,28 @@
+dialog#nav-panel.request{--line:#ffffff3d;--muted:#ffffffa6;--gold:#c9a06a;background:#0f1211;color:#f4f2ed;width:min(100vw,540px);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 0 0 auto;padding:44px 40px 40px;border-left:1px solid #ffffff1f;font-size:16px;letter-spacing:-.01em;box-shadow:-30px 0 80px #0006}
+dialog#nav-panel.request::backdrop{background:#000000a6}
+dialog#nav-panel.request .close{display:block;position:absolute;top:22px;right:24px;width:40px;height:40px;padding:0;border:0;color:#fff;font-size:26px;line-height:40px;text-align:center;opacity:.75}
+dialog#nav-panel.request .close:hover,dialog#nav-panel.request .close:focus-visible{opacity:1}
+dialog#nav-panel.request h2{font-size:32px;line-height:1.05;margin:0 0 6px;color:#fff}
+dialog#nav-panel.request .inquiry{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+dialog#nav-panel.request .inquiry>*{grid-column:1/-1}
+dialog#nav-panel.request .inquiry>label:nth-of-type(-n+4){grid-column:auto}
+dialog#nav-panel.request .inquiry>strong{order:-1;margin:0 0 4px;color:var(--gold);font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+dialog#nav-panel.request .inquiry>p{margin:0 0 18px;color:var(--muted);font-size:15px}
+dialog#nav-panel.request .inquiry>p:last-of-type{margin:20px 0 14px;font-size:13px}
+dialog#nav-panel.request .inquiry label{display:block;margin:14px 0 0;color:var(--muted);font-size:13px;font-weight:600}
+dialog#nav-panel.request .inquiry :is(input,textarea,select){display:block;width:100%;margin:4px 0 0;padding:.5em 0;background:transparent;color:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:16px;font-weight:450;outline:none;transition:border-color .2s}
+dialog#nav-panel.request .inquiry :is(input,textarea,select):focus{border-bottom-color:#fff}
+dialog#nav-panel.request .inquiry :is(input,textarea,select):focus-visible{box-shadow:0 1px 0 #fff}
+dialog#nav-panel.request .inquiry select{appearance:none;padding-right:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 2px center/16px no-repeat;cursor:pointer}
+dialog#nav-panel.request .inquiry option{background:#0f1211;color:#fff}
+dialog#nav-panel.request .inquiry textarea{min-height:92px;resize:vertical}
+dialog#nav-panel.request .inquiry .cta{display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;padding:1em;background:#fff;color:#111;border:0;font-size:16px;font-weight:650;cursor:pointer;transition:background .2s}
+dialog#nav-panel.request .inquiry .cta:hover,dialog#nav-panel.request .inquiry .cta:focus-visible{background:#e8e3da}
+dialog#nav-panel.request .inquiry .cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:560px){
+ dialog#nav-panel.request{padding:30px 20px 28px;border-left:0}
+ dialog#nav-panel.request h2{font-size:28px}
+ dialog#nav-panel.request .inquiry{grid-template-columns:1fr}
+ dialog#nav-panel.request .inquiry>label:nth-of-type(-n+4){grid-column:1/-1}
+ dialog#nav-panel.request .close{top:14px;right:12px}
+}
