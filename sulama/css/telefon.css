@@ -1,0 +1,81 @@
+/* Sulama aracı. Yalnızca telefon stil bağlantısının etkin olduğu ekranlar. */
+@media screen {
+ #app{--metin:clamp(16px,4.1vw,18px);--not:clamp(14px,3.65vw,16px);--tutar:clamp(20px,5.2vw,24px);--bosluk:clamp(12px,3.8vw,22px)}
+ #app:has(.config-companion){display:block}
+ #app .prog:has(.config-companion){position:relative;inset:auto;width:100%;padding:var(--bosluk);border:0}
+ #app .config-companion{position:static;max-width:none}
+ #app .config-exhibit{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3vw;margin:0}
+ #app .config-visual img,#app .config-visual .well-section{height:34vw;max-height:36svh;object-fit:contain}
+ #app .config-exhibit h3{font-size:var(--metin)}
+ #app .config-companion .field-summary{display:none}
+ #app #hesap.pad{width:100%;margin:0;max-width:none;padding:var(--bosluk);min-width:0}
+ #app .sec .cost-ledger{font-size:var(--metin);padding:var(--bosluk);line-height:1.45;min-width:0}
+ #app .cost-ledger :is(.cost-energy,.cost-exclusions,.cost-notes,.quote-head,summary,.cost-metrics span,.cost-header label,small,li,p,button){font-size:var(--not)!important;line-height:1.5;word-break:normal;overflow-wrap:normal}
+ #app .cost-ledger .quote-head{display:grid;gap:.5em;padding:0 0 1em}
+ #app .cost-ledger .quote-head strong{font-size:var(--metin)}
+ #app .cost-ledger button{width:fit-content;min-height:2.9em}
+ #app .cost-ledger .cost-header{position:static;display:block;height:auto!important;min-height:0;padding:0!important;margin:1em 0;line-height:1.25}
+ #app .cost-header h3{font-size:var(--tutar);margin:0 0 .4em}
+ #app .cost-header label{max-width:none}
+ #app .cost-ledger .cost-metrics{display:grid;grid-template-columns:1fr;gap:0}
+ #app .cost-ledger .cost-metrics .inv-row{padding:.7em 0;display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
+ #app .cost-ledger .cost-metrics strong{font-size:var(--tutar);line-height:1.25}
+ #app .cost-ledger .cost-energy{padding-left:1.2em;margin:1em 0}
+ #app .cost-energy li+li{margin-top:.5em}
+ #app .cost-ledger .cost-exclusions strong{font-weight:550}
+ #app .cost-ledger summary{padding:.9em 0;min-height:3em}
+ #app .cost-lines :is(table,tbody){display:block;width:100%;min-width:0}
+ #app .cost-lines thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #app .cost-lines tbody tr{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.24em;padding:.95em 0;border-bottom:1px solid var(--rule)}
+ #app .cost-lines tbody :is(th,td){padding:0;border:0;display:block;text-align:left;word-break:normal;overflow-wrap:normal;white-space:normal;line-height:1.45;font-size:var(--not);width:auto;min-width:0}
+ #app .cost-lines tbody th{grid-column:1/-1;font-size:var(--metin);margin-bottom:.2em}
+ #app .cost-lines tbody td:nth-child(n+4){grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:.4em;font-variant-numeric:tabular-nums}
+ #app .cost-lines tbody td:nth-child(4)::before{content:'Birim fiyat'}
+ #app .cost-lines tbody td:last-child{font-weight:650;color:#154a42}
+ #app .cost-lines tbody td:last-child::before{content:'Satır toplamı'}
+}
+@media screen and (min-width:801px){
+ #app{--metin:4.1vw;--not:3.65vw;--tutar:5.2vw;--bosluk:3.8vw}
+ #app :is(.g2,.g3,.mode-select){grid-template-columns:1fr;gap:3vw}
+ #app .sec :is(label,button,input,select,.field-note,.config-readings,.rb,.box){font-size:var(--not)!important;line-height:1.4;height:auto;min-height:2.7em}
+ #app .sec :is(input,select){font-size:var(--metin)!important}
+ #app .sec :is(h2,h3){font-size:var(--tutar)}
+}
+@media screen {
+ #app .cost-ledger .cost-scenario-name{font-size:var(--not);line-height:1.4}
+ #app .cost-ledger .cost-lines tbody tr>*{margin:0;min-height:0;line-height:1.45}
+ #app .cost-ledger .cost-lines tbody td:nth-child(2){grid-column:1}
+ #app .cost-ledger .cost-lines tbody td:nth-child(3){grid-column:2}
+ #app .cost-ledger .cost-header h3{font-size:var(--tutar);line-height:1.18}
+}
+@media screen{
+ #app .sec .fiyat-kademeleri [data-kademe]{flex-basis:100%!important;padding:var(--bosluk)!important;line-height:1.45}
+ #app .fiyat-kademeleri [data-kademe] div,#app .fiyat-kademeleri>div{font-size:var(--not)!important}
+ #app .fiyat-kademeleri [data-kademe] div:nth-child(3){font-size:var(--tutar)!important}
+ #app .fiyat-kademeleri [data-kademe] div:first-child{font-size:var(--metin)!important}
+ #app .cost-compare .cost-scroll{padding:0;overflow-x:auto}
+ #app .cost-compare table{width:max-content;table-layout:fixed;border-collapse:separate;border-spacing:0}
+ #app .cost-compare :is(th,td){box-sizing:border-box;min-width:38vw;width:38vw;max-width:38vw;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:var(--not);line-height:1.4;padding:1.7vw}
+ #app .cost-compare tr>th:first-child{position:sticky;left:0;background:#f3f4ef;z-index:1;min-width:33vw;width:33vw;max-width:33vw}
+ #app .cost-compare button[data-cost-scenario]{background:#154a42;color:white;border-radius:4px;padding:.4em;width:100%}
+ #app .cost-compare>summary{padding-inline:.6em}
+ #app .cost-compare[open]>summary:after{display:block;content:'Diğer senaryolar için yana kaydırın →';font-size:var(--not);font-weight:400;margin-top:.5em}
+ #app .sec .g2,#app .sec .g3{grid-template-columns:minmax(0,1fr)!important}
+ #app .sec :is(.g2,.g3)>*{grid-column:1/-1!important;min-width:0}
+ #app .sec .rbg{display:flex;flex-wrap:wrap;gap:.45em}
+ #app .sec .rbg .rb{flex:1 1 8em;word-break:normal;overflow-wrap:normal;padding:.55em}
+}
+@media screen and (min-width:801px){
+ #app .sec :is(.fiyat-kademeleri,.inv-block,.sulama-detay,.fg,.field-note,.box,summary,small,.config-readings){font-size:var(--not);line-height:1.45}
+ #app .sec :is(.g2,.g3) :is(input:not([type=checkbox],[type=radio]),select){width:100%;padding:.55em}
+ #app .sec input[type=checkbox]{width:1.1em;height:1.1em}
+ #app .sec .inv-block{padding:var(--bosluk)}
+ #app .sec .fiyat-kademeleri>div{gap:2vw!important}
+ #app .field-hero .mode-btn :is(strong,span),#app .field-intro p{font-size:var(--metin)}
+}
+@media screen{
+ #app #hesap .sec .cost-ledger details.cost-compare button[data-cost-scenario]{font-size:var(--not)!important;min-height:3.1em;white-space:normal;line-height:1.25}
+ #app #hesap .cost-compare>summary{display:block}
+ #app .sec .cost-ledger .quote-head button{padding:.45em .9em}
+ #app .sec .cost-ledger .cost-header .cost-scenario-name{font-size:var(--not)!important}
+}

@@ -119,7 +119,7 @@ function evTour(){
  const fields='<button class="cta" data-plan>Şarj panosunu planla '+arrow('right')+'</button>';
  return chapter([
  [null,'Şarj cihazı','Aracın AC’de kabul ettiği güç ile mevcut besleme, hangi şarj cihazlarının mümkün olduğunu belirler.','charge:0',null,chooser],
- [null,'Koruma panosu','Şarj noktasının korumasını cihazın özelliklerine, bina panosuna ve aynı anda çalışan yüklere göre belirleriz.','charge:1',null,fields],
+ [null,'Koruma panosu','Şarj noktasının korumasını cihazın özelliklerine, bina panosuna ve aynı anda çalışan yüklere göre belirleriz.','v5-charge-pano',null,fields],
  ['H1','Besleme hattı','Pano ile park yeri arasındaki mesafe, geçişler ve montaj yüzeyi kablo güzergâhını ve uygulama maliyetini etkiler.','charge:2'],
  [null,'Montaj kapsamı','Park yerinizin konumunu ve nasıl kullanacağınızı yazın. Cihazın ve seçeneklerin uyumu, sahayı gördükten sonra netleşir.','charge:3',null,fields]
  ],'Araç şarj altyapısı')
