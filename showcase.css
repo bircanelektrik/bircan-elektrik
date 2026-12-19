@@ -219,3 +219,33 @@ html.landing::view-transition-new(root){animation:land-soft .44s ease-out both}
  .scene[data-id=E2] .story{padding-top:6svh;margin-left:5%;width:90%}
  .scene[data-id=E2] .story h1{font-size:clamp(25px,6.6vw,39px)}
 }
+
+/* Portre telefonlarda yatay fotoğraflar ekran boyuna göre büyümesin. */
+@media (max-width:760px) and (orientation:portrait){
+ .scene:has(>.visual):not(:has(.visual source)) {
+  display:flex; flex-direction:column; min-height:0;
+ }
+ .scene:has(>.visual):not(:has(.visual source))>header{order:-1}
+ .scene:has(>.visual):not(:has(.visual source))>.visual{
+  position:relative; inset:auto; flex:none; width:100%; height:min(87vw,42svh);
+  overflow:hidden; isolation:isolate;
+ }
+ .scene:has(>.visual):not(:has(.visual source))>.visual img{height:100%;width:100%;inset:0}
+ .scene:has(>.visual):not(:has(.visual source))>.visual::before,
+ .scene:has(>.visual):not(:has(.visual source),[data-id=H4])>.visual::after{content:none}
+ .scene:has(>.visual):not(:has(.visual source))>.story{
+  padding-block:clamp(24px,4svh,42px) 5svh!important;
+  width:88%;margin-inline:6%;translate:none;
+ }
+ .scene[data-id=B]:has(>.visual) .story{padding-bottom:12px!important}
+ .scene[data-id=B] .link-tip{margin-block:0 24px}
+ .scene[data-id=D5] .visual img{object-position:98% 65%}
+ .scene[data-id=G5] .visual img{object-position:96% center}
+ .scene[data-id=H1] .visual img{object-position:40% center}
+ .scene[data-id=A],.scene[data-id=D4]{min-height:0}
+ .scene:is([data-id=A],[data-id=D4]) .band{height:min(88vw,43svh);min-height:0;flex:none}
+ .scene[data-id=D] picture img{width:184%;left:-84%}
+ .service-tour:not(#surec) .walk-stage,.service-tour:not(#surec) .walk-film{height:min(76vw,43svh)}
+ .service-tour:not(#surec) .walk-text article{min-height:max(61svh,calc(100svh - 76vw))}
+ .walk-film>img[src="img/26.webp"]{width:147%;height:100%}
+}
