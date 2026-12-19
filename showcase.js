@@ -142,7 +142,7 @@ const saha={
  ]
 };
 // V5: galerideki gerçek işi tek birincil hizmet sayfasına bağlar. Metin ve görsel galerinin kendisinden gelir (data/projeler.js, img/work-N).
-const isler={A3:'İstanbul TOKİ',A5:'22 kW Araç',C1:'Gerilim Koruma',A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D3:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
+const isler={A5:'22 kW Araç',C1:'Gerilim Koruma',A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D3:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
 function isSatiri(id,project=isler[id],photo,title,copy){
  const list=window.BIRCAN_IMAGES?.projeler||[],i=project?list.findIndex(p=>p.baslik.startsWith(project)):-1;
  if(i<0)return [];
