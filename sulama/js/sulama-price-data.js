@@ -609,8 +609,8 @@ const FIYAT_DATA_DETAYLI = {
       'm',
       'high',
       [row[0], 'TTR / yerli standart', 'Temel kuyu ici kablo'],
-      [row[1], 'Oznur / HES / Nexans', 'Daha saglam kolon kablosu'],
-      [row[2], 'Prysmian / H07RN-F', 'Kauçuk / premium dalgic kablo']
+      [row[1], 'Yerli üretici', 'Daha saglam kolon kablosu'],
+      [row[2], 'Kauçuk H07RN8-F tipi', 'Kauçuk / premium dalgic kablo']
     );
   });
 })();
@@ -1439,7 +1439,8 @@ function sourcedItemLine(item, scenario, profile){
     if(q.price == null) return {status:'unpriced', key:'Kablo', awaiting:true, source:q.reason};
     // Net alış (EVM, bayi listesi) zararına satılmaz: malzeme payı eklenir. Liste fiyatı satış fiyatıdır: pay eklenmez.
     const cm = q.kind === 'alis' ? 1 + getMaterialMarkupPct()/100 : 1;
-    const csrc = q.kind === 'alis' ? q.source + ' + %' + getMaterialMarkupPct() + ' malzeme payı' : q.source;
+    const suAltiNot = item.cable.type === 'H07RN-F' && /^dalgic/.test(normalizePriceText(item.material)) ? ' · fiyat H07RN-F kauçuk kablo liste fiyatıdır; su altı tipi (H07RN8-F) için bayiden teyit edilir' : '';
+    const csrc = (q.kind === 'alis' ? q.source + ' + %' + getMaterialMarkupPct() + ' malzeme payı' : q.source) + suAltiNot;
     return pricedLine(item, qty, money(q.price * cm), 'm', csrc, q.url, {key:'Kablo '+item.cable.label, priceKind:q.kind, netPrice:q.net != null ? q.net : q.price,
       priceDate:q.date, priceBase:'TL', priceSource:q.group});
   }

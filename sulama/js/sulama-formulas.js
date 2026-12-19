@@ -1012,7 +1012,9 @@ const CABLE_RHO = {Cu:0.0225, Al:0.036};   // Ω·mm²/m, ~70 °C işletme sıca
 function monoDamar(type, section){ return (type === 'NYY' && section <= 16) || (type === 'H07RN-F' && section <= 25) ? 3 : 4; }
 function cableSpec(type, section, cores){
   const material = type === 'NAYY' ? 'Al' : 'Cu';
-  return {type, cores: cores || 4, section, material, label: (cores||4)+'×'+String(section).replace('.',',')+' mm² '+material+' '+type};
+  // Kuyu içi su altı kablosu ekranda H07RN8-F (su altı tipi) olarak yazılır; dahili anahtar H07RN-F kalır (fiyat ve akım tabloları bu anahtarla eşleşir).
+  const tipAdi = type === 'H07RN-F' ? 'H07RN8-F' : type;
+  return {type, cores: cores || 4, section, material, label: (cores||4)+'×'+String(section).replace('.',',')+' mm² '+material+' '+tipAdi};
 }
 function motorCurrent(kW, opts){
   const o = opts || {};
