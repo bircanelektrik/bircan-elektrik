@@ -262,10 +262,11 @@ function road(host){
  const area=L.circle(point,{radius:SACIL*1000,color:'#f9c373',weight:1.6,fillOpacity:.07,dashArray:'5 7',interactive:false}).addTo(map);
  const live=()=>maps.includes(map);
  const switches=[...host.querySelectorAll('.map-switch button')];
- const mobile=()=>innerWidth<=850;
+ const mobile=()=>innerWidth<=850||phoneView.matches;
+ const topInset=()=>Math.max(0,Math.ceil(host.querySelector('.map-switch').getBoundingClientRect().bottom-map.getContainer().getBoundingClientRect().top)+12);
  let range=0,seq=0,line,marker,abort;
  function frame(bounds,animate=true){
-  const padding=mobile()?{paddingTopLeft:[24,200],paddingBottomRight:[26,34]}:{paddingTopLeft:[panel.offsetLeft+panel.offsetWidth+50,145],paddingBottomRight:[80,90]};
+  const padding=mobile()?{paddingTopLeft:[24,topInset()],paddingBottomRight:[24,34]}:{paddingTopLeft:[panel.offsetLeft+panel.offsetWidth+50,145],paddingBottomRight:[80,90]};
   map.stop();
   if(animate&&!motion.matches)map.flyToBounds(bounds,{...padding,duration:.78,maxZoom:13});
   else map.fitBounds(bounds,{...padding,animate:false,maxZoom:13})
@@ -276,7 +277,11 @@ function road(host){
   area.setRadius(1000*(n?150:SACIL));
   frame(area.getBounds(),animate)
  }
- requestAnimationFrame(()=>{if(live())display(0,false)});
+ const refresh=()=>{if(live()){map.invalidateSize({pan:false});display(range,false)}};
+ requestAnimationFrame(refresh);
+ const resizeMap=new ResizeObserver(refresh);
+ resizeMap.observe(map.getContainer());
+ map.on('unload',()=>resizeMap.disconnect());
  map.on('resize',()=>{if(live())display(range,false)});
  switches.forEach((b,j)=>b.onclick=()=>display(j));
  host.querySelector('.recenter').onclick=()=>display(range);
@@ -347,7 +352,7 @@ function road(host){
   const place=L.circleMarker([t.lat,t.lng],{radius:4,color:'#ffdfa4',fillOpacity:1,bubblingMouseEvents:false}).addTo(map).bindTooltip(t.n,{permanent:true,direction:'top'}).on('click',()=>b.click());
   const visibility=()=>{
    const pos=map.latLngToContainerPoint(place.getLatLng()),size=map.getSize();
-   const hide=pos.y<(mobile()?222:128)||pos.x<45||pos.x>size.x-60||pos.y>size.y-20;
+   const hide=pos.y<(mobile()?topInset()+20:128)||pos.x<45||pos.x>size.x-60||pos.y>size.y-20;
    const tip=place.getTooltip().getElement();if(tip)tip.style.visibility=hide?'hidden':'visible'
   };
   map.on('moveend',visibility);visibility()

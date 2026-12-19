@@ -389,3 +389,54 @@ body #nav-panel :is(input,textarea,select){font-size:4.103vw}
 .project-walk .walk-film>:nth-child(10),.project-walk .walk-text>article:nth-child(10){order:10}
 .project-walk .walk-film>:nth-child(11),.project-walk .walk-text>article:nth-child(11){order:11}
 .project-walk .walk-film>:nth-child(12),.project-walk .walk-text>article:nth-child(12){order:12}
+
+/* Direct mobile navigation */
+:root{--nav-row:clamp(44px,11.8vw,56px);--nav-height:calc(var(--nav-row) * 2 + 16px);--nav-text:clamp(14px,3.85vw,17px)}
+body main .scene header:has(.quick),body main .inside header:has(.quick),body main header:has(.quick){
+ display:flex!important;align-items:center;flex-wrap:wrap;align-content:flex-start;gap:0;height:var(--nav-height)!important;min-height:var(--nav-height);padding:8px 4vw 0!important
+}
+body main header:has(.quick) .wordmark{margin-right:auto;width:31vw!important;max-width:145px}
+body main header:has(.quick) :is(.offer,.hamb){height:var(--nav-row);font-size:var(--nav-text)!important;white-space:nowrap;display:flex!important;align-items:center}
+body main header .quick[hidden]{display:flex!important;order:10;justify-content:space-between;align-items:center;flex:0 0 100%;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);margin-top:7px}
+body main header .quick[hidden] :is(a,button){display:flex!important;align-items:center;justify-content:center;min-height:var(--nav-row);font-size:var(--nav-text)!important;line-height:1.2;letter-spacing:-.025em;font-weight:550;color:inherit;padding:0;background:none;border:0;margin:0;white-space:nowrap}
+body main .scene[data-id=Bolge] .picks{top:var(--nav-height)}
+body main .company .co-menu{position:relative!important;background:#101312}
+body main .company .co-photo{margin-top:0}
+body #nav-panel.catalog[open]{width:min(100vw,620px);max-width:100vw;max-height:94dvh;margin:auto auto 0;padding:0 5vw 5vw;border-radius:14px 14px 0 0;overflow:auto;overscroll-behavior:contain}
+body #nav-panel.catalog .directory form{position:sticky;top:0;background:#f9f8f5;z-index:2;display:flex;align-items:center;height:calc(var(--nav-row) + 20px);padding:0 var(--nav-row) 0 0;margin:0 0 8px;width:100%}
+body #nav-panel.catalog button.close{position:absolute;top:10px;right:5vw;width:var(--nav-row);height:var(--nav-row);z-index:4;font-size:24px!important}
+body #nav-panel.catalog .directory .finder{font-size:var(--copy)!important;min-width:0;flex:1}
+body #nav-panel.catalog .directory .groups{display:block;width:100%;padding:0;min-height:0}
+body #nav-panel.catalog .directory .groups section{border:0;margin:0;padding:0;width:100%}
+body #nav-panel.catalog .directory .groups section>div{position:static;width:100%;padding:0;border:0}
+body #nav-panel.catalog .directory :is(.groups,.matches) :is(a,button){display:flex;align-items:center;justify-content:space-between;text-align:left;gap:3vw;width:100%;font-size:var(--copy)!important;line-height:1.3;min-height:calc(var(--nav-row) + 6px);padding:8px 0;border-bottom:1px solid #23292424;margin:0}
+body #nav-panel.catalog .directory .groups :is(a,button) svg{opacity:.8;width:1em;flex:none}
+body #nav-panel.catalog .directory .groups .menu-return{display:flex;justify-content:start;color:var(--brand);font-size:var(--nav-text)!important}
+body #nav-panel.catalog .directory .drilled section:not(.chosen),body #nav-panel.catalog .directory .drilled .chosen>button,body #nav-panel.catalog .directory [hidden]{display:none!important}
+body main .atlas .home-pin{font-size:var(--nav-text)}
+@media(min-width:801px){
+ :root{--nav-row:11.8vw;--nav-text:3.85vw;--nav-height:calc(2 * var(--nav-row) + 16px)}
+ body main header:has(.quick) .wordmark{max-width:31vw}
+ body #nav-panel.catalog[open]{width:100vw}
+ body #nav-panel.catalog button.close{font-size:6vw!important}
+ body #nav-panel.catalog .directory form button{width:10vw;height:10vw}
+ body main .atlas .dispatch #towns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body main .atlas .dispatch #towns button{min-height:11vw}
+ body main .atlas #ucret-harita{height:113vw}
+}
+body #nav-panel.catalog[open] #panel-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+body #nav-panel.catalog[open] .close:not(.cta){position:sticky;top:10px;float:right;margin-bottom:calc(-1 * var(--nav-row));right:auto;padding:0;transform:none}
+body #nav-panel.catalog .directory .groups section>button svg.arrow{transform:none}
+body #nav-panel.catalog .directory .groups button.menu-return svg.arrow{transform:rotate(180deg)}
+body #nav-panel.catalog .directory form button{padding:0;min-width:var(--nav-row);height:var(--nav-row)}
+body #nav-panel.catalog .directory form button svg{width:1.2em;height:1.2em}
+body main .atlas .leaflet-tooltip.home-pin{font-size:var(--nav-text);line-height:1.2}
+body main .scene[data-id=A5] header:has(.quick){background:linear-gradient(#fff9,#fff9,transparent)}
+@media(min-width:801px){
+ body main .atlas .leaflet-tooltip{font-size:3.1vw}
+ body #nav-panel.contact[open]{width:100vw;max-width:100%;margin:auto auto 0;padding:6vw;max-height:94dvh}
+ body #nav-panel.contact[open] :is(a,button,p,small,address){font-size:4vw!important;line-height:1.4;overflow-wrap:anywhere}
+ body #nav-panel.contact[open] :is(a,button){min-height:11vw}
+ body #nav-panel.contact[open] h2{font-size:6vw}
+ body #nav-panel.contact[open] button.close{font-size:6vw!important;width:12vw}
+}

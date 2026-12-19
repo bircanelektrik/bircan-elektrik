@@ -9,10 +9,11 @@ const btn=(t,k='request',cls='cta',d='up')=>'<button class="'+cls+'" data-action
 const back=(id,t)=>'<a class="back" href="#'+id+'">'+arrow('left')+t+'</a>';
 const photo=(n,m=false)=>'<picture>'+(m?'<source media="(max-aspect-ratio: 1/1)" srcset="img/'+n+'m.webp">':'')+'<img fetchpriority="high" alt="" src="img/'+n+'.webp"></picture>';
 const services=btn('Hizmetler','all','',false), tools=a('rehber','Teknik rehber',false),call='<a href="tel:+905340140949">Bizi arayın '+arrow()+'</a>';
+const phoneView=matchMedia(document.querySelector('link[href*="phone.css"]').media);
 function head(n){
  const pro=a('referanslar','Projeler ve yorumlar',false),contact=btn('İletişim','contact','',false);
  const links=n===3?services+pro+'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti</a>'+contact:services+pro+call;
- return '<header>'+logo+'<nav>'+links+'</nav>'+([3,8].includes(n)?btn('Teklif al','request','offer'):'')+btn('Hizmetler','all','hamb',false)+'</header>'
+ return '<header>'+logo+'<nav>'+links+'</nav>'+([3,8].includes(n)?btn('Teklif al','request','offer'):'')+btn('Hizmetler','all','hamb',false)+'<div hidden class="quick">'+pro+'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti</a>'+contact+'</div></header>'
 }
 const entry=[
  ['F','Tarımsal sulama ve güneş enerjisi',443,645,109,[['H2','Elektrik projesi'],['/sulama/','Sulama maliyetini hesapla'],['E2','Şebekeli sulama'],['C4','Pompa panosu'],['G1','SIM kartlı kamera'],['E','Güneş enerjisi'],['F2','Sulama otomasyonu']]],
@@ -93,7 +94,7 @@ function directory(){
  return '<div class="directory"><form role="search"><input type="search" class="finder" autocomplete="off" aria-label="Hizmet veya araç ara" placeholder="Hizmet veya araç ara"><button aria-label="Ara">'+arrow('right')+'</button></form><div class="matches" aria-live="polite" hidden></div><div class="browse"><div class="groups">'+sections+'</div></div></div>';
 }
 function setupGroups(root){
- const groups=root.querySelector('.groups'),all=[...groups.children],mobile=matchMedia('(max-width:760px)');
+ const groups=root.querySelector('.groups'),all=[...groups.children],mobile=phoneView;
  let timer;
  const toggle=(s,focus=false)=>{
   clearTimeout(timer);
@@ -103,6 +104,7 @@ function setupGroups(root){
    el.firstElementChild.setAttribute('aria-expanded',el===s);
    el.lastElementChild.hidden=el!==s;
   }
+  if(mobile.matches)panel.scrollTop=0;
   if(focus)s.querySelector('a').focus({preventScroll:true});
  };
  for(const s of all){
@@ -232,7 +234,7 @@ function bindHeader(){
  header.querySelectorAll('[data-action=all],[data-action=tools]').forEach(b=>{
   b.setAttribute('aria-controls','nav-panel');b.setAttribute('aria-expanded','false');
   b.onpointerenter=e=>{
-   if(e.pointerType!=='mouse'||innerWidth<=1050||panel.open&&!autoClose)return;
+   if(e.pointerType!=='mouse'||phoneView.matches||innerWidth<=1050||panel.open&&!autoClose)return;
    clearMenuTimers();
    if(b!==anchor)openTimer=setTimeout(()=>openPanel(b.dataset.action,b,true),145);
   };
@@ -257,7 +259,7 @@ document.addEventListener('focusin',e=>{
 window.addEventListener('scroll',()=>{if(panel.open&&!panel.matches(':modal'))dismissMenu()},{passive:true});
 function openPanel(kind,trigger,hover=false){
  clearMenuTimers();
- const fly=!!trigger?.closest('header')&&['all','tools'].includes(kind)&&innerWidth>1050;
+ const fly=!!trigger?.closest('header')&&['all','tools'].includes(kind)&&innerWidth>1050&&!phoneView.matches;
  if(panel.open&&trigger===anchor&&!hover){
   if(!autoClose){dismissMenu(true);return}
   autoClose=false;panel.querySelector('.finder,a')?.focus({preventScroll:true});return
