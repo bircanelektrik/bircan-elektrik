@@ -1,0 +1,75 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aydınlatma hesabı · Bircan Elektrik Mühendislik</title><link rel="canonical" href="https://bircanelektrik.com.tr/aydinlatma/"><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../type.css"><link rel="stylesheet" href="../tools.css"><meta name="description" content="Oda alanına ve kullanıma göre gereken lümeni ve armatür sayısını hesaplayın; ışık renk sıcaklığını (Kelvin) karşılaştırın. Bircan Elektrik Mühendislik."><link rel="stylesheet" href="../motion.css"><script defer src="../motion.js"></script><link rel="stylesheet" href="lamp.css?v=salon"></head><body class="aydinlatma">
+ <header><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><nav><a href="../index.html#hizmetler">Hizmetler</a><a href="tel:+905340140949">Bizi arayın ↗</a></nav></header><aside class="art"><div class="pendant"><img src="../img/salon-45.webp" alt=""><div class="light-field"><img src="../img/salon-45.webp" alt=""></div></div><small>Işık önizlemesi · Temsilî</small></aside>
+ <main><a class="back" href="../index.html#A2">← Aydınlatma</a><h1>Aydınlatma hesabı</h1><div class="tabs"><button class="tkbtn active" data-tab="lumen"> Lümen Hesabı</button><button class="tkbtn" data-tab="kelvin"> Kelvin Seçici</button></div><section class="tab-panel active" id="tab-lumen"><div class="lumen-calc">
+<div>Her oda için ayrı hesap yapın.</div>
+<label for="lm-area">Oda alanı (3–45 m²)</label>
+<input aria-describedby="lm-hint" id="lm-area" max="45" min="3" step="any" required type="number" value="15"/>
+<small id="lm-hint" role="status"></small>
+<label for="lm-type">Oda tipi</label>
+<select aria-label="Oda tipi" id="lm-type">
+<option value="125">Yatak odası (125 lüks)</option>
+<option selected="" value="175">Oturma odası (175 lüks)</option>
+<option value="400">Mutfak (400 lüks)</option>
+<option value="275">Banyo (275 lüks)</option>
+<option value="450">Çalışma odası (450 lüks)</option>
+<option value="100">Koridor (100 lüks)</option>
+<option value="500">Ofis (500 lüks)</option>
+</select>
+<label>LED verimi (lm/W)</label>
+<select aria-label="LED verimi (lm/W)" id="lm-eff">
+<option value="80">Standart LED (80 lm/W)</option>
+<option selected="" value="100">Kaliteli LED (100 lm/W)</option>
+<option value="130">Premium LED (130 lm/W)</option>
+</select>
+<div class="lumen-result">
+<div class="lumen-result-num" id="lm-result">2.625</div>
+<div class="lumen-result-label">lümen gerekli (bu oda için)</div>
+<div>≈ <span id="lm-watt">26</span>W · <span id="lm-count">3</span> adet 9W armatür</div>
+</div>
+</div>
+<div class="lumen-grid">
+<div>
+<div>Oda Tipine Göre Önerilen Lüks Değerleri</div>
+<div class="lumen-table">
+<div class="scroll"><table>
+<thead><tr><th>Oda / Alan</th><th>Min. Lüks (lx)</th><th>Önerilen (lx)</th></tr></thead>
+<tbody>
+<tr><td>Yatak odası</td><td>50</td><td>100–150</td></tr>
+<tr><td>Oturma odası</td><td>100</td><td>150–200</td></tr>
+<tr><td>Mutfak</td><td>200</td><td>300–500</td></tr>
+<tr><td>Banyo</td><td>150</td><td>250–300</td></tr>
+<tr><td>Çalışma odası</td><td>300</td><td>400–500</td></tr>
+<tr><td>Koridor</td><td>50</td><td>100</td></tr>
+<tr><td>Ofis</td><td>300</td><td>500</td></tr>
+<tr><td>Dış mekan</td><td>20</td><td>50–100</td></tr>
+</tbody>
+</table></div>
+</div>
+<div>
+<strong>Formül:</strong> Toplam Lümen = Alan (m²) × Lüks değeri<br/>
+            Örnek: 15m² mutfak × 400 lüks = <strong>6.000 lümen</strong>
+</div>
+</div>
+
+</div>
+</section><section class="tab-panel" id="tab-kelvin">
+<div>
+<div class="kelvin-display">
+<div class="kelvin-swatch" id="kv-swatch"></div>
+<div class="kelvin-value" id="kv-val">3000K</div>
+<div class="kelvin-name" id="kv-name">Sıcak Beyaz — Oturma odası, yatak odası</div>
+</div>
+<div>
+<div class="kelvin-track" id="kv-track"><div class="kelvin-knob" id="kv-knob"></div></div>
+<div class="kelvin-labels"><span>1000K</span><span>2000K</span><span>3000K</span><span>4000K</span><span>5000K</span><span>6000K</span><span>7000K</span></div>
+</div>
+<div class="kelvin-examples">
+<div class="kelvin-ex" data-kelvin="1800"><div class="kelvin-ex-dot"></div><div class="kelvin-ex-val">1800K</div><div class="kelvin-ex-room">Mum ışığı</div></div>
+<div class="kelvin-ex" data-kelvin="2700"><div class="kelvin-ex-dot"></div><div class="kelvin-ex-val">2700K</div><div class="kelvin-ex-room">Yatak &amp; oturma</div></div>
+<div class="kelvin-ex" data-kelvin="3000"><div class="kelvin-ex-dot"></div><div class="kelvin-ex-val">3000K</div><div class="kelvin-ex-room">Oturma &amp; vitrin</div></div>
+<div class="kelvin-ex" data-kelvin="4000"><div class="kelvin-ex-dot"></div><div class="kelvin-ex-val">4000K</div><div class="kelvin-ex-room">Mutfak &amp; banyo</div></div>
+<div class="kelvin-ex" data-kelvin="5000"><div class="kelvin-ex-dot"></div><div class="kelvin-ex-val">5000K</div><div class="kelvin-ex-room">Ofis &amp; çalışma</div></div>
+<div class="kelvin-ex" data-kelvin="6500"><div class="kelvin-ex-dot"></div><div class="kelvin-ex-val">6500K</div><div class="kelvin-ex-room">Gün ışığı</div></div>
+</div>
+</div>
+</section><footer><a href="../index.html#rehber">Teknik rehber</a><a href="../index.html#teklif-A2">Teklif al ↗</a><a href="https://wa.me/905340140949?text=Aydınlatma hesabı%20hakkında%20bilgi%20almak%20istiyorum.">WhatsApp ↗</a></footer></main><script src="aydinlatma.js?v=lamp2"></script><script src="../tools.js"></script></body></html>

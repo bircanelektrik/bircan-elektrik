@@ -1,0 +1,193 @@
+const tours={
+ A:[
+ ['A1','Bina tesisatı','Projeyi biz hazırlıyorsak priz ve aydınlatma yerlerini kullanımınıza göre planlıyoruz. Hazır bir projeyle çalışıyorsak uygulamadan önce plandaki noktaları sahada sizinle kontrol ediyoruz.'],
+ ['A2','Aydınlatma','Yemek masası, duvar ve geçiş alanı aynı ışığa ihtiyaç duymaz. Aynı mekânda yedi aydınlatma fikrini karşılaştırın.'],
+ ['A3','Kablo tavası','Kablo tavasının güzergâhını belirlerken kirişleri, havalandırma kanallarını ve yangın borularını dikkate alıyor, bakım için erişim alanı bırakıyoruz.'],
+ ['A4','Akıllı ev','Girişte hangi ışık yansın, merdiven ne zaman aydınlansın? Senaryoyu sizin günlük rutininizden çıkarırız.'],
+ ['A5','Araç şarjı','Panodan park yerine kadar kablonun geçeceği güzergâhı inceliyoruz. Şarj gücünü belirlerken aracın desteklediği gücü ve binada kullanılabilir kapasiteyi karşılaştırıyoruz.'],
+ ['G5','Yangın algılama','Dedektörün ve ihbar butonunun yeri, binanın nasıl kullanıldığına göre belirlenir: kim nerede uyur, kim nerede çalışır, kaçış yolu nereden geçer.'],
+ ['/mpa/','Malzeme planı','Daireleri ve ortak alanları ayrı tanımlayın. Kablo ve pano ihtiyaçlarını tek listede inceleyin.',39]],
+ G:[
+ ['G1','Bahçe girişinde bağlantı','İnternet olmayan arazide önce telefonun çekip çekmediğine ve enerjinin nereden alınacağına bakarız. Sonra kameranın yönünü girişe göre ayarlarız.'],
+ ['G2','Kapının iki yanı','Kapıya gelen kişinin yüzünü görmekle geniş bir avluyu izlemek ayrı kadrajlar ister. Gece ışığına ve komşunun bahçesinin kadraja girip girmediğine de bakarız.'],
+ ['G3','Kayıttan telefon ekranına','Kayıt ne kadar saklanacak, telefondan kimler bakacak? İnternet kesilince kaydın cihazda sürüp sürmediğini de kontrol ederiz.'],
+ ['G4','Girişten iç üniteye','Giriş paneli ile dairelerdeki iç üniteler arasındaki kablo güzergâhını ve bağlantı noktalarını belirliyoruz.',37],
+ ['G5','Yangın algılama ve ihbar','Yangın algılama kameradan bağımsız bir sistemdir. Dedektörler, butonlar ve uyarı noktaları ayrı bir projede çizilir.']],
+ B:[
+ ['B1','Ürün banda giriyor','Elma algılama noktasına ulaştığında sensör kontrol sistemine bilgi verir. Meyvelerin aralığı ve yüzey yansımaları sensör seçimini etkiler.'],
+ ['B2','Hattın hareketi','Besleme hızı, bir sonraki istasyonun yetişebildiği hıza göre ayarlanır. Motorun hangi durumda duracağı, hangi sırayla çalışacağı kadar önemlidir.','field:1'],
+ ['B3','Çalışma bilgisi','Hat durduğunda operatör neyi görmeli? Motorun çalışma ve arıza sinyallerini ayrı gösteririz. Aynı mantığı pompa örneğinde de görebilirsiniz.','field:2']],
+ C:[
+ ['C1','Ana dağıtım','Üretim, ofis ve ortak alanların beslemelerini ayrı çıkışlarda planlıyoruz. Böylece bakım sırasında yalnızca ilgili bölümü devreden çıkarmak mümkün olabiliyor.'],
+ ['C2','Motor kumandası','Bir konveyörde motorun hangi sırayla çalışacağını, hangi koşulda duracağını ve arızayı nasıl bildireceğini kumanda şemasına yazarız.',18,'B'],
+ ['C3','Kompanzasyon','Makineler değişince reaktif tüketim de değişir. Mevcut kademelerin bugünkü yüke yetip yetmediğine tüketim kayıtlarından bakarız.'],
+ ['C4','Pompa panosu','Kuyudaki su durumu ve pompanın çalışma bilgisi panoda birleşir. Alanın tozlu, nemli ya da açık olması kabin seçimini belirler.']],
+ D:[
+ ['D1','Koruma neden devreye giriyor?','Kesinti yağmurdan sonra ya da hep aynı cihaz çalışırken tekrarlanıyorsa, işe hangi devreden başlayacağımız belli olur.'],
+ ['D3','Yalıtımın durumu','Kabloyu ve bağlı ekipmanı ayrı ayrı ölçeriz; yalıtım sorununun hatta mı, cihazda mı olduğunu böyle buluruz.'],
+ ['D2','Topraklama ölçümü','Topraklama bağlantılarına sahada bakar, ölçümü yaparız. Sonucu tesisin koruma düzeniyle birlikte okuruz.'],
+ ['D4','Kaçak akım testi','Koruma elemanının ne kadar sürede ve hangi akımda açtığını ölçüm cihazıyla görürüz.'],
+ ['D5','Bulgudan bakıma','Hangi bölümde müdahale gerektiğini söyler, onarımdan sonra hangi kontrolleri tekrar edeceğimizi baştan yazarız.']],
+ E:[
+ ['E1','Gündüz sulanan bahçe','Sulama saatini güneşin güçlü olduğu saate kaydırabiliyorsanız, pompanın ihtiyacıyla gün içindeki üretimi yan yana koyarız.'],
+ ['H2','Panellerin yerleşimi','Gölge düşen yerleri, pompanın konumunu ve kablo yolunu arazide yürüyerek belirleriz.',27]],
+ F:[
+ ['F1','Kuyudan çıkan su','Bir elma bahçesinde başlangıç noktası kuyunun derinliği, çalışırken su seviyesi ve sağlayabileceği debidir.',31],
+ ['C4','Pompanın çalışması','Pompanın gücüne ve kuyunun su seviyesine göre kumanda ve koruma ihtiyaçlarını belirliyoruz.'],
+ ['H2','En uzak ağaç sırası','Kuyu ile son ağaç sırası arasındaki mesafe ve kot farkı planı değiştirir. Enerji bağlantısını araziye bakarak en uygun yere koyarız.'],
+ ['E2','Şebekeli sulama','Bağlantı noktasından pompa panosuna kadar kablo güzergâhını belirliyor, gereken kablo kesitini hesaplıyoruz.',29],
+ ['E','Güneş enerjili sulama','Sulama saatlerinizi ve pompanın ihtiyacını, arazinin gün boyu aldığı güneşle karşılaştırırız.',28],
+ ['F2','Sıraların kontrolü','Hangi bölge ne zaman sulanacak? Sırayı ve vana ihtiyacını, pompanın verebildiği debiye göre belirleriz.'],
+ ['B3','Bahçeye gitmeden','Pompanın çalışıp çalışmadığını bahçeye gitmeden görmek için haberleşme seçeneklerine bakarız. Kuyu başını görmek isterseniz ayrıca kamera da konabilir.',36,'G1']],
+ Konut:[
+ ['H1','Kat planından başlayın','Dairede kullanım noktaları, okulda derslikler ve ortak alanlar proje kapsamını belirler.'],
+ ['A','Sıvadan önce konuşalım','Yapı hangi aşamadaysa oradan başlarız. Malzemeyi, altyapıyı ve montajı hangi sırayla yapacağımızı baştan söyleriz.',6,'A1'],
+ ['A2','Yaşam alanının ışığı','Aynı odada masa, duvar ve genel ışığın etkisini karşılaştırın.',8,'A4'],
+ ['G','Giriş ve güvenlik','Kameranın, diyafonun ve yangın ihbarının binada nerelere gerektiğini bir arada düşünün.',37,'G4'],
+ ['A5','Ortak otopark','Kişisel ve ortak kullanımda erişim ile tüketim takibi farklı planlanır.',11,'D']],
+ Isletme:[
+ ['H3','Yeni bir üretim alanı','Mevcut beslemenin yeni makinelere yetip yetmeyeceğini kontrol ediyoruz. Pano ve kablo güzergâhlarını makine yerleşimine göre planlıyoruz.',41,'A3'],
+ ['C','Gücün dağıtımı','Panoları üretim bölümlerine göre ayırır, tüketim kayıtlarından yükün nerede toplandığına bakarız.',17,'C3'],
+ ['B','Üretim akışı','Sensör, motor ve çalışma bilgisinin nasıl bir araya geldiğini bir taşıma hattında izleyin.',12,'D'],
+ ['G','Giriş ve saha','Yükleme alanında araç hareketlerini, personel girişinde ise kapıdan geçenleri görebilmek için kamera konumlarını ayrı ayrı değerlendiriyoruz.',35,'G5'],
+ ['A5','Filo ve ziyaretçi araçları','Araçlar ne kadar park ediyor, kimler şarj edebilecek, tesis aynı anda ne kadar yük çekiyor? Üçü de panonun boyutunu etkiler.']]
+};
+function filmShot(key,i){
+ const first=i?'':' live';
+ if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
+ const [name,index]=key.split(':');
+ const cols=2;
+ return '<span class="frame sheet'+first+'" style="--cols:'+cols+';--col:'+index%cols+';--row:'+Math.floor(index/cols)+'"><img src="img/'+name+'.png" alt=""></span>';
+}
+function chapter(rows,title='',id=''){
+ const film=rows.map(([key,t,p,img],i)=>filmShot(img??(ids.indexOf(key)+3),i)).join('');
+ const text=rows.map(([key,t,p,img,other,extra],i)=>'<article><div>'+(title?'<small>'+title+'</small>':'')+'<h2>'+esc(t)+'</h2><p>'+esc(p)+'</p>'+(extra||'')+(key?a(key,key==='F1'?'Sulama maliyetini hesapla':key==='/mpa/'?'Planı oluştur':nameOf(key)===t?'Ayrıntıları incele':nameOf(key),'right'):'')+(other?a(other,nameOf(other),'right'):'')+'</div></article>').join('');
+ return '<section class="project-walk service-tour" '+(id?'id="'+id+'"':'')+'><div class="walk-stage"><div class="walk-film">'+film+'</div></div><div class="walk-text">'+text+'</div></section>';
+}
+function handover(){
+ return chapter(guideData.steps.map((s,i)=>[null,s.title,s.desc,'v5-surec-'+(i+1),null,'<strong>'+esc(s.out)+'</strong><details><summary>Teknik ayrıntı</summary><p>'+s.checks.map(esc).join(' · ')+'</p></details>']),'Keşiften teslime','surec');
+}
+function servicePage(id){
+ const item=pages[id];
+ const intro=tours[id]?chapter(tours[id],id==='A'?'Binanızda hangi işleri üstleniyoruz?':item.title):shortTour(id);
+ if(id==="A5")return intro+Workshop.section(id);
+ if(/^C[1-4]?$/.test(id))return Workshop.section(id)+intro+finale(id);
+ return intro+(id==='A'?handover():'')+finale(id)
+}
+function finale(id){
+ const isMain=!!tours[id],it=pages[id];
+ return '<div class="finale">'+(isMain?enrich(id):'')+'<div><p>'+esc(isMain?it.paragraphs[0]:it.paragraphs.at(-1))+'</p>'+btn(id==='A5'?'Şarj altyapımı değerlendirin':'Talep oluştur')+'</div></div>'
+}
+
+const examples={
+ A1:[7,'Mutfakta yeni bir hat','Ankastre cihazların yeni konumlarını mevcut prizlerle karşılaştırıyoruz. Taşınması gereken prizleri ve ek hat ihtiyacını montajdan önce belirliyoruz.','H1'],
+ A2:['isik-3','Yemek ve çalışma masası','Yemekte masanın yüzeyiyle çevresi arasındaki dengeye, çalışırken de elin düşürdüğü gölgeye bakarız.','/aydinlatma/'],
+ A3:[9,'Üretim alanında genişleme','Yeni makineye gidecek kablo için mevcut tavada yeterli alan olup olmadığını ve güzergâhtaki geçişleri kontrol ediyoruz.','H3'],
+ A4:[10,'Akşam eve dönüş','Girişteki hareketle koridor ışığı açılırken oturma odasını ayrı kumanda etmek isteyebilirsiniz.','A2'],
+ B1:[13,'Bant üzerinde iki ürün','Birbirine yakın geçen iki elmanın tek ürün sayılmaması için aralığa ve bant hızına bakarız.','B2'],
+ B2:[14,'Konveyör durduğunda','Bir bant durduğunda diğerinin ürün beslemeye devam edip etmeyeceğini belirliyor, bu sırayı kumanda programına işliyoruz.','C2'],
+ B3:[20,'Uzak kuyuda durum bilgisi','Pompanın çalışma durumunu ve saha bağlantısını ayrı ayrı gösteriyoruz. Böylece pompanın durduğunu mu yoksa bağlantının mı kesildiğini anlayabiliyorsunuz.','C4'],
+ C1:[16,'Yeni bir üretim hattı','Yeni çıkış eklemeden önce ana dağıtımın yüküne ve ilgili tali panoda boş yer olup olmadığına bakarız.','/salt/'],
+ C2:[14,'Pompa ve motor birlikte','Pompanın hangi su seviyesinde çalışıp hangi seviyede duracağını belirliyor, kumanda panosunu buna göre hazırlıyoruz.','/salt/'],
+ C3:[19,'Vardiya değişiminde tüketim','Yük gece azaldığında kademelerin nasıl davrandığını gündüz kayıtlarıyla karşılaştırırız.','H3'],
+ C4:[32,'Kuyu başından depoya','Depo dolunca pompanın durması ve sahadaki durumun izlenebilmesi için hangi sinyallerin gerektiğini belirleriz.','F1'],
+ D1:[22,'Yağmurdan sonra kesinti','Kesintinin saatini, dış aydınlatmanın devreye girdiği saatle yan yana koyarız.','D3'],
+ D2:[23,'Ek bina devreye girerken','Ek binanın topraklama bağlantısını kontrol ediyor, ölçüm sonuçlarını mevcut tesisin değerleriyle birlikte değerlendiriyoruz.','D4'],
+ D3:[24,'Eski besleme hattı','Kabloyu bölümler hâlinde ölçerek sorunun hangi kısımda olduğunu ve ne kadar kablonun değişmesi gerektiğini araştırıyoruz.','D1'],
+ D4:[25,'Birden çok koruma noktası','Ana dağıtımdaki ve kat panosundaki koruma elemanlarını, her birinin görevine göre ayrı ayrı test ederiz.','/salt/'],
+ D5:[18,'Aralıklı duran makine','Makinenin hangi yükler çalışırken durduğunu kaydeder, elektrik beslemesiyle kumanda sinyallerini karşılaştırırız.','B2'],
+ E1:[28,'Gündüz dolan depo','Su depolanabiliyorsa pompanın çalışma saatlerini bahçenin sulama saatlerinden ayrı ele alabiliriz.','F1'],
+ E2:[20,'Akşam sulanan parsel','Akşam sulaması için pompanın çalışma saatlerini ve vanaların açılma sırasını her parselin su ihtiyacına göre planlıyoruz.','F1'],
+ F2:[32,'İki sulama bölgesi','İki bölüm aynı anda sulanamıyorsa vana sırasına ve pompanın her bölümde nasıl çalışacağına bakarız.','F1'],
+ G1:[34,'Bahçede sabit internet yoksa','Kuyu ve bahçe girişi farklı yönlerdeyse önce hangisinin izleneceğini seçer, telefonun çekip çekmediğine o noktada bakarız.','G3'],
+ G2:[35,'Girişte ters ışık','Giriş kapısının arkasından gelen gün ışığı, kamerada yüzlerin karanlık görünmesine yol açabilir. Görüş açısını gündüz ve gece koşullarında kontrol ediyoruz.','G3'],
+ G3:[36,'Gece yapılan teslimat','Sabah önceki geceye dönüp bakmak istiyorsanız saklama süresi, kayıt kalitesi ve erişim yetkisi baştan belirlenir.','G2'],
+ G4:[37,'Bina girişinden daireye','Eski bir apartmanda yeni iç ünite takılacaksa önce katlar arasındaki boruya ve kat buatlarına bakarız.','A1'],
+ G5:[43,'Katlı bir okulda ihbar','Derslikleri ve ortak alanları plana işliyor, alarmın hangi bölümden geldiğinin panelde nasıl gösterileceğini belirliyoruz.','H1'],
+ H1:[39,'Apartmanda ortak kullanım','Asansör, merdiven aydınlatması ve otopark hatlarını projede dairelerin besleme hatlarından ayrı gösteriyoruz.','A1'],
+ H2:[30,'Bahçedeki kuyu','Elektrik bağlantı noktası kuyudan uzaktaysa farklı kablo güzergâhlarını uzunluk, gerilim düşümü ve maliyet açısından karşılaştırıyoruz.','F1'],
+ H3:[12,'Fabrikaya yeni makine','Yeni makine hattını mevcut dağıtımın kapasitesiyle karşılaştırır, pano ve kablo yolu ihtiyacını çıkarırız.','C1'],
+ H4:[41,'Yer değiştiren pano','Panonun yeni konumunu çizime işler, değişen kablo boylarını ve malzemeyi eski haliyle karşılaştırırız.','/mpa/']
+};
+const powerModes=[
+ ['7,4 kW','Gece boyunca park','Gece boyunca park eden tek araç için günlük kullanıma ve aracın tek fazda kabul ettiği güce bakılır.'],
+ ['11 kW','Gün içinde yeniden kullanım','Aracınız üç fazlı AC şarjı destekliyorsa 11 kW, günlük kullanım için dengeli bir seçenek olabilir. Araç tam gücü kabul ettiğinde 7,4 kW’a göre daha hızlı şarj eder, 22 kW’a göre faz başına yarı akım çeker. Binanın beslemesine ve aynı anda çalışan yüklere de bakarız.'],
+ ['22 kW','Ortak kullanılan park yeri','Kısa aralıklarla araç değişen bir noktada araçların AC sınırını ve sahadaki kullanılabilir gücü karşılaştırın. Araç daha düşük güç kabul ediyorsa 22 kW seçimi tek başına şarjı hızlandırmaz.']
+];
+function evTour(){
+ const chooser='<div class="ev-select" role="group" aria-label="Şarj gücünü karşılaştır">'+powerModes.map(([name],i)=>'<button type="button" aria-pressed="'+(!i)+'">'+name+'</button>').join('')+'</div><div class="ev-copy" aria-live="polite"></div>';
+ const fields='<button class="cta" data-plan>Şarj panosunu planla '+arrow('right')+'</button>';
+ return chapter([
+ [null,'Şarj cihazı','Aracın AC’de kabul ettiği güç ile mevcut besleme, hangi şarj cihazlarının mümkün olduğunu belirler.','charge:0',null,chooser],
+ [null,'Koruma panosu','Şarj noktasının korumasını cihazın özelliklerine, bina panosuna ve aynı anda çalışan yüklere göre belirleriz.','charge:1',null,fields],
+ ['H1','Besleme hattı','Pano ile park yeri arasındaki mesafe, geçişler ve montaj yüzeyi kablo güzergâhını ve uygulama maliyetini etkiler.','charge:2'],
+ [null,'Montaj kapsamı','Park yerinizin konumunu ve nasıl kullanacağınızı yazın. Cihazın ve seçeneklerin uyumu, sahayı gördükten sonra netleşir.','charge:3',null,fields]
+ ],'Araç şarj altyapısı')
+}
+// V5 saha ustalığı blokları (doğrulanmış metinler). Görseller: Burak'ın ChatGPT görselleri (img/v5-*.webp).
+const saha={
+ A1:[
+  [null,'Montaj öncesi yer kontrolü','Mutfakta ankastre cihazların, salonda televizyonun, yatak odasında komodinlerin yerini plandaki priz ve anahtarlarla karşılaştırıyoruz. Değişiklik gerekiyorsa montajdan önce sizinle netleştiriyoruz.','v5-a1-kasa-lazer'],
+  [null,'Priz ve anahtarların son kontrolü','Kasaların yüksekliğini lazerle işaretliyor, derinliğini sıva ve kaplama payına göre ayarlıyoruz. Son montajda çerçevelerin hizasını kontrol edip kalem izlerini ve alçı tozunu temizliyoruz.','v5-a1-terazi']
+ ],
+ A3:[
+  [null,'Kablo yüküne göre askı aralığı','Kablo tavasının taşıyacağı yükü hesaplarken ileride eklenmesi planlanan kabloları da dikkate alıyoruz. Askı ve destek aralıklarını bu yüke göre belirliyoruz.','v5-a3-aski'],
+  [null,'Tava montajı ve kablo çekimi','Montaj sırasında hattın doğrultusunu ve yüksekliğini kontrol ediyoruz. Teklifte tava montajı ile kablo çekimini ayrı kalemlerde gösteriyoruz.','v5-a3-ikinci']
+ ]
+};
+// V5: galerideki gerçek işi tek birincil hizmet sayfasına bağlar. Metin ve görsel galerinin kendisinden gelir (data/projeler.js, img/work-N).
+const isler={A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D1:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
+function isSatiri(id){
+ const list=window.BIRCAN_IMAGES?.projeler||[],i=isler[id]?list.findIndex(p=>p.baslik.startsWith(isler[id])):-1;
+ if(i<0)return [];
+ const p=list[i];
+ return [[null,p.baslik,p.aciklama,'work-'+i,null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
+}
+document.addEventListener('click',e=>{const l=e.target.closest?.('a[data-proje]');if(l)try{sessionStorage.setItem('bircanProje',l.dataset.proje)}catch(err){}});
+function shortTour(id){
+ if(id==='A5')return evTour();
+ const [photoId,title,example,link]=examples[id],p=pages[id].paragraphs;
+ const first=p.length===4?p[0]:pages[id].title;
+ const selection=p.length===4?p[1]:p[0];
+ const tool={A1:'/mpa/',E1:'H2',E2:'H2',C4:'F2',D4:'D1',H2:'E',H4:'H'}[id];
+ return chapter([[null,first,selection,photoId],...(saha[id]||[]),[link,title,example,secondFrame(id,link),tool],...isSatiri(id)],pages[id].title)
+}
+function secondFrame(id,link){
+ return ({A1:'v5-a1-ikinci',A2:'isik-4',A3:'v5-a3-makine-ikinci',A4:8,B1:12,B2:'field:1',B3:15,C1:17,C2:18,C3:16,C4:20,D1:'v5-d1-ikinci',D2:'v5-d2-ikinci',D3:'v5-d3-ikinci',D4:'v5-d4-ikinci',D5:'v5-d5-ikinci',E1:'v5-e1-ikinci',E2:'v5-e2-ikinci',F2:'v5-f2-ikinci',G1:'v5-g1-ikinci',G2:'v5-g2-ikinci',G3:'v5-g3-ikinci',G4:'field:0',G5:'v5-g5-ikinci',H1:4,H2:40,H3:41,H4:42})[id]
+}
+function bindShowcase(id){
+ Workshop.bind(id);
+ if(id==='G'){
+  const shot=main.querySelector('.walk-film img[src="img/37.webp"]');
+  const inside=document.createElement('template');
+  inside.innerHTML=filmShot('field:0',1);
+  const pair=document.createElement('span');pair.className='dual-shot';
+  shot.replaceWith(pair);pair.append(shot,inside.content);
+ }
+
+ if(id==='A5'){
+  const first=main.querySelector('.story .cta');
+  if(first){first.textContent='Şarj seçeneklerini incele';delete first.dataset.action;first.onclick=()=>main.querySelector('.service-tour').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+  const buttons=[...main.querySelectorAll('.ev-select button')];
+  const set=i=>{
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+   Workshop.choose(i);
+   const [,name,copy]=powerModes[i];
+   main.querySelector('.ev-copy').innerHTML='<strong>'+name+'</strong><p>'+copy+'</p>';
+  };
+  buttons.forEach((b,i)=>b.onclick=()=>set(i));set(0)
+ }
+ if(id==='A2'){
+  const box=main.querySelector('.bar>div'),state=lightingGallery(main.firstElementChild);
+  const reason=document.createElement('p');reason.setAttribute('aria-live','polite');box.lastChild.replaceWith(reason);
+  const light=()=>{reason.textContent=['Tavan ışıkları masaları, duvarları ve geçiş yollarını birlikte aydınlatır.','Işık masalarda toplanır, çevre loş kalır.','Aplikler duvar dokusunu vurgular. Masalar aydınlık kalır.','Yalnızca pencereden gelen akşam ışığı kalır.'][state.dataset.state||1]};
+  const controls=state.querySelector('.switch');controls.addEventListener('click',light);light();
+  // B04: Genel/Masa/Duvar/Kapalı seçimi geçmiş kaydında tutulur, geri gelince aynı seçim işleyicisiyle geri yüklenir
+  controls.addEventListener('click',()=>{const i=+state.dataset.state;if(!Number.isInteger(i))return;try{const st=history.state||{};history.replaceState({...st,secim:{...st.secim,A2:i}},'')}catch(e){}});
+  const kayit=history.state?.secim?.A2;if(Number.isInteger(kayit))controls.querySelectorAll('button')[kayit]?.click();
+  state.querySelector('picture').insertAdjacentHTML('beforeend','<span class="room-light" aria-hidden="true"><span class="tables"></span><span class="walls"></span><span class="overhead"></span><span class="sconce"></span><span class="sconce"></span></span>');
+ }
+}
+function chargeDraft(){return Workshop.summary()}
+
+

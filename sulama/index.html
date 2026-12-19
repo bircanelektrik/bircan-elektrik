@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="description" content="Tarımsal sulama için kuyu, pompa, boru hattı ve enerji çözümlerini inceleyin. Arazinize göre sisteminizi yapılandırıp kurulum ve sezonluk elektrik giderini hesaplayın.">
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Tarımsal Sulama Asistanı – Bircan Elektrik</title>
+<link rel="stylesheet" href="css/sulama-base.css?v=20261210-17">
+<link rel="stylesheet" href="css/sulama-forms.css?v=20261211-1">
+<link rel="stylesheet" href="css/sulama-results.css?v=20261212-1">
+<script src="protect.js" defer></script>
+<link rel="canonical" href="https://bircanelektrik.com.tr/sulama/">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../type.css"><link rel="stylesheet" href="css/bircan.css?v=2">
+</head>
+<body>
+<div id="app">
+
+<a class="skip-config" href="#tasarim">Hesaplama aracına geç</a>
+<section class="field-hero" id="baslangic" aria-labelledby="field-title">
+  <img class="field-photo" src="assets/sulama/hero.webp" width="1920" height="690" fetchpriority="high" alt="">
+  <header class="hdr">
+    <a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a>
+    <nav class="site-links" aria-label="Ana menü"><a href="../index.html#F">Sulama hizmetleri</a><a href="#enerji">Enerji çözümleri</a><a href="#teknoloji">Sistem teknolojileri</a><a href="#tasarim">Hesaplama aracı</a><a href="#iletisim">İletişim</a></nav>
+    <details class="compact-menu" id="siteMenu"><summary>Menü <span aria-hidden="true">☰</span></summary><nav aria-label="Bölümler"><a href="../index.html#F">Sulama hizmetleri</a><a href="#enerji">Enerji çözümleri</a><a href="#teknoloji">Sistem teknolojileri</a><a href="#tasarim">Hesaplama aracı</a><a href="#iletisim">İletişim</a></nav></details>
+  </header>
+  <div class="field-intro">
+    <a class="farm-return" href="../index.html#F">← Tarımsal sulama</a>
+    <h1 id="field-title">Sulama maliyeti</h1>
+    <p>Kurulum maliyetini ve ilk sezonun tahmini elektrik giderini ayrı ayrı görün.</p>
+  </div>
+  <section class="offer-entry" id="cozumler" aria-label="Maliyet hesapları">
+   <div class="mode-select" id="modeSelect" role="radiogroup" aria-label="Ne hesaplansın?">
+    <button type="button" class="mode-btn sel" data-mode="tam" role="radio" aria-checked="true">
+     <span class="solution-copy"><strong>Sulama sistemi maliyeti <i aria-hidden="true">↗</i></strong><span>Pompa, borulama ve elektrik altyapısı</span></span>
+    </button>
+    <button type="button" class="mode-btn" data-mode="elektrik" role="radio" aria-checked="false">
+     <span class="solution-copy"><strong>Elektrik tesisatı maliyeti <i aria-hidden="true">↗</i></strong><span>Mevcut pompa için pano, kablo ve besleme hattı</span></span>
+    </button>
+   </div>
+  </section>
+</section>
+<section class="design-intro" id="tasarim" aria-label="Hesaplama kapsamı">
+ <div class="intro-actions"><button type="button" data-start-mode="tam">Sistem maliyeti</button><button type="button" data-start-mode="elektrik">Elektrik tesisatı maliyeti</button></div>
+ <a href="#baslangic" class="return-field">Başa dön ↑</a>
+</section>
+<!-- PROGRESS -->
+<aside class="prog" aria-label="İlerleme ve saha özeti">
+  <div class="prog-steps" id="progSteps">
+    <div class="si"><div class="sc act" id="sc1">1</div><div class="sl act" id="sl1">Kuyu</div></div>
+    <div class="si"><div class="sc off" id="sc2">2</div><div class="sl off" id="sl2">Sulama</div></div>
+    <div class="si"><div class="sc off" id="sc3">3</div><div class="sl off" id="sl3">Enerji</div></div>
+    <div class="si"><div class="sc off" id="sc4">4</div><div class="sl off" id="sl4">Hedef</div></div>
+    <div class="si"><div class="sc off" id="sc5">5</div><div class="sl off" id="sl5">Sonuç</div></div>
+  </div>
+<section class="field-summary"><h2>Saha özeti</h2><dl><div><dt>Kuyu derinliği</dt><dd id="summary-depth">—</dd></div><div><dt>Arazi</dt><dd id="summary-area">—</dd></div><div><dt>Su ihtiyacı</dt><dd id="summary-water">—</dd></div></dl></section>
+</aside>
+<main class="pad" id="hesap">
+
+<!-- ══════════════════════════════════════════════════════ HESAP KAPSAMI -->
+<div id="savedQuoteView"></div>
+
+<!-- ══════════════════════════════════════════════════════ YALNIZ ELEKTRİK -->
+<div class="sec" id="stepE">
+  <div class="stitle" role="heading" aria-level="2">Tahmini elektrik tesisatı maliyeti</div>
+  <div class="ssub">Pompa yeniden boyutlandırılmaz. Motor etiketiyle başlayın; yalnız seçtiğiniz düzene ait sorular görünür.</div>
+  <h3 class="form-chapter">Motor (etiket)</h3>
+  <div class="g2">
+    <div class="fg"><label for="elkMotorKw">Motor gücü kaç kW? (etiketteki değer, standart kademeler) <span class="req">*</span></label><select id="elkMotorKw"><option value="">Seçin</option><option value="1.1">1,1 kW (1,5 HP)</option><option value="1.5">1,5 kW (2 HP)</option><option value="2.2">2,2 kW (3 HP)</option><option value="3">3 kW (4 HP)</option><option value="4">4 kW (5,5 HP)</option><option value="5.5">5,5 kW (7,5 HP)</option><option value="7.5">7,5 kW (10 HP)</option><option value="9.2">9,2 kW (12,5 HP)</option><option value="11">11 kW (15 HP)</option><option value="13">13 kW (17,5 HP)</option><option value="15">15 kW (20 HP)</option><option value="18.5">18,5 kW (25 HP)</option><option value="22">22 kW (30 HP)</option></select></div>
+    <div class="fg"><label>Motor trifaze mi, monofaze mi?</label><div class="rbg" id="rb_motorFaz"><button type="button" class="rb sel" data-val="tri">Trifaze</button><button type="button" class="rb" data-val="mono">Monofaze</button></div></div>
+    <details class="fg s2" id="motorEtiketBox"><summary>Motor etiket bilgileri (isteğe bağlı)</summary>
+      <div class="g2">
+        <div class="fg"><label for="motorAkim">Etiketteki akım kaç amper?</label><input type="number" id="motorAkim" min="0.5" max="200" step="any" placeholder="Boşsa tahmin edilir"></div>
+        <div class="fg"><label for="motorCosfi">Etiketteki cosφ kaç?</label><input type="number" id="motorCosfi" min="0.5" max="1" step="0.01" placeholder="Boşsa 0,85"></div>
+        <div class="fg"><label for="motorVerim">Etiketteki verim yüzde kaç?</label><input type="number" id="motorVerim" min="40" max="98" step="any" placeholder="Boşsa güç sınıfına göre"></div>
+      </div>
+    </details>
+  </div>
+  <h3 class="form-chapter">Kuyu</h3>
+  <div class="g2">
+    <div class="fg s2" id="kuyu-montaji">
+      <label id="kuyuMontajLabel">Kuyuda hangi işlem yapılacak?</label>
+      <div class="rbg" id="rb_kuyuMontaj" role="group" aria-labelledby="kuyuMontajLabel">
+        <button type="button" class="rb sel" data-val="mevcut">Mevcut pompa ve kablo kalacak</button>
+        <button type="button" class="rb" data-val="sokTak">Pompa çıkarılıp yeni kabloyla indirilecek</button>
+        <button type="button" class="rb" data-val="montaj">Pompa dışarıda, kuyuya indirilecek</button>
+      </div>
+      <small id="kuyuMontajNot">Mevcut kablo kalıyorsa kuyu içi kablo yenilenmez ve fiyatlanmaz.</small>
+    </div>
+    <div class="fg"><label for="elkPompaDer">Pompa kaç metreye asılacak? <span class="req">*</span></label><input type="number" id="elkPompaDer" min="1" max="300" step="any" placeholder="örn: 60"><small>Yeni kuyu içi kablo bu boydan hesaplanır.</small></div>
+    <details class="fg s2" id="mevcutKabloBox"><summary>Mevcut dalgıç kablo (biliyorsanız)</summary>
+      <div class="g2">
+        <div class="fg"><label for="mevcutKabloKesit">Mevcut dalgıç kablonun kesiti kaç mm²?</label><select id="mevcutKabloKesit"><option value="">Bilmiyorum</option><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option>25</option><option>35</option></select></div>
+        <div class="fg"><label for="mevcutKabloDamar">Kaç damarlı?</label><select id="mevcutKabloDamar"><option value="4">4</option><option value="3">3</option></select></div>
+        <div class="fg s2"><label for="motorKabloToplamM">Sürücü panosundan motora toplam kablo boyu kaç metre?</label><input type="number" id="motorKabloToplamM" min="1" max="1000" step="any" placeholder="Bilinmiyorsa boş"><small>Kuyu derinliği kablo boyu sayılmaz. Bilinmiyorsa teklif hazırlanır, gerilim düşümü ve dV/dt kontrolü açık kalır.</small></div>
+      </div>
+    </details>
+  </div>
+  <h3 class="form-chapter">Enerji ve güzergâhlar</h3>
+  <div class="g2">
+    <div class="fg s2"><label>Pompa hangi enerjiyle çalışacak?</label><div class="rbg" id="rb_elkSistem"><button type="button" class="rb sel" data-val="sebeke">Şebeke</button><button type="button" class="rb" data-val="solar">Yalnız güneş</button><button type="button" class="rb" data-val="hibrit">Güneş + şebeke</button></div></div>
+    <div class="fg"><label for="elkTrafoMesafe">Trafo / şebeke bağlantı noktası ile pano arası kaç metre?</label><input type="number" id="elkTrafoMesafe" min="0" max="2000" step="any" placeholder="örn: 80"></div>
+    <div class="fg"><label for="elkPanoKuyu">Sürücü panosu ile kuyu başı arası kaç metre?</label><input type="number" id="elkPanoKuyu" min="0" max="500" step="any" placeholder="Varsayım 25 m"></div>
+    <div class="fg"><label for="elkDcMesafe">Panel dizisi ile sürücü panosu arası kaç metre?</label><input type="number" id="elkDcMesafe" min="0" max="500" step="any" placeholder="Varsayım 15 m"><small>Tek yön mesafe yazın. + ve − kablolar ile panel aralarındaki dizi kabloları hesaba kendiliğinden eklenir.</small></div>
+    <div class="fg"><label>Şebeke besleme hattı nasıl çekilecek?</label><div class="rbg" id="rb_elkHat"><button type="button" class="rb sel" data-val="yeralti">Yer altı</button><button type="button" class="rb" data-val="havai">Havai</button></div></div>
+    <div class="fg"><label>Yer altı kablosu nasıl çekilecek?</label><div class="rbg" id="rb_elkGuzergah"><button type="button" class="rb sel" data-val="kanal">Yeni kanal (kazı müşteride)</button><button type="button" class="rb" data-val="boru">Mevcut borudan çekilecek</button></div></div>
+    <div class="fg"><label>Besleme hattı bakır mı, alüminyum mu?</label><div class="rbg" id="rb_elkIletken"><button type="button" class="rb sel" data-val="bakir">Bakır (Cu)</button><button type="button" class="rb" data-val="aluminyum">Alüminyum (Al)</button></div></div>
+    <div class="fg"><label for="elkIl">Kurulum hangi bölgede?</label><select id="elkIl"><option value="orta">Orta Anadolu</option><option value="ege">Ege</option><option value="akdeniz">Akdeniz</option><option value="gdo">G.D. Anadolu</option><option value="ic">İç Anadolu</option><option value="marmara">Marmara</option><option value="karadeniz">Karadeniz</option></select></div>
+    <div class="fg s2"><label>Pompa güneşle nasıl çalışsın?</label><div class="rbg" id="rb_gunesHedef"><button type="button" class="rb sel" data-val="gunes">Güneş oldukça çalışsın</button><button type="button" class="rb" data-val="saat">Günde belirli saat tam güç</button></div><small>"Belirli saat" panel sayısını belirgin biçimde artırır.</small></div>
+    <div class="fg"><label for="elkSaat">Günde kaç saat tam güçle çalışsın?</label><input type="number" id="elkSaat" min="1" max="20" step="any" placeholder="8"></div>
+  </div>
+  <div class="navbtns"><button class="btn btnan" type="button" id="elkHesapla">Elektrik teklifini hesapla ▶</button></div>
+  <div id="elkResult" aria-live="polite"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ STEP 1 · KUYU -->
+<div class="sec act" id="step1">
+  <div class="stitle" role="heading" aria-level="2">Kuyu Bilgileri</div>
+  <div class="ssub">Kuyu derinliğini ve su seviyelerini kuyu ağzından itibaren metre olarak girin.</div>
+
+  <div class="g2" style="margin-bottom:12px">
+    <div class="fg s2">
+      <label>Kuyu Durumu <span class="req">*</span></label>
+      <div class="rbg" id="rb_kuyuDurum">
+        <button type="button" class="rb sel" data-val="mevcut">Mevcut Kuyu</button>
+        <button type="button" class="rb" data-val="yeni">Yeni Sondaj</button>
+      </div>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="fg">
+      <label>Kuyu derinliği (m) <span class="req">*</span>
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Kuyu Toplam Derinliği hakkında bilgi" aria-describedby="field-help-1">?</span><div class="tb" id="field-help-1" role="tooltip"><b>Kuyu Toplam Derinliği</b>Sondaj raporundaki en dip noktaya olan mesafe. Örn: 80m sondaj → 80 yazılır.</div></div>
+      </label>
+      <input type="number" id="kuyuDerinlik" placeholder="örn: 80" min="5" max="150" oninput="onField('kuyuDerinlik')"/>
+      <div class="field-note" id="fn_kuyuDerinlik"></div>
+    </div>
+    <div class="fg">
+      <label>Statik su seviyesi (m)
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Statik Su Seviyesi hakkında bilgi" aria-describedby="field-help-2">?</span><div class="tb" id="field-help-2" role="tooltip"><b>Statik Su Seviyesi</b>Pompa çalışmıyorken kuyudaki su yüzeyinin derinliği. Sondaj raporunda yer alır.</div></div>
+      </label>
+      <input type="number" id="statikSu" placeholder="örn: 30" min="0" max="400" oninput="onField('statikSu')"/>
+      <div class="field-note" id="fn_statikSu"></div>
+    </div>
+  </div>
+
+  <details class="well-guide"><summary>Ölçüler nereden alınır?</summary>
+    <dl><div><dt>Kuyu derinliği</dt><dd>Kuyu ağzından kuyu tabanına kadar.</dd></div>
+    <div><dt>Statik seviye</dt><dd>Pompa çalışmazken kuyu ağzından su yüzeyine kadar.</dd></div>
+    <div><dt>Dinamik seviye</dt><dd>Pompa çalışırken kuyu ağzından su yüzeyine kadar.</dd></div></dl>
+  </details>
+  <!-- DİNAMİK SU -->
+  <div class="dkard">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+      <h3 class="measurement-title">Pompa çalışırken su seviyesi</h3>
+      <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Dinamik Su Seviyesi hakkında bilgi" aria-describedby="field-help-3">?</span><div class="tb" id="field-help-3" role="tooltip"><b>Dinamik Su Seviyesi</b>Pompa çalışırken su seviyesinin düştüğü en derin nokta. Statik seviyeden büyük olmalıdır.<br><br>Örnek: Statik=30m → pompa çalışınca 45m → Dinamik=45m</div></div>
+      
+    </div>
+    <div class="dtabs">
+      <button type="button" class="dtab sel" id="dt_bil" onclick="setDmod('biliyorum')">Değeri Biliyorum</button>
+      <button type="button" class="dtab" id="dt_bil2" onclick="setDmod('bilinmiyor')">Bilmiyorum / Tahmin</button>
+    </div>
+    <div class="dia act" id="dm_bil">
+      <label style="margin-bottom:5px;display:block">Dinamik su seviyesi (m) <span class="req">*</span></label>
+      <input type="number" id="dinamikSu" placeholder="örn: 45" min="1" max="400" oninput="onField('dinamikSu')"/>
+      <div class="field-note" id="fn_dinamikSu" style="font-size:10px;color:var(--tx3);margin-top:4px">Statik seviyeden büyük olmalıdır.</div>
+    </div>
+    <div class="dia" id="dm_bil2">
+      <div class="box note" style="margin-bottom:0;margin-top:4px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+        <span><b style="color:var(--gold-l)">Otomatik tahmin: Statik × 1.30</b> Statik su seviyesine %30 emniyet payı eklenecek. <span style="color:#D4841A">⚠  Kesin teklif için sondaj raporu paylaşın.</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kuyu debisi — opsiyonel, girilirse daha kesin sonuç -->
+  <div class="fg" style="margin-top:10px">
+    <label>Kuyu Debisi (ton/saat) – Opsiyonel
+      <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Kuyu Debisi hakkında bilgi" aria-describedby="field-help-4">?</span><div class="tb" id="field-help-4" role="tooltip"><b>Kuyu Debisi</b>Kuyunun saatte verebileceği su miktarı. Sondaj raporunda "debi" veya "verim" olarak geçer.<br><br>Girilmezse sistem gereken minimum debiyi hesaplayıp gösterir.</div></div>
+    </label>
+    <input type="number" id="kuyuDebi" placeholder="örn: 10 — boş bırakılabilir" min="0.1" max="500" step="0.1" oninput="onField('kuyuDebi')"/>
+    <div class="field-note" id="fn_kuyuDebi" style="font-size:10px;color:var(--tx3);margin-top:4px">Boş bırakırsanız sistem gereken minimum debiyi hesaplayıp uyarır.</div>
+  </div>
+
+  <div class="navbtns"><div></div><button class="btn btnnx" onclick="step1To2()">Sulama ve Arazi →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ STEP 2 · SULAMA + BASINÇ -->
+<div class="sec" id="step2">
+  <div class="stitle" role="heading" aria-level="2">Sulama, Arazi ve Su İhtiyacı</div>
+  <div class="ssub">Önce sulama yöntemini ve ürünü seçin. Ardından boru hattını ve günlük su ihtiyacını girin.</div>
+
+  <div class="g2" style="margin-bottom:12px">
+    <div class="fg s2">
+      <label>Sulama Yöntemi <span class="req">*</span></label>
+      <div class="rbg" id="rb_sulamaYontem">
+        <button type="button" class="rb" data-val="damla">Damla Sulama</button>
+        <button type="button" class="rb sel" data-val="yagmurlama">Yağmurlama</button>
+        <button type="button" class="rb" data-val="salma">Salma / Karık</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Arazi Büyüklüğü (Dönüm) <span class="req">*</span>
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Dönüm hakkında bilgi" aria-describedby="field-help-5">?</span><div class="tb" id="field-help-5" role="tooltip"><b>Dönüm</b>1 dönüm = 1.000 m². Su ihtiyacı ve lateral hesabı için kullanılır.</div></div>
+      </label>
+      <input type="number" id="araziDonum" placeholder="örn: 20" min="0.1" max="25" step="0.1" oninput="onArazi()"/>
+      <div class="field-note" id="fn_araziDonum"></div>
+    </div>
+    <div class="fg">
+      <label>Üretim / Arazi Düzeni Tipi <span class="req">*</span></label>
+      <select id="uretimTipi" onchange="onProductionTypeChange()">
+        <option value="">Önce üretim tipini seçiniz</option>
+        <option value="tarla">Tarla Bitkisi</option>
+        <option value="sebze">Sebze Tarlası</option>
+        <option value="meyve">Meyve Bahçesi</option>
+        <option value="bag">Bağ / Asma Sistemi</option>
+        <option value="zeytinlik">Zeytinlik / Seyrek Ağaçlı Bahçe</option>
+        <option value="peyzaj">Çim / Peyzaj Alanı</option>
+        <option value="ozel">Karma / Özel Düzen</option>
+      </select>
+      <div class="field-note" id="fn_uretimTipi">Üretim tipi seçildiğinde ürün listesi ve yerleşim alanları buna göre açılır.</div>
+    </div>
+    <div class="fg">
+      <label>Ürün</label>
+      <select id="urunTip" onchange="onProductChange()">
+        <option value="">Seçiniz</option>
+        <option value="misir">Mısır / Silaj Mısır</option>
+        <option value="bugday">Buğday / Arpa</option>
+        <option value="pancar">Şeker Pancarı</option>
+        <option value="aycicegi">Ayçiçeği</option>
+        <option value="pamuk">Pamuk</option>
+        <option value="domates">Domates / Biber / Patlıcan</option>
+        <option value="salatalik">Salatalık / Kabak</option>
+        <option value="patates">Patates / Soğan</option>
+        <option value="kavun">Kavun / Karpuz</option>
+        <option value="meyve">Meyve Bahçesi</option>
+        <option value="bag">Bağ / Üzüm</option>
+        <option value="zeytin">Zeytin</option>
+        <option value="cim">Çim / Yeşil Alan</option>
+        <option value="yonca">Yonca / Korunga</option>
+        <option value="diger">Diğer / Karma</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="typeSpecificWrap" class="type-card empty">
+    <div class="type-card-title">Üretim tipine özel girişler</div>
+    <div class="type-card-sub">Önce üretim tipini seçin. Sistem ardından bu arazi düzenine uygun yerleşim sorularını açacak.</div>
+  </div>
+  <div id="step2SanityAlerts"></div>
+  <h3 class="form-chapter">Boru hattı ve kot farkı</h3>
+
+  <div class="g2" style="margin-bottom:12px">
+    <div class="fg">
+      <label>En Uzak Nokta Mesafesi (m)
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="En Uzak Nokta hakkında bilgi" aria-describedby="field-help-6">?</span><div class="tb" id="field-help-6" role="tooltip"><b>En Uzak Nokta</b>Kuyudan en uzaktaki sulama başlığına boru hattı uzunluğu. Hat kaybı hesabı için kullanılır.</div></div>
+      </label>
+      <input type="number" id="uzakNokta" placeholder="örn: 300" min="10" max="5000" oninput="onArazi()"/>
+      <div class="field-note" id="fn_uzakNokta">Girilmezse tahmin aşamasında 150 m varsayılır.</div>
+    </div>
+    <div class="fg">
+      <label>Kot Farkı / Arazi Eğimi
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Kot Farkı hakkında bilgi" aria-describedby="field-help-7">?</span><div class="tb" id="field-help-7" role="tooltip"><b>Kot Farkı</b>Kuyu ile en yüksek sulama noktası arasındaki yükseklik farkı. Her 1 m ≈ 0.10 bar ek basınç gerektirir.</div></div>
+      </label>
+      <div class="rbg" id="rb_egimDurum" style="margin-bottom:6px">
+        <button type="button" class="rb sel" data-val="duz">Düz Arazi</button>
+        <button type="button" class="rb" data-val="egimli">Eğimli</button>
+      </div>
+      <div id="kotGrup" style="display:none">
+        <input type="number" id="kotFarki" placeholder="örn: 15 m" min="0" max="200" oninput="onArazi()"/>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Ana Boru Çapı Tercihi</label>
+      <select id="boruCap" onchange="onArazi()">
+        <option value="">Otomatik Hesapla</option>
+        <option value="63">DN63 (63mm / 2")</option>
+        <option value="75">DN75 (75mm / 2.5")</option>
+        <option value="90">DN90 (90mm / 3")</option>
+        <option value="110">DN110 (110mm / 4")</option>
+        <option value="125">DN125 (125mm / ~5")</option>
+        <option value="160">DN160 (160mm / 6")</option>
+        <option value="200">DN200 (200mm / 8")</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Boru Tipi</label>
+      <div class="rbg" id="rb_boruTip">
+        <button type="button" class="rb sel" data-val="hdpe">HDPE</button>
+        <button type="button" class="rb" data-val="pvc">PVC</button>
+        <button type="button" class="rb" data-val="galvaniz">Galvaniz</button>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="form-chapter">Günlük su ve çalışma süresi</h3>
+  <!-- SU TAHMİN PANELİ -->
+  <div id="suPanel" style="display:none">
+    <div class="subox">
+      <div class="subox-head">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C12 2 6 8 6 13a6 6 0 0012 0c0-5-6-11-6-11z"/></svg>
+        Otomatik Su Tahmini – Temmuz/Ağustos Pik Dönemi
+        <div class="tip" style="margin-left:4px"><span tabindex="0" role="note" class="ti" style="border-color:var(--cy);color:var(--cy)" aria-label="Su Tahmini hakkında bilgi" aria-describedby="field-help-8">?</span><div class="tb" id="field-help-8" role="tooltip" style="border-color:var(--cy)"><b>Su Tahmini</b>Bitki ve arazi bilgilerine göre hesaplanan en yüksek günlük su ihtiyacı tahminidir. Bu tahmini kullanabilir veya kendi değerinizi girebilirsiniz.</div></div>
+      </div>
+      <div class="su3" id="su3grid"></div>
+      <div id="suNot" style="font-size:10px;color:var(--tx3);line-height:1.5;margin-bottom:8px"></div>
+      <button class="apply-btn" id="suApplyBtn" onclick="suUygula()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Önerilen Değeri Uygula
+      </button>
+    </div>
+  </div>
+
+  <!-- GÜNLÜK SU + ÇALIŞMA SÜRESİ -->
+  <div class="g2" style="margin-top:12px">
+    <div class="fg">
+      <label>Günlük Su İhtiyacı (Ton/Gün) <span class="req">*</span>
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Günlük Su hakkında bilgi" aria-describedby="field-help-9">?</span><div class="tb" id="field-help-9" role="tooltip"><b>Günlük Su</b>Sistemin bir günde sağlaması gereken toplam su miktarıdır. Yukarıdaki tahmini kullanabilir veya miktarı kendiniz girebilirsiniz.</div></div>
+      </label>
+      <input type="number" id="gunlukSu" placeholder="örn: 150 – veya tahmini uygula" min="1" max="10000" oninput="onGunlukSu('manual')"/>
+      <div class="field-note" id="fn_gunlukSu" style="font-size:10px;color:var(--tx3)">Henüz girilmedi.</div>
+    </div>
+    <div class="fg">
+      <label>Günlük Çalışma Süresi (Saat)
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Çalışma Süresi hakkında bilgi" aria-describedby="field-help-10">?</span><div class="tb" id="field-help-10" role="tooltip"><b>Çalışma Süresi</b>Solar sistemde maks 8-10 saat verimli güneş var. Şebeke sisteminde 24 saate kadar çıkabilir.</div></div>
+      </label>
+      <input type="number" id="calismaSure" placeholder="örn: 8" min="1" max="20" value="8" oninput="onArazi()"/>
+      <div class="field-note" id="fn_calismaSure"></div>
+    </div>
+    <div class="fg">
+      <label>Eş Zamanlı Hat / Zon Sayısı
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Zon hakkında bilgi" aria-describedby="field-help-11">?</span><div class="tb" id="field-help-11" role="tooltip"><b>Zon</b>Arazi aynı anda kaç bölüme ayrılarak sulanacak? Küçük-orta arazilerde genellikle 1-2 zon yeterlidir. Pompa debisi yetmiyorsa sistem otomatik minimum zonu hesaplar.</div></div>
+      </label>
+      <input type="number" id="hatSayisi" placeholder="genellikle 1-2 yeterli" min="1" max="10" value="1" oninput="onArazi()"/>
+      <div class="field-note" id="fn_hatSayisi">Günlük su ve üretim tipi girince otomatik öneri çıkar.</div>
+    </div>
+    <div class="fg">
+      <label>Su Teslim Noktası
+        <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Doğrudan Sulama hakkında bilgi" aria-describedby="field-help-12">?</span><div class="tb" id="field-help-12" role="tooltip"><b>Doğrudan Sulama</b>Pompa suyu kuyudan direkt sulama hattına basar.<br><br><b>Depo (Tank)</b>Pompa önce bir depoya basar. Kuyu debisi düşükse veya gündüz dolum + gece sulama isteniyorsa mantıklı.</div></div>
+      </label>
+      <div class="rbg" id="rb_teslimNokta">
+        <button type="button" class="rb sel" data-val="direkt">Doğrudan</button>
+        <button type="button" class="rb" data-val="depo">Depo (Tank)</button>
+      </div>
+    </div>
+  </div>
+  <!-- GELISMIS SULAMA PARAMETRELERI (opsiyonel) -->
+  <details style="margin-top:12px;background:var(--dk3);border:1px solid var(--bdr);border-radius:8px;padding:0">
+    <summary style="cursor:pointer;padding:11px 14px;font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:0.4px;user-select:none;list-style:none;display:flex;align-items:center;justify-content:space-between">
+      <span>Hassas ayarlar (isteğe bağlı)</span>
+      <span style="color:var(--tx3);font-size:14px">▾</span>
+    </summary>
+    <div style="padding:0 14px 14px 14px;border-top:1px solid var(--bdr)">
+      <div style="font-size:10px;color:var(--tx3);margin:10px 0 8px 0;line-height:1.5">Ana hesap üretim kartına göre yapılır. Bu kutu yalnızca hassas ayar / ikinci kaynak içindir. Aynı kavram üretim kartında da doluysa sistem üretim kartını kullanır ve bunu dogrulama notunda acikca yazar.</div>
+      <div class="priority-note"><b>Veri önceliği:</b> 1. üretim tipi kartı 2. hassas ayar 3. otomatik varsayımlar</div>
+
+      <div id="advYag" class="g2" style="margin-top:8px">
+        <div class="fg" id="advField_spAralikX">
+          <label style="font-size:9px">Sprinkler Aralığı X (m)</label>
+          <input type="number" id="spAralikX" placeholder="örn: 12" min="3" max="40" step="0.5" oninput="onAdv()"/>
+        </div>
+        <div class="fg" id="advField_spAralikY">
+          <label style="font-size:9px">Sprinkler Aralığı Y (m)</label>
+          <input type="number" id="spAralikY" placeholder="örn: 12" min="3" max="40" step="0.5" oninput="onAdv()"/>
+        </div>
+        <div class="fg" id="advField_spDebi">
+          <label style="font-size:9px">Sprinkler Debisi (ton/saat)</label>
+          <input type="number" id="spDebi" placeholder="örn: 1.5" min="0.1" max="20" step="0.1" oninput="onAdv()"/>
+        </div>
+        <div class="fg" id="advField_spBasinc">
+          <label style="font-size:9px">Sprinkler Çalışma Basıncı (bar)</label>
+          <input type="number" id="spBasinc" placeholder="örn: 3.5" min="1" max="10" step="0.1" oninput="onAdv()"/>
+        </div>
+      </div>
+
+      <div id="advDamla" class="g2" style="margin-top:8px">
+        <div class="fg" id="advField_dmlSiraArasi">
+          <label style="font-size:9px">Sıra Arası Düzeltmesi (m)</label>
+          <input type="number" id="dmlSiraArasi" placeholder="örn: 1.5" min="0.3" max="10" step="0.1" oninput="onAdv()"/>
+        </div>
+        <div class="fg" id="advField_dmlDamlAralik">
+          <label style="font-size:9px">Damlatıcı Aralığı Düzeltmesi (m)</label>
+          <input type="number" id="dmlDamlAralik" placeholder="örn: 0.5" min="0.1" max="3" step="0.1" oninput="onAdv()"/>
+        </div>
+        <div class="fg" id="advField_dmlDamlDebi">
+          <label style="font-size:9px">Damlatıcı Debisi Düzeltmesi (L/h)</label>
+          <input type="number" id="dmlDamlDebi" placeholder="örn: 2" min="0.5" max="16" step="0.5" oninput="onAdv()"/>
+        </div>
+        <div class="fg" id="advField_dmlLateralLen">
+          <label style="font-size:9px">Lateral Uzunluğu (elle, m)</label>
+          <input type="number" id="dmlLateralLen" placeholder="otomatik tahmin" min="5" max="400" oninput="onAdv()"/>
+        </div>
+      </div>
+
+      <div id="advDamlaBahceInfo" style="display:none;margin-top:10px;font-size:10px;color:var(--tx2);line-height:1.6;padding:9px;background:#0A0800;border:1px dashed #5A4519;border-radius:6px">
+        Meyve, bağ ve zeytinlik damla hesabında yerleşim verisi yalnızca üretim kartından alınır. Bu kutuda aynı bilgiler tekrar sorulmaz.
+      </div>
+
+      <div id="advNotice" style="margin-top:10px;font-size:10px;color:var(--tx3);line-height:1.5;padding:8px;background:#0A0800;border:1px dashed #3A2800;border-radius:6px">
+        <b style="color:var(--or)">on tahmin modu</b> — hassas ayar girilmedi, sistem üretim kartı ve varsayımlarla çalışıyor.
+      </div>
+    </div>
+  </details>
+
+  <!-- BASINÇ İHTİYACI ALANI -->
+  <div class="fg" style="margin-top:12px">
+    <label>Basınç İhtiyacı (Bar) – İsteğe Bağlı
+      <div class="tip"><span tabindex="0" role="note" class="ti" aria-label="Basınç İhtiyacı hakkında bilgi" aria-describedby="field-help-13">?</span><div class="tb" id="field-help-13" role="tooltip"><b>Basınç İhtiyacı</b>Boş bırakırsanız aşağıdaki otomatik hesap doğrudan kullanılır. Kendiniz girerseniz panel devre dışı kalır.</div></div>
+    </label>
+    <input type="number" id="basinc" placeholder="Boş = aşağıdaki otomatik hesap kullanılır" min="0.5" max="20" step="0.1" oninput="onBasinc('manual')"/>
+    <div class="field-note" id="fn_basinc">Boş – aşağıdaki otomatik hesap aktif ve doğrudan kullanılıyor.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       YENİ: BASINÇ PANELİ – 3 PARÇA DAĞILIM (ekipman + hat + kot = toplam)
+       ═══════════════════════════════════════════════════════════════ -->
+  <div class="bpanel" id="bpanel">
+    <div class="bpanel-head">
+      <div class="bpanel-title">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="bPanelMod">Pompa Çıkış Basıncı – Otomatik Hesap</span>
+      </div>
+      <span class="bpanel-stage" id="bStage">Ön Tahmin</span>
+    </div>
+    <div class="box note" id="bAssumNote" style="margin-bottom:10px;font-size:10px"></div>
+    <div id="bVentilWarn"></div>
+
+    <!-- YENİ: 3 Parça dağılım tablosu -->
+    <div class="press-table" id="pressTable"></div>
+
+    <!-- YENİ: Çiftçi dilinde basınç yorumu -->
+    <div id="pressComment"></div>
+
+    <!-- Uygula butonu sadece kullanıcı manuel override istiyorsa -->
+    <div id="bApplyWrap" style="display:none;margin-top:8px">
+      <button class="apply-btn" id="bApplyBtn" onclick="basincUygula()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Değeri Basınç Alanına Yaz (elle giriş)
+      </button>
+    </div>
+    <div id="bActiveNote" style="font-size:10px;color:var(--gr);margin-top:8px">✓ Bu değer otomatik olarak kullanılıyor – alanı boş bıraktığınız sürece ek işlem gerekmez.</div>
+  </div>
+
+  <div class="navbtns"><button class="btn btnbk" onclick="goTo(1)">← Geri</button><button class="btn btnnx" onclick="step2To3()">Enerji Bilgileri →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ STEP 3 · ENERJİ -->
+<div class="sec" id="step3">
+  <div class="stitle" role="heading" aria-level="2">Enerji ve Altyapı</div>
+  <div class="ssub">Şebeke bağlantısını ve kullanacağınız enerji kaynağını belirtin.</div>
+  <div class="g2">
+    <div class="fg s2">
+      <label>Şebeke Elektriği Durumu <span class="req">*</span></label>
+      <div class="rbg" id="rb_sebekeDurum">
+        <button type="button" class="rb" data-val="var">Şebeke Var</button>
+        <button type="button" class="rb sel" data-val="yok">Şebeke Yok</button>
+      </div>
+    </div>
+    <div class="fg" id="trafoGrup">
+      <label>Trafo / Şebeke Mesafesi (m)</label>
+      <input type="number" id="trafoMesafe" placeholder="Şebeke varsa giriniz" min="0" max="5000" oninput="onField('trafoMesafe')"/>
+    </div>
+    <div class="fg" id="hatTipGrup" style="display:none">
+      <label>Hat Döşeme Tipi <span class="req">*</span></label>
+      <div class="rbg" id="rb_hatTip">
+        <button type="button" class="rb sel" data-val="yeralti">Yer Alt&#305; (Kablo)</button>
+        <button type="button" class="rb" data-val="havai">Havai Hat (İletken)</button>
+      </div>
+    </div>
+    <div class="fg"><label>Yeraltı kablo güzergâhı</label><div class="rbg" id="rb_kabloGuzergah"><button type="button" class="rb sel" data-val="kanal">Yeni kanal (kazı müşteride)</button><button type="button" class="rb" data-val="boru">Mevcut borudan çekilecek</button></div><small>Kazı, kanal açma/kapatma teklife dahil değildir.</small></div>
+    <div class="fg" id="kabloMalzemeGrup" style="display:none">
+      <label>İletken Malzemesi</label>
+      <div class="rbg" id="rb_kabloMalzeme">
+        <button type="button" class="rb sel" data-val="bakir">Bak&#305;r (Cu)</button>
+        <button type="button" class="rb" data-val="aluminyum">Al&#252;minyum (Al)</button>
+      </div>
+    </div>
+    <h3 class="form-chapter">Enerji kaynağı ve ekipman</h3>
+    <div class="fg">
+      <label>Sistem Tercihi <span class="req">*</span></label>
+      <div class="rbg" id="rb_sistemTercih">
+        <button type="button" class="rb sel" data-val="solar">Sadece Güneş</button>
+        <button type="button" class="rb" data-val="hibrit">Güneş + Şebeke</button>
+        <button type="button" class="rb" data-val="sebeke">Sadece Şebeke</button>
+      </div>
+    </div>
+    <div class="fg" id="panelYerGrup">
+      <label>Panel Kurulum Yeri</label>
+      <div class="rbg" id="rb_panelYer">
+        <button type="button" class="rb sel" data-val="yer">Yer Montaj</button>
+        <button type="button" class="rb" data-val="cati">Çatı Montaj</button>
+      </div>
+    </div>
+    <div class="fg" id="panelGucGrup">
+      <label>Panel Hücre Gücü (W/panel) <div class="tip" style="display:inline-flex;margin-left:5px;vertical-align:middle"><span tabindex="0" role="note" class="ti" aria-label="Panel Gücü hakkında bilgi" aria-describedby="field-help-14">?</span><div class="tb" id="field-help-14" role="tooltip"><b>Panel Gücü</b>Kullanacağınız güneş panelinin tek panel gücü (Wp). Boş bırakırsanız <b>550 W</b> esas alınır (güncel piyasa standardı). 460 W, 545 W, 600 W gibi gerçek değerinizi girebilirsiniz.</div></div></label>
+      <input type="number" id="panelGuc" placeholder="Boş = 550 W (varsayılan)" min="100" max="800" step="5" oninput="onField('panelGuc')"/>
+      <div id="fn_panelGuc" class="fn"></div>
+    </div>
+    <div class="fg">
+      <label>İl / Bölge (Güneş Potansiyeli)</label>
+      <select id="ilSecim">
+        <option value="orta">Orta Anadolu (Konya/Kayseri/Ankara)</option>
+        <option value="ege">Ege (İzmir/Aydın/Manisa)</option>
+        <option value="akdeniz">Akdeniz (Adana/Mersin/Antalya)</option>
+        <option value="gdo">G.D. Anadolu (Gaziantep/Şanlıurfa)</option>
+        <option value="ic">İç Anadolu (Sivas/Kırşehir)</option>
+        <option value="marmara">Marmara (İstanbul/Bursa)</option>
+        <option value="karadeniz">Karadeniz</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label for="mevcutPompa">Mevcut pompa (varsa)</label>
+      <input type="text" id="mevcutPompa" aria-description="Pompayı satın alma hesabından çıkarmak için sonuçta tekrar kullanım kutusunu seçin." placeholder="örn: 5.5 kW, Grundfos SP7-23"/><small>Debi–basma eğrisi saha kontrolü gerektirir. Yeniden kullanılacak pompayı sonuç ekranında işaretleyin.</small>
+    </div>
+    <details class="cost-fields"><summary>Maliyet hesabı için saha bilgileri</summary>
+        <label for="energyTariff">Faturadaki elektrik birim bedeli (TL/kWh)</label>
+        <input type="number" id="energyTariff" min="0" step="any" placeholder="4,371085">
+        <small>Boşsa tarımsal faaliyetler, AG tek zamanlı enerji ve dağıtım bedeli kullanılır. Referans vergiler hariçtir.</small>
+        <label for="seasonDays">Sezondaki sulama günü</label><input type="number" id="seasonDays" min="1" max="366" step="1" placeholder="Ürünün sezon süresinden hesapla">
+        <label for="solarShare">Hibritte güneşle eşzamanlı karşılanabilir pay (%)</label><input type="number" id="solarShare" min="0" max="100" step="any" placeholder="58,5">
+        <label for="panelWellDistance">Pano ile kuyu başı arası (m)</label><input type="number" id="panelWellDistance" min="0" step="any" placeholder="Varsayım 25 m, şebekesiz çatıda 12 m">
+        <label for="gridQuote">Şebeke bağlantı teklifi (TL)</label><input type="number" id="gridQuote" min="0" step="0.01">
+        <label for="transformerQuote">Trafo temin ve kurulum teklifi (TL)</label><input type="number" id="transformerQuote" min="0" step="0.01">
+        <small>Bağlantı veya trafo mevcutsa ya da gerekmiyorsa ilgili alana 0 girin. Bedeli henüz bilmiyorsanız alanı boş bırakın. Bu kalem için teklif beklenecektir.</small>
+        <label for="depoMinSeviyeKotu">Depodaki en düşük su seviyesinin tarla girişine göre yüksekliği (m)</label><input type="number" id="depoMinSeviyeKotu" min="0" step="any" placeholder="Varsayım 2 m (yer depo)">
+        <small>Bu yükseklik uç basıncını karşılamıyorsa depo → bahçe için hidrofor teklife eklenir.</small>
+    </details>
+    <details class="cost-fields firma-only" id="laborFields"><summary>İşçilik, genel gider ve kâr ayarları</summary>
+        <label for="laborRateTl">Ekip saat maliyeti (usta + yardımcı, TL/saat)</label><input type="number" id="laborRateTl" min="0" step="any" placeholder="Varsayılan">
+        <small>Bu değerin altı zararına satış uyarısı verir.</small>
+        <label for="overheadPct">Genel gider (%)</label><input type="number" id="overheadPct" min="0" max="100" step="any" placeholder="Varsayılan">
+        <label for="profitPct">Kâr (%)</label><input type="number" id="profitPct" min="0" max="99" step="any" placeholder="Varsayılan">
+        <label for="profitMode">Kâr hesap şekli</label>
+        <select id="profitMode"><option value="markup">Maliyet üstü (100 → %20 → 120)</option><option value="margin">Satış içinde marj (100 → %20 → 125)</option></select>
+        <label for="mobilizationTl">Nakliye / mobilizasyon (TL/sefer)</label><input type="number" id="mobilizationTl" min="0" step="any" placeholder="Varsayılan">
+        <label for="materialMarkupPct">Kendi alış fiyatlarımıza malzeme payı (%)</label><input type="number" id="materialMarkupPct" min="0" max="100" step="any" placeholder="Varsayılan">
+        <label for="kabloListeSutun">Kablo listesi (Hes-Hasçelik, Mayıs 2026, KDV hariç) sütunu</label>
+        <select id="kabloListeSutun"><option value="HES">HES (varsayılan)</option><option value="HAS">HAS</option></select>
+        <label for="kabloIskontoPct">Kablo listesinden alınan iskonto (%)</label><input type="number" id="kabloIskontoPct" min="0" max="90" step="any" placeholder="Varsayılan">
+        <small>Boşsa seçili sütunun varsayılan oranı kullanılır. Teklife liste fiyatı girer (satış fiyatı, KDV hariç, kâr eklenmez); iskonto yalnız alışınızı ve marjınızı göstermek içindir.</small>
+        <small>Kazı, kanal, kepçe, kamyon, vinç ve sondaj işleri teklif kapsamı dışındadır.</small>
+        <div id="hariciFiyatKutusu" class="harici-fiyat" aria-live="polite"><b>Harici fiyat bildirimi</b><small>Hesap yapılınca kendi alışınız olmayan kalemler (internet/liste, kaynaksız tablo, kabul, fiyat bekleyen) burada kaynak ve tarihiyle listelenir.</small></div>
+    </details>
+  </div>
+  <div id="sebeWarn" style="display:none" class="box warn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+    <span id="sebeWarnText">"Sadece Şebeke" seçildi – solar panel sistemi malzeme listesine dahil edilmeyecek.</span>
+  </div>
+  <div class="navbtns"><button class="btn btnbk" onclick="goTo(2)">← Geri</button><button class="btn btnnx" onclick="goTo(4)">Fiyat kademeleri →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ STEP 4 · HEDEF -->
+<div class="sec" id="step4">
+  <div class="stitle" role="heading" aria-level="2">Fiyat kademeleri</div>
+  <div class="ssub">Teklif üç fiyat kademesinde hazırlanır: <b>Ekonomik</b> (Çin / Tayvan menşeli), <b>Kaliteli</b> (Avrupa menşeli) ve <b>Uzun ömür paketi</b> (Kaliteli + aşağıdaki ekler).</div>
+  <div class="gf">
+    <div class="fg s2" id="paketEkleriFg"><label>Uzun ömür paketine hangi ekler girsin?</label>
+      <div id="paketEkleri" style="display:flex;flex-direction:column;gap:4px;font-size:12px">
+        <label><input type="checkbox" data-paket="yumusakYolVerici" checked> Yumuşak yol verici (kalkışta su darbesini ve akım darbesini azaltır)</label>
+        <label><input type="checkbox" data-paket="acParafudr" checked> AC parafudr (yıldırım ve şebeke darbelerine karşı)</label>
+        <label><input type="checkbox" data-paket="dvdt" checked> dV/dt filtresi (uzun motor kablosunda sargıyı korur)</label>
+      </div><small>Bu ekler elzem değildir; yalnız Uzun ömür paketinin fiyatına girer.</small></div>
+    <div class="fg" id="hedefFg" hidden>
+      <label>Sistem Hedefi <span class="req">*</span></label>
+      <div id="hedefGroup" style="display:flex;flex-direction:column;gap:6px">
+        <div class="rb-hedef" id="hdf_maliyet" data-val="maliyet" role="button" tabindex="0" aria-pressed="false" onclick="selectHedef('maliyet')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHedef('maliyet')}" style="background:var(--dk3);border:1px solid var(--bdr);border-radius:7px;padding:9px 13px;cursor:pointer;text-align:left">
+          <b style="color:inherit">Maliyet Odakl&#305;</b><br>
+          <span style="font-size:10px;opacity:0.7;font-weight:400">B&#252;t&#231;e &#246;ncelikli &#8211; i&#351;levsel ve yeterli ekipman. Di&#287;er hedeflerle birle&#351;tirilemez.</span>
+        </div>
+        <div class="rb-hedef sel" id="hdf_uzunomur" data-val="uzunomur" role="button" tabindex="0" aria-pressed="true" onclick="selectHedef('uzunomur')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHedef('uzunomur')}" style="background:#1A1200;border:1px solid var(--gold);border-radius:7px;padding:9px 13px;cursor:pointer;text-align:left">
+          <b style="color:inherit">Uzun &#214;m&#252;rl&#252;</b><br>
+          <span style="font-size:10px;opacity:0.7;font-weight:400">Üst segment kablo, vana ve pano donanımı.</span>
+        </div>
+        <div class="rb-hedef" id="hdf_verimli" data-val="verimli" role="button" tabindex="0" aria-pressed="false" onclick="selectHedef('verimli')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectHedef('verimli')}" style="background:var(--dk3);border:1px solid var(--bdr);border-radius:7px;padding:9px 13px;cursor:pointer;text-align:left">
+          <b style="color:inherit">Y&#252;ksek Verimli</b><br>
+          <span style="font-size:10px;opacity:0.7;font-weight:400">Y&#252;ksek verimli pompa, inverter ve panel se&#231;imi &#8211; enerji optimizasyonu odakl&#305;.</span>
+        </div>
+        <div id="hedefHint" aria-live="polite" style="font-size:10px;color:var(--tx3);padding:4px 2px">&#128161; Uzun &#214;m&#252;rl&#252; + Y&#252;ksek Verimli ayn&#305; anda se&#231;ilebilir. Maliyet Odakl&#305; tek ba&#351;&#305;na se&#231;ilir.</div>
+      </div>
+    </div>
+    <div class="fg"><label>Sistemi Kim Kullanacak?</label><div class="rbg" id="rb_kullanci"><button type="button" class="rb sel" data-val="kendisi">Çiftçinin Kendisi</button><button type="button" class="rb" data-val="isci">İşçi/Personel</button></div></div>
+    <div class="fg"><label>Ad Soyad (İsteğe Bağlı)</label><input type="text" id="adSoyad" placeholder="Müşteri adı"/></div>
+  </div>
+  <div id="calcValidationPanel" class="validation-panel" style="display:none"></div>
+  <div class="navbtns"><button class="btn btnbk" onclick="goTo(3)">← Geri</button><button class="btn btnan" onclick="hesapla()">Sistemi Analiz Et ▶</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ STEP 5 · SONUÇ -->
+<div class="sec" id="step5"><div class="toplu-sulama-bar firma-only"><button type="button" class="btn" data-toplu-sulama>Toplu denetim: 48 durum (JSON indir)</button><span class="toplu-not">3 enerji × 4 su seviyesi × 4 günlük su; fiyat, mühendislik ve elektrik aracıyla tutarlılık kontrolü.</span></div><div id="resultContent"></div></div>
+
+</main><!-- /pad -->
+<section class="energy-story" id="enerji" aria-labelledby="energy-title">
+  <div class="section-heading"><h2 id="energy-title">Enerji çözümleri</h2><p>Pompanızı hangi kaynaktan besleyeceksiniz?</p></div>
+  <fieldset class="energy-browser"><legend class="sr-only">İncelenecek enerji kaynağı</legend>
+    <input class="energy-radio" type="radio" id="energy-view-sebeke" name="energy-view" value="sebeke"><label for="energy-view-sebeke">Şebeke</label>
+    <input class="energy-radio" type="radio" id="energy-view-gunes" name="energy-view" value="gunes" checked><label for="energy-view-gunes">Güneş</label>
+    <input class="energy-radio" type="radio" id="energy-view-hibrit" name="energy-view" value="hibrit"><label for="energy-view-hibrit">Hibrit</label>
+    <div class="energy-panels"><article class="energy-panel energy-sebeke"><img src="../img/29.webp" loading="lazy" width="1280" height="840" alt="Elma bahçesinde şebeke hattı ve pompa panosu"><div><h3>Şebekeden kuyuya</h3><p>Trafo ile pano arasındaki mesafe ve motorun etiket akımı, kablo kesitinin ve gerilim düşümünün değerlendirilmesinde kullanılır.</p><a class="text-action" href="#modeSelect">Hesap seçimine dön <span aria-hidden="true">↗</span></a></div></article>
+<article class="energy-panel energy-gunes"><img src="assets/sulama/gunes.webp" loading="lazy" width="1280" height="840" alt="Güneş paneli dizilerinin mimari detayı"><div><h3>Arazide üretilen enerji</h3><p>Bölgenin güneş potansiyelini, pompa gücünü ve günlük çalışma süresini birlikte değerlendirin. Hesap, panel gücü ve adedi için ön boyutlandırma verir.</p><a class="text-action" href="#modeSelect">Hesap seçimine dön <span aria-hidden="true">↗</span></a></div></article>
+<article class="energy-panel energy-hibrit"><img src="assets/sulama/hibrit.webp" loading="lazy" width="1280" height="840" alt="Aynı tarımsal sahada güneş panelleri ve elektrik hattı"><div><h3>İki kaynaktan besleme</h3><p>Güneş ve şebekeyi aynı sistemde değerlendirin. Şebekeden çekilecek enerjiyi çalışma süreniz ve tarifenizle birlikte inceleyin.</p><a class="text-action" href="#modeSelect">Hesap seçimine dön <span aria-hidden="true">↗</span></a></div></article></div>
+  </fieldset>
+</section>
+<section class="engineering-story" id="teknoloji" aria-labelledby="technology-title">
+  <figure><img src="assets/sulama/pompa.webp" width="1200" height="900" loading="lazy" alt="Dalgıç pompanın paslanmaz çelik gövde detayı"><figcaption>Dalgıç pompa</figcaption></figure>
+  <div><h2 id="technology-title">Pompa seçimi</h2><p>Pompayı seçerken kuyu derinliği tek başına yeterli olmaz. Hesapta üç noktaya birlikte bakılır.</p>
+  <dl><div><dt>Kuyudaki su seviyesi</dt><dd>Pompa çalışırken ölçülen seviye, suyun ne kadar yükseltileceğini belirler.</dd></div><div><dt>Hat boyunca kayıplar</dt><dd>Boru çapı, uzunluk ve debi, su taşınırken oluşan basınç kaybını etkiler.</dd></div><div><dt>Sulama ucu</dt><dd>Hat sonundaki ekipmanın gerektirdiği basınç, pompanın çalışma noktasına dahil edilir.</dd></div></dl></div>
+</section>
+<section class="investment-story" aria-labelledby="investment-title"><div><h2 id="investment-title">Kurulum ve sezon giderleri</h2><p>Malzeme ve işçilik ilk yatırımı oluşturur. Çalışma saati, şebekeden tüketilen enerji ve tarife ise sezonluk elektrik giderini belirler. Rapor bu tutarları ayrı gösterir.</p></div>
+  <img src="assets/sulama/maliyet.webp" width="960" height="640" loading="lazy" alt="Kablo ve boru bağlantı parçaları"></section>
+<footer class="offer-tools" id="iletisim" aria-label="İletişim ve teklif araçları">
+  <div class="contact-line"><div><h2>Araziniz için mühendislik desteği</h2><p>Kuyu ölçülerinizi veya hesap sonuçlarınızı Bircan Elektrik ile paylaşın.</p></div><a class="footer-contact" href="https://wa.me/905340140949" target="_blank" rel="noopener">WhatsApp ile görüşün <span aria-hidden="true">↗</span></a></div>
+  <div class="footer-brand"><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><button type="button" class="feedback-launch" id="openFeedback" title="Geri bildirim" aria-label="Geri bildirim"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><path d="M7.5 9h9m-9 4h6"/></svg><span>Geri bildirim</span></button></div>
+  <details class="saved-quotes" id="savedQuotes"><summary>Kayıtlı teklifler</summary><div id="savedQuoteList"></div>
+    <p><label for="quoteFileInput">Bilgisayardan teklif yükle (.json)</label> <input type="file" id="quoteFileInput" accept=".json,application/json"></p><div id="quoteFileStatus" aria-live="polite"></div></details>
+  <details class="saved-quotes firma-only" id="priceListBox"><summary>Bayi fiyat listesi yükle</summary>
+    <p>Excel listesini <b>CSV UTF-8</b> olarak kaydedip seçin. Sütunlar: kod; ad; tip; damar; kesit; iletken; birim; fiyat; iskonto; kdv; kdv_orani; tarih; anahtar. Kablo yalnız tip + damar + kesit + iletkenle eşleşir; KDV durumu yazılmayan veya adet birimli kablo satırı alınmaz. Örnek: <a href="ornek-bayi-listesi.csv" download>Örnek CSV indir</a></p>
+    <label for="priceListFile">Liste dosyası (.csv)</label> <input type="file" id="priceListFile" accept=".csv,text/csv">
+    <div id="priceListStatus" aria-live="polite"></div><div id="priceListPreview"></div>
+  </details>
+</footer>
+</div><!-- /app -->
+
+<script src="js/sulama-debug.js?v=20261219-y1"></script>
+<script src="js/sulama-data.js?v=20260423-3"></script>
+<script src="js/sulama-pvgis-data.js?v=20261210-7"></script>
+<script src="js/sulama-utils.js?v=20261219-y1"></script>
+<script src="js/sulama-formulas.js?v=20261219-y2"></script>
+<script src="js/sulama-pompa-egri.js?v=20261211-c8"></script>
+<script src="js/sulama-pompa-popup.js?v=20261212-k28"></script>
+<script src="js/sulama-scenarios.js?v=20261219-y2"></script>
+<script src="js/sulama-ui-forms.js?v=20261212-t1"></script>
+<script src="js/sulama-musteri-fiyat.js?v=20261219-y1"></script>
+<script src="js/sulama-price-data.js?v=20261219-y1"></script>
+<script src="js/sulama-fiyat-tablosu-veri.js?v=20261212-k28"></script>
+<script src="js/sulama-fiyat-tablosu.js?v=20261219-y1"></script>
+<script src="js/sulama-validation.js?v=20261212-t1"></script>
+<script src="js/sulama-ui-results.js?v=20261212-k28"></script>
+<script src="js/sulama-init.js?v=20261211-c8"></script>
+<script src="js/sulama-ui-detay.js?v=20261211-c1"></script>
+<script src="js/sulama-electric-ui.js?v=20261219-y2"></script>
+<script src="js/sulama-toplu-sulama.js?v=20261212-k28b"></script>
+<script defer src="bircan-ui.js"></script>
+<script src="js/feedback-popup.js?v=20261210-4"></script>
+<script src="js/yonetici-ayar.js?v=20261219-y1"></script>
+<script src="js/bircan-yonetici.js?v=20261219-y1"></script>
+<script src="js/sulama-yonetici.js?v=20261219-y1"></script>
+</body>
+</html>
