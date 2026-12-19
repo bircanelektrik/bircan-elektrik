@@ -83,7 +83,7 @@ function finale(id){
 const examples={
  A1:[7,'Mutfakta yeni bir hat','Ankastre cihazların yeni konumlarını mevcut prizlerle karşılaştırıyoruz. Taşınması gereken prizleri ve ek hat ihtiyacını montajdan önce belirliyoruz.','H1'],
  A2:['isik-3','Yemek ve çalışma masası','Yemekte masanın yüzeyiyle çevresi arasındaki dengeye, çalışırken de elin düşürdüğü gölgeye bakarız.','/aydinlatma/'],
- A3:[9,'Üretim alanında genişleme','Yeni makineye gidecek kablo için mevcut tavada yeterli alan olup olmadığını ve güzergâhtaki geçişleri kontrol ediyoruz.','H3'],
+ A3:['saha-tava-atasehir','Üretim alanında genişleme','Yeni makineye gidecek kablo için mevcut tavada yeterli alan olup olmadığını ve güzergâhtaki geçişleri kontrol ediyoruz.','H3'],
  A4:[10,'Akşam eve dönüş','Girişteki hareketle koridor ışığı açılırken oturma odasını ayrı kumanda etmek isteyebilirsiniz.','A2'],
  B1:[13,'Bant üzerinde iki ürün','Birbirine yakın geçen iki elmanın tek ürün sayılmaması için aralığa ve bant hızına bakarız.','B2'],
  B2:[14,'Konveyör durduğunda','Bir bant durduğunda diğerinin ürün beslemeye devam edip etmeyeceğini belirliyor, bu sırayı kumanda programına işliyoruz.','C2'],
@@ -148,7 +148,7 @@ function isSatiri(id,project=isler[id],photo,title,copy){
  if(i<0)return [];
  const p=list[i];
  const description=id==='D2'?'Grobeton dökülmeden önce topraklama şeridini doğrudan toprağın üzerine serdik. Proje galerisinde temel donatısı içindeki uygulamayı da görebilirsiniz.':p.aciklama;
- return [[null,title||p.baslik,copy||description,photo||(id==='A3'?'saha-tava-donus':p.cover),null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
+ return [[null,title||p.baslik,copy||description,photo||(id==='A3'?'saha-bakir-besleme':p.cover),null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
 }
 document.addEventListener('click',e=>{const l=e.target.closest?.('a[data-proje]');if(l)try{sessionStorage.setItem('bircanProje',l.dataset.proje)}catch(err){}});
 function shortTour(id){

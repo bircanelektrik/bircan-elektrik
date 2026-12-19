@@ -92,10 +92,15 @@ img[src$="saha-grobeton.webp"]{object-position:50% 72%;filter:contrast(1.04) sat
 }
 
 /* Saha karelerinin kendi ışığına göre sunum */
-img[src$="saha-cephe-sayac.webp"]{object-view-box:inset(17% 10% 3%);filter:contrast(1.16) saturate(1.13) brightness(.985)}
+img[src$="saha-sayac-cephe.webp"]{filter:contrast(1.16) saturate(1.13) brightness(.985)}
 img[src$="saha-spot-yuva.webp"]{filter:brightness(1.18) contrast(1.04) saturate(1.04)}
 img:is([src$="saha-cati-besleme.webp"],[src$="saha-kablo-hasar.webp"]){filter:contrast(1.105) saturate(1.15)}
 img:is([src$="saha-role-kontaktor.webp"],[src$="saha-role-cift.webp"],[src$="saha-role-ekran.webp"],[src$="saha-ara-sayac.webp"]){filter:brightness(1.055) contrast(1.06) saturate(1.06)}
 @media(max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
  main .project-walk .walk-film>img.frame:is([src$="saha-cati-besleme.webp"],[src$="saha-ara-sayac.webp"],[src$="saha-spot-yuva.webp"]){aspect-ratio:4/5}
+}
+
+img[src$="saha-tava-atasehir.webp"]{filter:brightness(1.055) contrast(1.06)}
+@media(max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
+ main .project-walk .walk-film>img.frame[src$="saha-bakir-besleme.webp"]{aspect-ratio:4/5}
 }

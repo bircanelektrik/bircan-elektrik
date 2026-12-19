@@ -5,8 +5,8 @@ window.BIRCAN_IMAGES={
 kategori: altyapi
 etiket: Altyapı / TOKİ
 yer: Ataşehir, İstanbul
-aciklama: Ataşehir’deki blokların elektrik tesisatı, trafo köşkü yerleşimi ve saha hatları üzerinde çalıştık. Toplam 1.700 metre kablo döşedik. Otopark ve çevre aydınlatmasını da bu kapsamda yaptık.
-ozellikler: Trafo köşkü, 1700 m kablo altyapısı, Çevre aydınlatması, Komple tesisat
+aciklama: Ataşehir’de trafodan sokak dağıtım kutusuna kadar 185 mm² bakır besleme kabloları döşedik. Proje kapsamında blokların elektrik tesisatını, otopark ve çevre aydınlatmasını da tamamladık.
+ozellikler: 185 mm² bakır besleme kablosu, Toplam 1.700 m kablo altyapısı, Trafo köşkü, Otopark ve çevre aydınlatması
 foto: https://i.ibb.co/bMkN6WHk/image.png
 foto:https://i.ibb.co/C5N1fcZp/image.png
 foto:https://i.ibb.co/qLfmz2PJ/image.png
@@ -189,7 +189,7 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
   p.cover='saha-'+names[0];
   p.fotolar=names.map(image).concat(keep?p.fotolar:[]);
  }
- shots(projects[0],['toki-trafo','toki-hat','tava-donus']);
+ shots(projects[0],['toki-trafo','bakir-besleme','toki-hat','plaka','hat-koruma','ikaz','guzergah','tava-atasehir']);
  shots(projects[9],['kademe','kumanda','prizler']);
  shots(projects[10],['vinc','yahya-santiye']);
  shots(projects[2],['kompanzasyon','pano-kontrol'],true);
@@ -209,5 +209,5 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
  add('Manyetik Ray Aydınlatması','konut','Aydınlatma','Tavandaki iki paralel raya lineer armatürler yerleştirdik. Tavan çevresindeki dolaylı ışık, odanın kenarlarını aydınlatıyor.',['Manyetik ray','Lineer armatür'],['magnet','ray']);
 
  add('Çatı Hasarı Sonrası Havai Hat Kablosu Değişimi','saha','Arıza ve onarım','Çatının uçmasıyla hasar gören havai besleme kablosunu yeniledik. İlk karede hattın çatıdaki bağlantı noktası, ikinci karede eski kablonun hasarlı bölümü görülüyor.',['Havai besleme hattı','Kablo değişimi'],['cati-besleme','kablo-hasar']);
- add('Sayaç Panoları','saha','Enerji ölçümü','İlk uygulamada binanın dış cephesine sayaç panosu monte ettik. İkinci uygulamada araç şarjında tüketilen elektriği ayrı izlemek için ara sayaç kullandık.',['Dış cephe panosu','Ara sayaç'],['cephe-sayac','ara-sayac']);
+ add('Sayaç Panoları','saha','Enerji ölçümü','İlk uygulamada binanın dış cephesine sayaç panosu monte ettik. İkinci uygulamada araç şarjında tüketilen elektriği ayrı izlemek için ara sayaç kullandık.',['Dış cephe panosu','Ara sayaç'],['sayac-cephe','ara-sayac']);
 })();
