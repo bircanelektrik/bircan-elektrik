@@ -22,15 +22,21 @@
 [data-id=Bolge] .pk li a:hover,[data-id=Bolge] .pk li a:focus-visible{border-color:#fff}
 [data-id=Bolge] .pk-link{color:inherit;text-decoration:none}
 [data-id=Bolge] header:before{content:'';position:absolute;inset:0 0 -40px;background:linear-gradient(180deg,#0009,#0000);z-index:-1;pointer-events:none}
-@media(max-width:760px){
+@media(max-width:760px),(max-aspect-ratio:1/1){
  [data-id=Bolge] .picks{flex-direction:column;top:76px;bottom:68px}
  [data-id=Bolge] footer:before{inset:0 -6%;background:#0b0d0c}
  [data-id=Bolge] .picks.pk-has .pk:not(.pk-on) .pk-where{display:none}
  [data-id=Bolge] .picks.pk-has .pk{flex-grow:.55}
  [data-id=Bolge] .picks.pk-has .pk.pk-on{flex-grow:3}
  [data-id=Bolge] .pk-txt{bottom:22px}
- [data-id=Bolge] .pk h2{font-size:24px;max-width:none}
+ [data-id=Bolge] .pk h2{font-size:clamp(24px,3.6vw,40px);max-width:none}
  [data-id=Bolge] .pk ul{gap:.35rem 1rem;margin:.7rem 0 0}
- [data-id=Bolge] .pk li a{font-size:14px}
+ [data-id=Bolge] .pk li a{font-size:clamp(14px,1.9vw,17px)}
+}
+
+/* Geniş dikey ekran (dikey monitör, tablet): üst menü yerinde dursun, Hizmetler düğmesine gerek yok */
+@media(min-width:901px) and (max-aspect-ratio:1/1){
+ [data-id] header nav,.inside header nav{display:flex}
+ [data-id] header .hamb,.inside header .hamb,.inside .hamb{display:none}
 }
 @media(prefers-reduced-motion:reduce){[data-id=Bolge] .picks *{transition:none!important}}
