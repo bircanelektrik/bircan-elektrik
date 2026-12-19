@@ -137,9 +137,9 @@ function portfolio(key){
   swipe(panel,slide);slide(0);
  }
  const work=hero.querySelector('.folio-work');
- const featured=projects.slice(1).concat(projects.slice(0,1));
+ const featured=projects;
  slider(work,featured,0,(p,i,el)=>{
-  work.querySelector('img').src='img/work-'+projects.indexOf(p)+'.webp';
+  work.querySelector('img').src='img/'+p.cover+'.webp';
   el.innerHTML='<small>'+esc(p.yer)+'</small><button class="folio-title">'+esc(p.baslik)+' '+arrow()+'</button>';
   const button=el.lastElementChild;
   button.onclick=()=>{select(0,false);openProject(p,button)};
@@ -148,7 +148,7 @@ function portfolio(key){
 }
 
 
-const validPhoto=url=>/^https?:\/\//i.test(url)&&!/^https?:\/\/ibb\.co\//i.test(url);
+const validPhoto=url=>/^img\/saha-[a-z-]+\.webp$/.test(url)||/^https?:\/\//i.test(url)&&!/^https?:\/\/ibb\.co\//i.test(url);
 function projectImage(node,p,at=0,report=()=>{}){
  const urls=p.fotolar.filter(validPhoto);let attempts=0;
  node.innerHTML='<span class="project-caption">'+esc(p.ozellikler.slice(0,3).join(' · ')||p.aciklama||p.baslik)+'</span>';
@@ -164,7 +164,7 @@ function projectImage(node,p,at=0,report=()=>{}){
 function gallery(host){
  const projects=BIRCAN_IMAGES.projeler;
  const motion=matchMedia('(prefers-reduced-motion:reduce)');
- const source=p=>'img/work-'+projects.indexOf(p)+'.webp';
+ const source=p=>'img/'+p.cover+'.webp';
  host.innerHTML='<div class="archive-nav"><div class="filters">'+['Tümü','Konut','Ticari','Endüstriyel','Altyapı','Saha'].map((label,i)=>'<button aria-pressed="'+(!i)+'">'+label+'</button>').join('')+'</div><span class="total" aria-live="polite"></span></div><div class="worklist"></div><dialog id="photoView" aria-labelledby="workTitle"></dialog>';
  const list=host.querySelector('.worklist'),viewer=host.querySelector('dialog');
  const filters=[...host.querySelectorAll('.filters button')];
@@ -185,9 +185,9 @@ function gallery(host){
    i=(i+delta+total)%total;counter.textContent=(i+1)+' / '+total;
    if(total>1){const ahead=new Image();ahead.referrerPolicy='no-referrer';ahead.src=p.fotolar.filter(validPhoto)[(i+1)%total]}
    if(!i){
-    media._token=null;media.replaceChildren(thumb(p));
+    media._token=null;const cover=thumb(p);media.replaceChildren(cover);
     const full=new Image();full.alt=p.baslik;full.referrerPolicy='no-referrer';
-    full.onload=()=>{if(!i&&viewer.open&&full.naturalWidth>180)media.replaceChildren(full)};
+    full.onload=()=>{if(media.contains(cover)&&!i&&viewer.open&&full.naturalWidth>180)media.replaceChildren(full)};
     full.src=p.fotolar.filter(validPhoto)[0]
    }else projectImage(media,p,i,k=>{i=k;counter.textContent=(i+1)+' / '+total})
   }
@@ -215,16 +215,6 @@ function gallery(host){
    item.innerHTML='<span class="media"></span><span class="step" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><span class="work-caption">'+meta(p)+'<strong>'+esc(p.baslik)+' '+arrow()+'</strong><span>'+esc(p.ozellikler.slice(0,2).join(' · '))+'</span></span>';
    item.onclick=()=>show(p,item);list.append(item);
    const photo=thumb(p);
-   if(p===projects[0]){
-    photo.referrerPolicy='no-referrer';
-    photo.src='https://i.ibb.co/bMkN6WHk/image.png';
-    item.firstElementChild.insertAdjacentHTML('beforeend','<span class="art-note">Temsili görsel</span>');
-    photo.alt=p.baslik+' — temsili kapak';
-    photo.onerror=()=>{
-     photo.onerror=()=>{item.querySelector('.art-note')?.remove();photo.onerror=null;photo.alt=p.baslik;photo.src=source(p)};
-     photo.src='img/toki-kart.webp';
-    };
-   }
    photo.loading='lazy';item.firstElementChild.append(photo);
    if(!motion.matches)item.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'none'}],{duration:340,delay:Math.min(4,i)*50,fill:'backwards'})
   }

@@ -49,3 +49,35 @@
 @media(prefers-reduced-motion:reduce){.folio-panel,.folio-panel>img{transition:none}}
 .folio-work:after{background:linear-gradient(#041012d9,#04101260 25%,#05111122 37%,#051111b5 57%,#061211fa)}
 @media(max-width:800px){.folio-work:after{background:linear-gradient(#041012ce,#04101273 28%,#04101255 38%,#041012d1 64%,#041012fa)}}
+
+/* Sadece saha fotoğrafları. */
+img[src^="img/saha-"]{filter:contrast(1.075) saturate(1.12) brightness(1.025)}
+img:is([src$="saha-kutuphane.webp"],[src$="saha-role.webp"],[src$="saha-otopark-tava.webp"]){filter:brightness(1.11) contrast(1.07) saturate(1.09)}
+img:is([src$="saha-magaza.webp"],[src$="saha-sarkit.webp"],[src$="saha-magnet.webp"]){filter:contrast(1.085) saturate(1.13) sepia(.055)}
+#photoView .media img[src^="img/saha-"]{object-fit:contain;background:#111614}
+.folio-work>img[src$="saha-vinc.webp"]{object-position:60% 50%}
+@media (max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
+ main .project-walk .walk-film>img.frame[src^="img/saha-"]{aspect-ratio:4/3;object-position:center}
+ main .project-walk .walk-film>img.frame:is([src$="saha-sarj.webp"],[src$="saha-kompanzasyon.webp"],[src$="saha-lift.webp"],[src$="saha-temel.webp"],[src$="saha-otopark-tava.webp"]){aspect-ratio:4/5}
+}
+
+@media (max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
+ body .referanslar #photoView[open]{display:block}
+ #photoView .media{height:min(44svh,90vw);position:static}
+ .referanslar #photoView article{display:flex;flex-direction:column;padding:0 5vw 7vw}
+ #photoView article>small{margin-top:1.2em}
+ #photoView .pager{order:-1;justify-content:space-between;margin:0;border-bottom:1px solid #ffffff30}
+ #photoView .pager[hidden]{display:none}
+ #photoView .pager button{min-height:44px}
+ #photoView h2{line-height:1.15;text-wrap:balance}
+ #photoView article :is(p,li){line-height:1.5}
+}
+@media (min-width:801px) and (max-width:1100px) and (max-aspect-ratio:7/10){
+ body #photoView article :is(small,li,.counter){font-size:3.65vw!important}
+ body #photoView article p{font-size:4.2vw!important}
+ body #photoView article h2{font-size:6.5vw!important}
+ body #photoView button.exit,body #photoView .pager button{font-size:6vw!important;min-width:11vw;height:11vw}
+ main .inside .folio-content h2,main .inside .folio-current small{font-size:3.6vw!important}
+ main .inside .folio-current :is(.folio-title,blockquote){font-size:5.2vw!important;line-height:1.2}
+ main .inside .worklist{grid-template-columns:1fr}
+}

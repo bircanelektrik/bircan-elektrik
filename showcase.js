@@ -54,7 +54,7 @@ const tours={
 };
 function filmShot(key,i){
  const first=i?'':' live';
- if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
+ if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^saha-[a-z-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
  const [name,index]=key.split(':');
  const cols=2;
  return '<span class="frame sheet'+first+'" style="--cols:'+cols+';--col:'+index%cols+';--row:'+Math.floor(index/cols)+'"><img src="img/'+name+'.png" alt=""></span>';
@@ -122,12 +122,14 @@ function evTour(){
  [null,'Şarj cihazı','Aracın AC’de kabul ettiği güç ile mevcut besleme, hangi şarj cihazlarının mümkün olduğunu belirler.','charge:0',null,chooser],
  [null,'Koruma panosu','Şarj noktasının korumasını cihazın özelliklerine, bina panosuna ve aynı anda çalışan yüklere göre belirleriz.','v5-charge-pano',null,fields],
  ['H1','Besleme hattı','Pano ile park yeri arasındaki mesafe, geçişler ve montaj yüzeyi kablo güzergâhını ve uygulama maliyetini etkiler.','charge:2'],
+ ...isSatiri('A5'),
  [null,'Montaj kapsamı','Park yerinizin konumunu ve nasıl kullanacağınızı yazın. Cihazın ve seçeneklerin uyumu, sahayı gördükten sonra netleşir.','charge:3',null,fields]
  ],'Araç şarj altyapısı')
 }
 // V5 saha ustalığı blokları (doğrulanmış metinler). Görseller: Burak'ın ChatGPT görselleri (img/v5-*.webp).
 const saha={
  A1:[
+  [null,'Tabliyede boru güzergâhı','Beton dökülmeden önce elektrik borularını donatı arasına yerleştiriyoruz. Aydınlatma çıkışlarını ve duvarlara inecek hatları uygulama planıyla karşılaştırıyoruz.','saha-tabliye'],
   [null,'Montaj öncesi yer kontrolü','Mutfakta ankastre cihazların, salonda televizyonun, yatak odasında komodinlerin yerini plandaki priz ve anahtarlarla karşılaştırıyoruz. Değişiklik gerekiyorsa montajdan önce sizinle netleştiriyoruz.','v5-a1-kasa-lazer'],
   [null,'Priz ve anahtarların son kontrolü','Kasaların yüksekliğini lazerle işaretliyor, derinliğini sıva ve kaplama payına göre ayarlıyoruz. Son montajda çerçevelerin hizasını kontrol edip kalem izlerini ve alçı tozunu temizliyoruz.','v5-a1-terazi']
  ],
@@ -137,12 +139,12 @@ const saha={
  ]
 };
 // V5: galerideki gerçek işi tek birincil hizmet sayfasına bağlar. Metin ve görsel galerinin kendisinden gelir (data/projeler.js, img/work-N).
-const isler={A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D3:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
+const isler={A3:'İstanbul TOKİ',A5:'22 kW Araç',C1:'Gerilim Koruma',A2:'Fen Lisesi Kütüphanesi',C2:'İkinci El Araç Lifti',C3:'Kompanzasyon Panosu',D3:'OGM Kayseri',D2:'Grobeton',D5:'Tekstil Fabrikası'};
 function isSatiri(id){
  const list=window.BIRCAN_IMAGES?.projeler||[],i=isler[id]?list.findIndex(p=>p.baslik.startsWith(isler[id])):-1;
  if(i<0)return [];
  const p=list[i];
- return [[null,p.baslik,p.aciklama,'work-'+i,null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
+ return [[null,p.baslik,p.aciklama,id==='A3'?'saha-otopark-tava':p.cover,null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
 }
 document.addEventListener('click',e=>{const l=e.target.closest?.('a[data-proje]');if(l)try{sessionStorage.setItem('bircanProje',l.dataset.proje)}catch(err){}});
 function shortTour(id){

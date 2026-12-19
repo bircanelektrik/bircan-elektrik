@@ -1,11 +1,11 @@
 window.BIRCAN_IMAGES={
   projelerMetni: `
 
-### TOKİ 3. Etap — Ataşehir Altyapı
+### İstanbul TOKİ 3. Etap — Ataşehir Elektrik Altyapısı
 kategori: altyapi
 etiket: Altyapı / TOKİ
 yer: Ataşehir, İstanbul
-aciklama: Çok katlı blok tesisatı ve trafo köşkü yerleşimi. 700 m 3×185+95 ve 1000 m 3×95+50 kablo; otopark ve çevre aydınlatması dahil.
+aciklama: Ataşehir’deki blokların elektrik tesisatı, trafo köşkü yerleşimi ve saha hatları üzerinde çalıştık. Toplam 1.700 metre kablo döşedik. Otopark ve çevre aydınlatmasını da bu kapsamda yaptık.
 ozellikler: Trafo köşkü, 1700 m kablo altyapısı, Çevre aydınlatması, Komple tesisat
 foto: https://i.ibb.co/bMkN6WHk/image.png
 foto:https://i.ibb.co/C5N1fcZp/image.png
@@ -115,12 +115,12 @@ foto:https://i.ibb.co/Z1wVLVJG/20251115-130726.jpg
 foto:https://i.ibb.co/NMx0F4k/20260123-184035.jpg
 
 
-### Yahyalı TOKİ Saha Altyapı & Vinç Beslemesi
-kategori: konut
-etiket: Konut / TOKİ
+### Yahyalı TOKİ — Şantiye ve Kule Vinç Beslemesi
+kategori: altyapi
+etiket: Şantiye / TOKİ
 yer: Yahyalı, Kayseri
-aciklama: Saha elektrik altyapısı ve vinç beslemesi için uygulama projesi, bağlantı ve abonelik işlemlerinin takibi.
-ozellikler: Vinç beslemesi, Saha altyapısı, Bağlantı abonesi, Süreç takibi
+aciklama: Yahyalı TOKİ şantiyesinde saha, konteynerler ve kule vinç için elektrik beslemesini hazırladık. Uygulama projesinden bağlantı ve abonelik işlemlerine kadar süreci takip ettik.
+ozellikler: Vinç beslemesi, Saha altyapısı, Abonelik işlemleri, Süreç takibi
 foto: https://i.ibb.co/7N0KDCmZ/MG-20251124-WA0011.jpg
 
 
@@ -186,4 +186,32 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
   });
 
   IMG.projeler = cards.filter(function (x) { return x.baslik && !x.gizli; });
+})();
+
+// Kart sırası değişse de eski kapaklar kendi projeleriyle kalır.
+(()=>{
+ const projects=window.BIRCAN_IMAGES.projeler;
+ const image=name=>'img/saha-'+name+'.webp';
+ projects.forEach((p,i)=>p.cover='work-'+i);
+ function shots(p,names,keep=false){
+  p.cover='saha-'+names[0];
+  p.fotolar=names.map(image).concat(keep?p.fotolar:[]);
+ }
+ shots(projects[0],['toki-trafo','toki-hat','otopark-tava']);
+ shots(projects[10],['vinc','yahya-santiye']);
+ shots(projects[2],['kompanzasyon'],true);
+ shots(projects[3],['lift'],true);
+ shots(projects[5],['kutuphane','baffle']);
+ shots(projects[6],['temel'],true);
+ shots(projects[7],['role'],true);
+ shots(projects[11],['kapi'],true);
+ projects.splice(1,0,projects.splice(10,1)[0]);
+ function add(baslik,kategori,etiket,aciklama,ozellikler,names){
+  const p={baslik,kategori,etiket,yer:'Sahadan',aciklama,ozellikler,detay:[]};
+  shots(p,names);
+  projects.push(p);
+ }
+ add('22 kW Araç Şarj Panoları','saha','Araç şarj altyapısı','İki farklı şarj noktası için 22 kW panolar hazırladık. Fotoğraflarda pano içi bağlantı çalışması ve prizli uygulama görülüyor.',['Pano montajı','Şarj prizi'],['sarj','sarj-montaj']);
+ add('Mağaza Aydınlatması','ticari','Aydınlatma','Mobilya sergilenen alanlarda yönlendirilebilir spotlar kullandık. Yemek masalarının üzerini farklı yüksekliklerdeki sarkıtlarla aydınlattık.',['Ray spot','Dekoratif sarkıt'],['magaza','sarkit']);
+ add('Manyetik Ray Aydınlatması','konut','Aydınlatma','Tavandaki iki paralel raya lineer armatürler yerleştirdik. Tavan çevresindeki dolaylı ışık, odanın kenarlarını aydınlatıyor.',['Manyetik ray','Lineer armatür'],['magnet']);
 })();
