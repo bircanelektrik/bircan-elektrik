@@ -70,8 +70,7 @@ foto: https://i.ibb.co/PZyB7YkJ/20260819-123316.jpg
 kategori: konut
 etiket: Konut / Topraklama
 yer: Yahyalı, Kayseri
-aciklama: Grobeton altı ve temel topraklama sistemlerinin projelendirilmesi ve uygulanması.
-detay: Binanın elektriksel güvenliği için grobeton altı ve temel topraklama sistemleri projelendirildi ve uygulandı. Bu iş beton dökülmeden önce yapılır; sonradan düzeltilemez.
+aciklama: Grobeton dökülmeden önce topraklama şeridini doğrudan toprak üzerine serdik. Galeride bu uygulamayı iki açıdan ve temel donatısı içindeki şerit yerleşimini ayrı bir örnekte görebilirsiniz.
 ozellikler: Grobeton altı topraklama, Temel topraklama, Eşpotansiyel dengeleme, Elektriksel güvenlik
 foto: https://i.ibb.co/bc1KHBn/Whats-App-mage-2026-07-07-at-13-18-35.jpg
 foto: https://i.ibb.co/wFKPBCZ7/Whats-App-mage-2026-07-07-at-13-18-32.jpg
@@ -103,17 +102,12 @@ foto: https://i.ibb.co/whtzrTDR/20260821-121936.jpg
 
 
 ### Sahadan Referanslar
-kategori: Elekrik
-etiket: Aydınlatma / Dekorasyon / Güvenlik
+kategori: saha
+etiket: Montaj ve bağlantı detayları
 yer: Kayseri
-aciklama: Aydınlatma, dekorasyon ve güvenlik alanında yaptığımız çalışmalardan seçmeler.
-ozellikler: Dekoratif aydınlatma, Sağlık tesisatı, Modern tasarım, Konforlu atmosfer
-foto: https://i.ibb.co/TqvD5Nzy/20260821-121931.jpg
-foto: https://i.ibb.co/LD7fwDcB/20260123-184047.jpg
-foto:https://i.ibb.co/QF0nP8pM/20260708-115454.jpg
-foto:https://i.ibb.co/Z1wVLVJG/20251115-130726.jpg
-foto:https://i.ibb.co/NMx0F4k/20260123-184035.jpg
-
+aciklama: Kompanzasyon panosundaki kademeler, araç lifti kumandası ve şarj prizleri. Üç farklı işten bağlantı ve montaj detayları.
+ozellikler: Kompanzasyon, Lift kumandası, Şarj prizleri
+foto: img/saha-kademe.webp
 
 ### Yahyalı TOKİ — Şantiye ve Kule Vinç Beslemesi
 kategori: altyapi
@@ -197,12 +191,13 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
   p.cover='saha-'+names[0];
   p.fotolar=names.map(image).concat(keep?p.fotolar:[]);
  }
- shots(projects[0],['toki-trafo','toki-hat','otopark-tava']);
+ shots(projects[0],['toki-trafo','toki-hat','tava-donus']);
+ shots(projects[9],['kademe','kumanda','prizler']);
  shots(projects[10],['vinc','yahya-santiye']);
- shots(projects[2],['kompanzasyon'],true);
+ shots(projects[2],['kompanzasyon','pano-kontrol'],true);
  shots(projects[3],['lift'],true);
- shots(projects[5],['kutuphane','baffle']);
- shots(projects[6],['temel'],true);
+ shots(projects[5],['kutuphane','okuma','baffle']);
+ shots(projects[6],['grobeton','serim','temel']);
  shots(projects[7],['role'],true);
  shots(projects[11],['kapi'],true);
  projects.splice(1,0,projects.splice(10,1)[0]);
@@ -211,7 +206,7 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
   shots(p,names);
   projects.push(p);
  }
- add('22 kW Araç Şarj Panoları','saha','Araç şarj altyapısı','İki farklı şarj noktası için 22 kW panolar hazırladık. Fotoğraflarda pano içi bağlantı çalışması ve prizli uygulama görülüyor.',['Pano montajı','Şarj prizi'],['sarj','sarj-montaj']);
- add('Mağaza Aydınlatması','ticari','Aydınlatma','Mobilya sergilenen alanlarda yönlendirilebilir spotlar kullandık. Yemek masalarının üzerini farklı yüksekliklerdeki sarkıtlarla aydınlattık.',['Ray spot','Dekoratif sarkıt'],['magaza','sarkit']);
- add('Manyetik Ray Aydınlatması','konut','Aydınlatma','Tavandaki iki paralel raya lineer armatürler yerleştirdik. Tavan çevresindeki dolaylı ışık, odanın kenarlarını aydınlatıyor.',['Manyetik ray','Lineer armatür'],['magnet']);
+ add('22 kW Araç Şarj Panoları','saha','Araç şarj altyapısı','İki farklı şarj noktası için 22 kW panolar hazırladık. Bir uygulamada şarj cihazını pano içindeki prize bağladık. Diğerinde prizleri pano gövdesine monte ettik.',['Pano montajı','Şarj prizi'],['sarj','sarj-kapak','sarj-priz','sarj-baglanti','sarj-montaj']);
+ add('Mağaza Aydınlatması','ticari','Aydınlatma','Mobilya sergilenen alanlarda yönlendirilebilir spotlar kullandık. Yemek masalarının üzerini farklı yüksekliklerdeki sarkıtlarla aydınlattık.',['Ray spot','Dekoratif sarkıt'],['magaza','sarkit','oturma','sarkit-detay','vitrin']);
+ add('Manyetik Ray Aydınlatması','konut','Aydınlatma','Tavandaki iki paralel raya lineer armatürler yerleştirdik. Tavan çevresindeki dolaylı ışık, odanın kenarlarını aydınlatıyor.',['Manyetik ray','Lineer armatür'],['magnet','ray']);
 })();

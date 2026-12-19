@@ -52,13 +52,13 @@
 
 /* Sadece saha fotoğrafları. */
 img[src^="img/saha-"]{filter:contrast(1.075) saturate(1.12) brightness(1.025)}
-img:is([src$="saha-kutuphane.webp"],[src$="saha-role.webp"],[src$="saha-otopark-tava.webp"]){filter:brightness(1.11) contrast(1.07) saturate(1.09)}
-img:is([src$="saha-magaza.webp"],[src$="saha-sarkit.webp"],[src$="saha-magnet.webp"]){filter:contrast(1.085) saturate(1.13) sepia(.055)}
+img:is([src$="saha-kutuphane.webp"],[src$="saha-role.webp"]){filter:brightness(1.11) contrast(1.07) saturate(1.09)}
+img:is([src$="saha-magaza.webp"],[src$="saha-sarkit.webp"],[src$="saha-magnet.webp"],[src$="saha-vitrin.webp"],[src$="saha-oturma.webp"],[src$="saha-sarkit-detay.webp"]){filter:contrast(1.085) saturate(1.13) sepia(.055)}
 #photoView .media img[src^="img/saha-"]{object-fit:contain;background:#111614}
 .folio-work>img[src$="saha-vinc.webp"]{object-position:60% 50%}
 @media (max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
  main .project-walk .walk-film>img.frame[src^="img/saha-"]{aspect-ratio:4/3;object-position:center}
- main .project-walk .walk-film>img.frame:is([src$="saha-sarj.webp"],[src$="saha-kompanzasyon.webp"],[src$="saha-lift.webp"],[src$="saha-temel.webp"],[src$="saha-otopark-tava.webp"]){aspect-ratio:4/5}
+ main .project-walk .walk-film>img.frame:is([src$="saha-sarj.webp"],[src$="saha-sarj-priz.webp"],[src$="saha-kompanzasyon.webp"],[src$="saha-lift.webp"],[src$="saha-temel.webp"]){aspect-ratio:4/5}
 }
 
 @media (max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
@@ -80,4 +80,13 @@ img:is([src$="saha-magaza.webp"],[src$="saha-sarkit.webp"],[src$="saha-magnet.we
  main .inside .folio-content h2,main .inside .folio-current small{font-size:3.6vw!important}
  main .inside .folio-current :is(.folio-title,blockquote){font-size:5.2vw!important;line-height:1.2}
  main .inside .worklist{grid-template-columns:1fr}
+}
+
+img[src$="saha-grobeton.webp"]{object-position:50% 72%;filter:contrast(1.04) saturate(1.08)}
+@media(max-width:800px),(max-width:1100px) and (max-aspect-ratio:7/10){
+ main .project-walk .walk-film>img.frame[src*="v5-a1-"]{aspect-ratio:16/9;object-position:center}
+}
+
+@media (min-width:801px) and (min-aspect-ratio:7/10){
+ main .project-walk .walk-film>img.frame[src*="v5-a1-"]{object-fit:contain;background:#151713}
 }
