@@ -5,8 +5,13 @@ window.BIRCAN_IMAGES={
 kategori: altyapi
 etiket: Altyapı / TOKİ
 yer: Ataşehir, İstanbul
-aciklama: Ataşehir’de trafodan sokak dağıtım kutusuna kadar 185 mm² bakır besleme kabloları döşedik. Proje kapsamında blokların elektrik tesisatını, otopark ve çevre aydınlatmasını da tamamladık.
-ozellikler: 185 mm² bakır besleme kablosu, Toplam 1.700 m kablo altyapısı, Trafo köşkü, Otopark ve çevre aydınlatması
+aciklama: Ataşehir’de trafodan sokak dağıtım kutusuna uzanan hattı 3×185 + 95 mm² NYY bakır alçak gerilim (AG) kablolarıyla tesis ettik.
+detay: Kablo kanalını kazıp tabanına kum yatağı hazırladık. Kabloları bu yatağa serdik ve aralarındaki mesafeyi korumak için ara bimsleri yerleştirdik. Ardından kabloların üzerini kumla örttük.
+
+Kumun üzerine koruma bimslerini dizdik ve hat boyunca uyarı bandı serdik. Bandın üzerine kalın bir kum tabakası serdikten sonra kanalı toprakla doldurup yüzeyi düzelttik.
+
+Aynı projede blokların elektrik tesisatını, otopark ve çevre aydınlatmasını da tamamladık.
+ozellikler: 3×185 + 95 mm² NYY bakır kablo, Toplam 1.700 m kablo altyapısı, Trafo köşkü, Otopark ve çevre aydınlatması
 foto: https://i.ibb.co/bMkN6WHk/image.png
 foto:https://i.ibb.co/C5N1fcZp/image.png
 foto:https://i.ibb.co/qLfmz2PJ/image.png
