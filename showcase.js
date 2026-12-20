@@ -57,7 +57,7 @@ function filmShot(key,i){
  if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^saha-[a-z-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
  const [name,index]=key.split(':');
  const cols=2;
- return '<span class="frame sheet'+first+'" style="--cols:'+cols+';--col:'+index%cols+';--row:'+Math.floor(index/cols)+'"><img src="img/'+name+'.png" alt=""></span>';
+ return '<span class="frame sheet'+first+'" style="--cols:'+cols+';--col:'+index%cols+';--row:'+Math.floor(index/cols)+'"><img src="img/'+name+'.webp" alt=""></span>';
 }
 function chapter(rows,title='',id=''){
  const film=rows.map(([key,t,p,img],i)=>filmShot(img??(ids.indexOf(key)+3),i)).join('');

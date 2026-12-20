@@ -36,7 +36,7 @@ main .project-walk .walk-film>:is(img,.sheet,.dual-shot){
  overflow:hidden;opacity:1;transform:none;transition:none;z-index:auto;object-fit:cover
 }
 main .project-walk .walk-film>.sheet{aspect-ratio:1.12}
-main .project-walk .walk-film>.sheet:has(img[src$="charge.png"]){aspect-ratio:1}
+main .project-walk .walk-film>.sheet:has(img[src$="charge.webp"]){aspect-ratio:1}
 main .project-walk .walk-film>img[src*="v5-surec-"]{aspect-ratio:1.16}
 main .project-walk .walk-film>img[src$="/22.webp"]{aspect-ratio:1.07}
 main .project-walk .walk-film>img[src$="/08.webp"]{object-position:50% 50%;aspect-ratio:1.32}
@@ -181,7 +181,7 @@ main .project-walk .walk-film>:is(img,.sheet,.dual-shot){
  overflow:hidden;opacity:1;transform:none;transition:none;z-index:auto;object-fit:cover
 }
 main .project-walk .walk-film>.sheet{aspect-ratio:1.12}
-main .project-walk .walk-film>.sheet:has(img[src$="charge.png"]){aspect-ratio:1}
+main .project-walk .walk-film>.sheet:has(img[src$="charge.webp"]){aspect-ratio:1}
 main .project-walk .walk-film>img[src*="v5-surec-"]{aspect-ratio:1.16}
 main .project-walk .walk-film>img[src$="/22.webp"]{aspect-ratio:1.07}
 main .project-walk .walk-film>img[src$="/08.webp"]{object-position:50% 50%;aspect-ratio:1.32}
@@ -442,3 +442,6 @@ body main .scene[data-id=A5] header:has(.quick){background:linear-gradient(#fff9
 }
 
 body main .scene[data-id=D4]>.trail{position:static;align-self:stretch;padding:8px 4vw 12px;margin:0;width:100%}
+
+/* Dokunma alanı: görünüm ve satır aralığı aynı kalır, bağlantının tıklanabilir alanı 21 px yerine 33 px olur. */
+main .trail a,main a.back{padding-block:6px;margin-block:-6px}
