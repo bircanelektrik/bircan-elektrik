@@ -123,7 +123,7 @@ function evTour(){
  [null,'Koruma panosu','Şarj noktasının korumasını cihazın özelliklerine, bina panosuna ve aynı anda çalışan yüklere göre belirleriz.','v5-charge-pano',null,fields],
  ['H1','Besleme hattı','Pano ile park yeri arasındaki mesafe, geçişler ve montaj yüzeyi kablo güzergâhını ve uygulama maliyetini etkiler.','charge:2'],
  ...isSatiri('A5'),
- ...isSatiri('A5','Sayaç Panoları','saha-ara-sayac','Şarj tüketimini ayrı izlemek','Şarj hattı için ayrı bir sayaç panosu hazırladık. Araç şarjında kullanılan elektrik bu sayaçtan takip edilebiliyor.'),
+ ...isSatiri('A5','Sayaç Panoları','saha-sayac-panosu','Şarj tüketimini ayrı izlemek','Şarj hattı için ayrı bir sayaç panosu hazırladık. Araç şarjında kullanılan elektrik bu sayaçtan takip edilebiliyor.'),
  [null,'Montaj kapsamı','Park yerinizin konumunu ve nasıl kullanacağınızı yazın. Cihazın ve seçeneklerin uyumu, sahayı gördükten sonra netleşir.','charge:3',null,fields]
  ],'Araç şarj altyapısı')
 }
@@ -164,8 +164,8 @@ function shortTour(id){
  return chapter([[null,first,selection,photoId],...(saha[id]||[]),
  ...(id==='A2'?[...isSatiri(id,'Mağaza Aydınlatması'),
  [null,'Sarkıtların yerleşimi','Bu mağazada sarkıtları sergilenen mobilyaların üzerine yerleştirdik. Tavandaki ray spotları ise ürünlere yönelttik.','saha-sarkit']]:[]),
- ...(id==='A2'?[[null,'Gömme spotların yerleşimi','Armatürler takılmadan önce tavandaki spot yuvalarının hizasını ve duvarlara olan mesafelerini kontrol ediyoruz.','saha-spot-yuva']]:[]),
- [link,title,example,secondFrame(id,link),tool],...isSatiri(id),
+ ...(id==='A2'?[[null,'Gömme spotların yerleşimi','Armatürler takılmadan önce tavandaki spot yuvalarının hizasını ve duvarlara olan mesafelerini kontrol ediyoruz.','saha-spot-yuva'],[null,'Manyetik ray hattı','Ray hattını tavan kapanmadan önce çizgiye göre yerleştiririz. İki hattın aralığı ve gizli LED bandına olan mesafe en baştan ölçülür, çünkü bitmiş tavanda en küçük sapma bile gözle görünür.','v5-a2-magnet']]:[]),
+ [link,title,example,secondFrame(id,link),tool],...isSatiri(id,undefined,id==='C1'?'v5-c1-role':undefined),
  ...(id==='D5'?isSatiri(id,'Çatı Hasarı',null,null,'Çatının uçmasıyla havai besleme kablosu zarar gördü. Hasarlı kabloyu yeniledik. Proje fotoğraflarında hattın çatıya girişini ve eski kablodaki hasarı görebilirsiniz.'):[])],pages[id].title)
 }
 function secondFrame(id,link){
