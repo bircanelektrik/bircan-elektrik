@@ -69,7 +69,7 @@
     // WhatsApp
     var wp=document.createElement('a');
     wp.id='fbWP'; wp.href='#';
-    wp.onclick=function(e){ e.preventDefault(); window.open('https://wa.me/'+WP_TELEFON+'?text='+encodeURIComponent(WP_MESAJ),'_blank'); };
+    wp.onclick=function(e){ e.preventDefault(); window.bircanContact?.('whatsapp'); window.open('https://wa.me/'+WP_TELEFON+'?text='+encodeURIComponent(WP_MESAJ),'_blank'); };
     wp.style.cssText='flex:1;min-width:130px;background:#075E54;border:1px solid #25D366;color:#fff;border-radius:8px;padding:11px 14px;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:0.4px;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none';
     wp.onmouseover=function(){ this.style.background='#128C7E'; };
     wp.onmouseout=function(){ this.style.background='#075E54'; };

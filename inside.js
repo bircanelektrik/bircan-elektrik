@@ -45,7 +45,7 @@ function bindRequest(f,id){
   // B03: çift tıklamada tek çağrı; 1,5 sn sonra yeniden denemeye izin verilir
   const simdi=Date.now();if(simdi-sonGonderim<1500)return;sonGonderim=simdi;
   const msg=['Yeni teklif talebi',nameOf(id),v.person.trim(),v.phone.trim(),v.email,v.place.trim(),f.elements.service.selectedOptions[0].text,scope,v.note,'bircanelektrik.com.tr'].filter(Boolean).join('\n');
-  window.open('https://wa.me/905340140949?text='+encodeURIComponent(msg),'_blank','noopener')
+  window.bircanContact?.('quote_whatsapp'); window.open('https://wa.me/905340140949?text='+encodeURIComponent(msg),'_blank','noopener')
  }
 }
 function showPage(key){

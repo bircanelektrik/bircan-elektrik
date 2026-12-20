@@ -2702,7 +2702,7 @@ function mlzWaPDF(){
   // Kısa bekleme sonrası WA'yı aç
   setTimeout(function(){
     var msg = 'Merhaba, malzeme planlaması yaptırdım. PDF dosyasını ayrıca gönderiyorum.\n\nBircan Elektrik Mühendislik aracından üretildi.\nDetaylı teklif için arayabilirsiniz: 0534 014 09 49';
-    window.open('https://wa.me/905340140949?text=' + encodeURIComponent(msg), '_blank');
+    window.bircanContact?.('whatsapp'); window.open('https://wa.me/905340140949?text=' + encodeURIComponent(msg), '_blank');
   }, 800);
 
   // Kullanıcıya yönlendirme mesajı
