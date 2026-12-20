@@ -201,7 +201,7 @@ foto: https://i.ibb.co/mC0X0FFX/20260921-113451.jpg
  shots(projects[3],['lift'],true);
  shots(projects[5],['kutuphane','okuma','baffle']);
  shots(projects[6],['grobeton','serim','temel']);
- shots(projects[7],['role-kontaktor','role','role-cift','role-ekran']);
+ shots(projects[7],['role-kontaktor','role-duzenli','role-cift','role-ekran']);
  shots(projects[11],['kapi'],true);
  projects.splice(1,0,projects.splice(10,1)[0]);
  function add(baslik,kategori,etiket,aciklama,ozellikler,names){
