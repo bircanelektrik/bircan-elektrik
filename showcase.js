@@ -54,6 +54,7 @@ const tours={
 };
 function filmShot(key,i){
  const first=i?'':' live';
+ if(key==='saha-tabliye')return '<img class="frame'+first+'" src="img/saha-tabliye.webp?v=18" alt="Tabliye donatısı arasındaki elektrik boruları" decoding="async">';
  if(key==='v5-a1-montaj')return '<picture class="frame dual-shot fitting"><source media="(min-width:801px) and (max-aspect-ratio: 2/1)" srcset="img/v5-a1-montaj-dikey.webp"><img src="img/v5-a1-montaj.webp" alt="Anahtar ve topraklı prizin lazer ve su terazisiyle son kontrolü" decoding="async"></picture>';
  if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^saha-[a-z-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
  const [name,index]=key.split(':');
