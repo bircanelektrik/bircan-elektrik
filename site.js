@@ -159,6 +159,8 @@ function orient(id){
 function details(id){
  if(id==='Bolge')return '';
  if(id==='H')return projectWalk();
+ if(id==='H1')return shortTour(id)+
+  '<div class="finale"><div><p>Yapının bulunduğu yeri ve planladığınız değişikliği anlatın. Hangi projeye ihtiyaç duyduğunuzu birlikte belirleyelim.</p>'+btn('Projemi görüşmek istiyorum')+'</div></div>';
  return servicePage(id)
 }
 let current;
@@ -314,6 +316,7 @@ function startMotion(){
  motion=new AbortController();
  const {signal}=motion,reduce=matchMedia('(prefers-reduced-motion:reduce)');
  bindShowcase(current);
+ if(current==='H1')window.extendBuildingTour?.(main,signal);
  const walk=main.querySelector('.project-walk');
  if(walk&&current==="H"){
   const hero=main.firstElementChild,notes=main.querySelector('.project-notes');

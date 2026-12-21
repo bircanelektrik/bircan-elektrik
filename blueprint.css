@@ -1,0 +1,23 @@
+/* An unprinted roll under the existing anonymised drawings. */
+.building-tour .walk-film .print{container-type:size;overflow:hidden;background:#f5f3ef}
+.print .paper{
+ position:absolute;left:50%;top:50%;width:max(101cqw,101cqh);aspect-ratio:1;
+ transform:translate(-50%,-50%) rotate(var(--turn,0deg)) scale(var(--zoom,1));
+ background:center/cover url('/pafta/paper.webp');isolation:isolate;
+}
+.building-tour .walk-film .print .paper img{
+ position:absolute;inset:auto;left:var(--x,50%);top:var(--y,31%);width:var(--size,132%);height:auto;max-width:none;
+ object-fit:contain;opacity:1;transition:none;transform-origin:50% 0;transform:translateX(-50%) rotate(-11.8deg)!important;
+
+ filter:grayscale(1) invert(1) brightness(var(--intensity,1.4)) sepia(1) saturate(4) hue-rotate(5deg) invert(1);
+}
+.paper-face{position:absolute;inset:0;mix-blend-mode:multiply;clip-path:polygon(0 32%,100% 11.5%,100% 100%,0 100%)}
+.print-dagitim{--size:126%;--x:45%;--y:30%}
+.print-sarj{--size:121%;--x:79%;--y:0%;--turn:23deg;--zoom:1.32}
+.print-kat{--size:151%;--x:36%;--y:29%;--turn:-16deg;--zoom:1.25}
+.print-tevzi{--size:137%;--x:15%;--y:32%;--turn:-4deg;--zoom:1.10}
+.print-priz{--size:89%;--x:61%;--y:26%;--turn:-6deg;--zoom:1.11}
+.print-kesit{--size:89%;--x:31%;--y:27%;--turn:18deg;--zoom:1.27}
+@media(max-width:800px){
+ main .building-tour .walk-film>.print{aspect-ratio:1.15}
+}
