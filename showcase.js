@@ -54,6 +54,7 @@ const tours={
 };
 function filmShot(key,i){
  const first=i?'':' live';
+ if(key==='v5-a1-montaj')return '<picture class="frame dual-shot fitting"><source media="(min-width:801px) and (max-aspect-ratio: 2/1)" srcset="img/v5-a1-montaj-dikey.webp"><img src="img/v5-a1-montaj.webp" alt="Anahtar ve topraklı prizin lazer ve su terazisiyle son kontrolü" decoding="async"></picture>';
  if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^saha-[a-z-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
  const [name,index]=key.split(':');
  const cols=2;
@@ -132,7 +133,7 @@ const saha={
  A1:[
   [null,'Priz kasalarında lazerle hizalama','Priz ve anahtar yerlerini uygulama planıyla karşılaştırıyoruz. Yan yana duran kasaların merkezlerini aynı lazer çizgisi üzerinde hizalıyoruz.','v5-a1-kasa-lazer'],
   [null,'Kasaların derinliği','Sıva ve kaplama kalınlığını hesaba katarak kasaların ön kenarını bitmiş duvar yüzeyine göre ayarlıyoruz.','v5-a1-ikinci'],
-  [null,'Priz ve anahtarların son kontrolü','Son montajda çerçevelerin hizasını kontrol edip kalem izlerini ve alçı tozunu temizliyoruz.','v5-a1-terazi'],
+  [null,'Priz ve anahtarların son kontrolü','Son montajda çerçevelerin hizasını kontrol edip kalem izlerini ve alçı tozunu temizliyoruz.','v5-a1-montaj'],
   [null,'Tabliyede boru güzergâhı','Beton dökülmeden önce elektrik borularını donatı arasına yerleştiriyoruz. Aydınlatma çıkışlarını ve duvarlara inecek hatları uygulama planıyla karşılaştırıyoruz.','saha-tabliye']
  ],
  A3:[
