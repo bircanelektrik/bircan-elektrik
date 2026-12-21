@@ -9,11 +9,10 @@ const btn=(t,k='request',cls='cta',d='up')=>'<button class="'+cls+'" data-action
 const back=(id,t)=>'<a class="back" href="#'+id+'">'+arrow('left')+t+'</a>';
 const photo=(n,m=false)=>'<picture>'+(m?'<source media="(max-aspect-ratio: 1/1)" srcset="img/'+n+'m.webp">':'')+'<img fetchpriority="high" alt="" src="img/'+n+'.webp"></picture>';
 const services=btn('Hizmetler','all','',false), tools=a('rehber','Teknik rehber',false),call='<a href="tel:+905340140949">Bizi arayın '+arrow()+'</a>';
-const phoneView=matchMedia(document.querySelector('link[href*="phone.css"]').media);
 function head(n){
  const pro=a('referanslar','Projeler ve yorumlar',false),contact=btn('İletişim','contact','',false);
  const links=n===3?services+pro+'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti</a>'+contact:services+pro+call;
- return '<header>'+logo+'<nav>'+links+'</nav>'+([3,8].includes(n)?btn('Teklif al','request','offer'):'')+btn('Hizmetler','all','hamb',false)+'<div hidden class="quick">'+pro+'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti</a>'+contact+'</div></header>'
+ return '<header>'+logo+'<nav>'+links+'</nav>'+([3,8].includes(n)?btn('Teklif al','request','offer'):'')+btn('Hizmetler','all','hamb',false)+'</header>'
 }
 const entry=[
  ['F','Tarımsal sulama ve güneş enerjisi',443,645,109,[['H2','Elektrik projesi'],['/sulama/','Sulama maliyetini hesapla'],['E2','Şebekeli sulama'],['C4','Pompa panosu'],['G1','SIM kartlı kamera'],['E','Güneş enerjisi'],['F2','Sulama otomasyonu']]],
@@ -87,14 +86,28 @@ const families={A:'Elektrik tesisatı',G:'Kamera, güvenlik ve yangın',D:'Arız
 const synonyms={C:'atölye pano siparişi pano imalatı kumanda',G:'kamera guvenlik yangin algilama',A:'elektrik tesisati altyapi anahtar teslim',A2:'isik aydinlatma masa duvar lamba led',referanslar:'referanslar biten isler tamamlanan projeler müşteri yorumları google puan', '/mpa/':'malzeme hesabi malzeme hesaplama metraj', '/salt/':'salt hesabi gerilim dusumu sigorta',Konut:'ev daire apartman okul site villa yapi konut',Isletme:'isyeri dukkan fabrika atolye ofis magaza',H1:'okul apartman daire konut',A1:'kablo anahtar priz daire okul apartman ev',A5:'sarj istasyonu otopark otomobil wallbox elektrikli araba arac sarji',G5:'yangin alarm sistemi duman dedektoru siren okul ihbar butonu',D1:'rcd sigorta atiyor elektrik kesiliyor sartel salter',D3:'yalitim izolasyon izalasyon',G1:'internet yok sim kartli guvenlik 4g tarla',F:'bahce tarla kuyu pompa sulama maliyet',F1:'sulama asistani sondaj',E:'ges gunes paneli',E1:'ges solar panel',E2:'sebeke sebekeli elektrik hatti pompa sulama',G4:'interkom kapi zili',B3:'uzaktan izleme telefon',G2:'guvenlik apartman okul kamera',D5:'elektrik ariza servis tamir bakim','/sulama/':'sulama hesaplama maliyet hesabi fiyat kuyu pompa tarimsal tahmini elektrik tesisati sistem','/aydinlatma/':'isik lumen hesaplama'};
 const fold=t=>t.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const nameOf=k=>morePages[k]||pages[k]?.title||toolList.find(([key])=>key===k)?.[1];
+Object.assign(synonyms,{B1:'sensor proses plc olcum otomasyon',B2:'motor surucu invertor vfd kontaktor hiz kontrol',B:'plc otomasyon endustriyel kontrol',C1:'dagitim panosu sigorta ana pano tali pano',C2:'motor kumanda koruma role kontaktor',C3:'kompanzasyon reaktif guc faktoru kondansator',C4:'pompa hidrofor kuyu pano',D2:'topraklama direnci olcum rapor',D4:'kacak akim test rcd',D:'olcum test ariza analiz',H:'proje kesif danismanlik',H2:'tarla bahce kuyu tarim proje',H3:'fabrika atolye ofis isletme proje',H4:'revizyon kesif metraj proje duzeltme',A3:'kablo tava kanal tesisat',A4:'akilli ev uzaktan isik perde priz',F2:'sulama otomasyon zamanlayici vana',G3:'nvr dvr kayit goruntu telefon uzaktan izleme',G:'kamera alarm guvenlik yangin diyafon','/salt/':'salt sigorta koruma gerilim dusumu hesap','/mpa/':'malzeme listesi metraj hesap planlama','/hakkimizda/':'firma bircan elektrik ilkeler garanti',rehber:'rehber ipucu bilgi nasil','hizmet-alani':'kayseri yahyali yol maliyeti bolge ilce'});
+const desc={"A": "Kapsam, malzeme ve montajı baştan netleştiriyoruz", "A1": "Daire, apartman ve işyeri için yeni ve yenileme tesisat", "A3": "İşyeri ve atölyede düzenli kablo yolu", "A4": "Işık, perde ve prizleri telefondan yönetin", "A5": "Otopark ve konut için şarj istasyonu altyapısı", "A2": "Mekânınıza göre aplik, spot ve led aydınlatma", "G": "Kamera, yangın algılama ve güvenlik sistemleri", "G1": "İnternetsiz bahçe ve tarla için 4G kamera", "G2": "Ev, apartman, okul ve işyeri kameraları", "G3": "Görüntüleri kaydedin, telefondan izleyin", "G4": "Kapı zili, diyafon ve ağ kablolaması", "G5": "Duman algılama, siren ve ihbar", "H": "Proje, keşif ve danışmanlık", "H1": "Daire, apartman ve okul elektrik projesi", "H2": "Kuyu, pompa ve enerji bağlantı projesi", "H3": "Ofis, atölye ve fabrika elektrik projesi", "H4": "Mevcut projenin revizyonu ve keşif", "D": "Test, ölçüm ve arıza analizi", "D1": "Sigorta atması ve elektrik kesintisinin nedeni", "D2": "Topraklama direnci ölçümü ve raporu", "D3": "Kablo ve tesisat izolasyon ölçümü", "D4": "Rölenin doğru çalıştığını test edin", "D5": "Arıza bulma, bakım ve onarım", "C": "Dağıtım, kumanda ve kompanzasyon panoları", "C1": "Bina ve tesis için ana pano ve alt panolar", "C2": "Motorları çalıştıran ve koruyan pano", "C3": "Reaktif güç cezasını önlemek için", "C4": "Kuyu ve hidrofor pompaları için", "B": "Sensör, motor ve proses kontrolü", "B1": "Ölçüm verisiyle otomatik kontrol", "B2": "Motor hızı ve çalışma kontrolü", "B3": "Pompanın durumunu telefondan görün", "F": "Kuyu, pompa ve enerji bir arada", "F2": "Zamanlayıcı ve otomatik sulama", "E": "Güneş enerjisiyle çalışan sulama", "E1": "GES ile çalışan pompa ve sulama", "E2": "Şebeke elektriğiyle beslenen sulama", "/sulama/": "Kuyu ve pompaya göre tahmini maliyet", "/aydinlatma/": "Mekâna göre aydınlatma hesabı", "/salt/": "Sigorta, şalt ve koruma seçimi", "/mpa/": "Metraj ve malzeme listesi çıkarın", "Konut": "Daire, apartman, site ve okul", "Isletme": "Ofis, mağaza, atölye ve fabrika", "hizmet-alani": "Kayseri ve çevresi, yol maliyeti", "/hakkimizda/": "Firma, ilkeler ve çalışma şekli", "referanslar": "Biten işler ve müşteri yorumları", "rehber": "Teknik rehber ve ipuçları"};
+const menu=[
+ {id:'A',label:'Hizmetler',title:'Elektrik tesisatı',hint:'Ev, apartman ve işyeri',members:'A',lead:['A'],items:['A1','A3','A4','A5']},
+ {id:'A2',title:'Aydınlatma',hint:'Işık planı ve hesabı',members:'A2',lead:['A2'],items:['/aydinlatma/']},
+ {id:'G',title:'Kamera, güvenlik ve yangın',hint:'Kamera, alarm, diyafon',members:'G',lead:['G'],items:['G1','G2','G3','G4','G5']},
+ {id:'H',title:'Elektrik projeleri',hint:'Proje, keşif ve revizyon',members:'H',lead:['H'],items:['H1','H2','H3','H4']},
+ {id:'D',title:'Arıza ve ölçüm',hint:'Sigorta atıyor, topraklama',members:'D',lead:['D'],items:['D1','D2','D3','D4','D5']},
+ {id:'C',title:'Pano ve otomasyon',hint:'Pano imalatı, motor, kontrol',members:'B C',lead:['C','B'],items:['C1','C2','C3','C4','B1','B2','B3']},
+ {id:'F',title:'Tarımsal sulama ve güneş enerjisi',hint:'Kuyu, pompa ve GES',members:'F E',lead:['F','E'],items:['F2','E1','E2','/sulama/']},
+ {id:'places',label:'Mekâna göre',title:'Bina, işletme, tarla',hint:'Mekâna göre hizmetler ve bölge',members:'Konut Isletme hizmet-alani',items:['Konut','Isletme','hizmet-alani']},
+ {id:'tools',label:'Hesaplama araçları',tone:'tools',title:'Hesaplayıcılar',hint:'Aydınlatma, sulama, şalt, malzeme',members:'tools',items:['/aydinlatma/','/sulama/','/salt/','/mpa/']},
+ {id:'about',label:'Bircan Elektrik',title:'Bircan Elektrik',hint:'Hakkımızda, referans, iletişim',members:'about',items:['/hakkimizda/','referanslar','rehber']}
+];
 function directory(){
- const items={A:['A1','A3','A4','A5','/mpa/'],A2:['/aydinlatma/'],G:['G1','G2','G3','G4','G5'],H:['H1','H2','H3','H4'],D:['D1','D2','D3','D4','D5'],C:['C1','C2','C3','C4','A5','/salt/'],B:['B1','B2','B3'],F:['/sulama/','E2','F2'],E:['E1'],places:['Konut','Isletme','hizmet-alani'],about:['/hakkimizda/','referanslar','rehber']};
- const names={...families,A:'Tesisat ve altyapı',G:'Kamera, güvenlik ve yangın',A2:'Aydınlatma',places:'Mekânlar ve hizmet alanı',about:'Bircan Elektrik'};
- const sections=Object.entries(items).map(([id,links])=>'<section data-family="'+id+'"><button aria-controls="items-'+id+'" aria-expanded="false">'+names[id]+arrow('right')+'</button><div id="items-'+id+'" hidden><button class="menu-return">'+arrow('left')+' Hizmetler</button>'+(pages[id]?a(id,id==='G'?names.G:pages[id].title):'')+links.map(key=>a(key,nameOf(key),'right')).join('')+(id==='about'?'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti'+arrow('right')+'</a>'+btn('İletişim','contact','')+btn('Teklif al','request',''):'')+'</div></section>').join('');
- return '<div class="directory"><form role="search"><input type="search" class="finder" autocomplete="off" aria-label="Hizmet veya araç ara" placeholder="Hizmet veya araç ara"><button aria-label="Ara">'+arrow('right')+'</button></form><div class="matches" aria-live="polite" hidden></div><div class="browse"><div class="groups">'+sections+'</div></div></div>';
+ const item=(k,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' href="'+url(k)+'"><span><b>'+nameOf(k)+'</b>'+(desc[k]?'<small>'+desc[k]+'</small>':'')+'</span>'+arrow('right')+'</a>';
+ const sections=menu.map(g=>'<section data-family="'+g.id+'" data-members="'+g.members+'"'+(g.label?' data-label="'+g.label+'"':'')+(g.tone?' data-tone="'+g.tone+'"':'')+'><button aria-controls="items-'+g.id+'" aria-expanded="false"><span><b>'+g.title+'</b><small>'+g.hint+'</small></span>'+arrow('right')+'</button><div id="items-'+g.id+'" hidden><button class="menu-return">'+arrow('left')+' Hizmetler</button>'+(g.lead||[]).map(k=>item(k,'lead')).join('')+g.items.map(k=>item(k)).join('')+(g.id==='about'?'<a href="'+localPage('./hakkimizda/')+'#garanti"><span><b>Garanti</b></span>'+arrow('right')+'</a>'+btn('İletişim','contact','')+btn('Teklif al','request',''):'')+'</div></section>').join('');
+ const quick=[['Kamera','kamera'],['Pano','pano'],['Arıza','ariza'],['Şarj istasyonu','sarj'],['Sulama','sulama'],['Aydınlatma','aydinlatma'],['Proje','proje']].map(([t,q])=>'<button type="button" data-q="'+q+'">'+t+'</button>').join('');
+ return '<div class="directory"><form role="search"><input type="search" class="finder" autocomplete="off" aria-label="Hizmet veya araç ara" placeholder="Hizmet veya araç ara: kamera, pano, arıza, sulama"><button aria-label="Ara">'+arrow('right')+'</button></form><div class="matches" aria-live="polite" hidden></div><div class="browse"><div class="quick"><span>Sık aranan</span>'+quick+'</div><div class="groups">'+sections+'</div></div></div>';
 }
 function setupGroups(root){
- const groups=root.querySelector('.groups'),all=[...groups.children],mobile=phoneView;
+ const groups=root.querySelector('.groups'),all=[...groups.children],mobile=matchMedia('(max-width:760px)');
  let timer;
  const toggle=(s,focus=false)=>{
   clearTimeout(timer);
@@ -104,7 +117,6 @@ function setupGroups(root){
    el.firstElementChild.setAttribute('aria-expanded',el===s);
    el.lastElementChild.hidden=el!==s;
   }
-  if(mobile.matches)panel.scrollTop=0;
   if(focus)s.querySelector('a').focus({preventScroll:true});
  };
  for(const s of all){
@@ -123,8 +135,53 @@ function setupGroups(root){
    }
   };
  }
- const init=()=>toggle(mobile.matches?null:all.find(s=>s.dataset.family===(current==='A2'?'A2':current==='Bolge'?'A':serviceFamily(current)))||all[0]);
+ const init=()=>toggle(mobile.matches?null:all.find(s=>s.dataset.members.split(' ').includes(current==='A2'?'A2':current==='Bolge'?'A':current.length>2?current:serviceFamily(current)))||all[0]);
  init();mobile.addEventListener('change',init,{signal:menuEvents.signal})
+}
+let searchIndex;
+function lev(x,y){if(Math.abs(x.length-y.length)>1)return 9;const d=[...Array(y.length+1).keys()];for(let i=1;i<=x.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=y.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(x[i-1]===y[j-1]?0:1));p=t}}return d[y.length]}
+function buildIndex(){
+ const keys=[...new Set([...ids.filter(k=>k!=='Bolge'&&k!=='F1'),...Object.keys(morePages),...toolList.map(([k])=>k).filter(k=>!k.startsWith('/#'))])];
+ return keys.map(k=>{
+  const title=nameOf(k)||'';
+  const group=k==='/hakkimizda/'||Object.hasOwn(morePages,k)&&k!=='hizmet-alani'?'Bircan Elektrik':k.startsWith('/')?'Hesaplama aracı':k.length===2?serviceGroup(k):['Konut','Isletme','hizmet-alani'].includes(k)?'Mekân':'Hizmet grubu';
+  const words=t=>fold(t||'').split(/[^a-z0-9]+/).filter(Boolean);
+  return {k,title,group,tw:words(title),ow:words([desc[k],synonyms[k],group].join(' ')),ft:fold(title)}
+ })
+}
+function wordScore(t,ws,hi,lo){
+ let best=0;
+ for(const w of ws){
+  if(w.startsWith(t))best=Math.max(best,hi);
+  else if(t.length>=3&&w.includes(t))best=Math.max(best,lo);
+  else if(t.length>5&&w.startsWith(t.slice(0,-2)))best=Math.max(best,lo);
+  else if(t.length>=5&&lev(t,w)<=1)best=Math.max(best,lo-1)
+ }
+ return best
+}
+function searchHits(q){
+ searchIndex||=buildIndex();
+ const tokens=q.split(/\s+/).filter(Boolean);
+ return searchIndex.map((e,n)=>{
+  let sum=0;
+  for(const t of tokens){
+   const sc=Math.max(wordScore(t,e.tw,10,6),wordScore(t,e.ow,4,3));
+   if(!sc)return null;sum+=sc
+  }
+  if(e.ft.startsWith(q))sum+=6;
+  if(e.k.startsWith('/')&&/hesap|maliyet|fiyat|metraj/.test(q))sum+=6;
+  if(e.k.length===2)sum+=1;
+  return {e,sum,n}
+ }).filter(Boolean).sort((x,y)=>y.sum-x.sum||x.n-y.n).slice(0,8).map(h=>h.e)
+}
+function mark(e,tokens){
+ const t=e.title,f=fold(t);
+ if(f.length!==t.length)return t;
+ const on=new Array(t.length).fill(false);
+ for(const w of tokens){let i=f.indexOf(w);while(i>-1&&w.length>1){for(let j=i;j<i+w.length;j++)on[j]=true;i=f.indexOf(w,i+w.length)}}
+ let out='',open=false;
+ for(let i=0;i<t.length;i++){if(on[i]!==open){out+=on[i]?'<mark>':'</mark>';open=on[i]}out+=t[i]}
+ return out+(open?'</mark>':'')
 }
 function setupDirectory(root){
  setupGroups(root);
@@ -134,13 +191,21 @@ function setupDirectory(root){
   const q=fold(field.value);
   results.hidden=!q;list.hidden=!!q;
   if(!q){results.replaceChildren();return}
-  const score=k=>{const t=fold(nameOf(k));return (t.startsWith(q)?8:t.includes(q)?5:0)+(k.length===2?2:0)+(k.startsWith('/')&&/hesap|maliyet/.test(q)?10:0)};
-  const hits=[...ids.slice(1).filter(k=>k!=='F1'),...Object.keys(morePages),...toolList.map(([k])=>k).filter(k=>!k.startsWith('/#'))].filter(k=>{
-   const text=fold([nameOf(k),synonyms[k],k.length===2?serviceGroup(k):''].join(' '));
-   return q.split(/\s+/).every(w=>text.includes(w)||w.length>5&&text.includes(w.slice(0,-1)))
-  }).sort((x,y)=>score(y)-score(x));
-  results.innerHTML=hits.length?hits.map(k=>a(k,nameOf(k)+'<small>'+(k.startsWith('/')?'Teknik araç':k.length===2?serviceGroup(k):'Hizmetler')+'</small>')).join(''):'<p>Eşleşme bulunamadı. Daha kısa bir kelime deneyin.</p><button type="button">Tüm hizmetlere dön</button>';
-  const clear=results.querySelector('button');if(clear)clear.onclick=()=>{field.value='';field.oninput();field.focus()}
+  const tokens=q.split(/\s+/).filter(Boolean),hits=searchHits(q);
+  results.innerHTML=hits.length?hits.map(e=>'<a href="'+url(e.k)+'"><span><b>'+mark(e,tokens)+'</b>'+(desc[e.k]?'<small>'+desc[e.k]+'</small>':'')+'</span><em>'+e.group+'</em></a>').join(''):'<p>"'+field.value.trim().replace(/[<>&"]/g,'')+'" için sonuç bulunamadı. Daha kısa bir kelime deneyin ya da bize yazın.</p><button type="button" class="back-all">Tüm hizmetlere dön</button>'+btn('İletişim','contact','');
+  const clear=results.querySelector('.back-all');if(clear)clear.onclick=()=>{field.value='';field.oninput();field.focus()}
+ };
+ root.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{field.value=b.dataset.q;field.oninput();field.focus()});
+ field.onkeydown=e=>{
+  if(e.key==='ArrowDown'&&!results.hidden){e.preventDefault();results.querySelector('a')?.focus()}
+  if(e.key==='Escape'&&field.value){e.preventDefault();e.stopPropagation();field.value='';field.oninput()}
+ };
+ results.onkeydown=e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const links=[...results.querySelectorAll('a')],i=links.indexOf(document.activeElement);
+  if(i<0)return;e.preventDefault();
+  if(e.key==='ArrowDown')links[Math.min(i+1,links.length-1)].focus();
+  else if(i===0)field.focus();else links[i-1].focus()
  };
  field.form.onsubmit=e=>{e.preventDefault();if(!field.value.trim()){field.focus();return}results.querySelector('a')?.click()};
 }
@@ -159,8 +224,6 @@ function orient(id){
 function details(id){
  if(id==='Bolge')return '';
  if(id==='H')return projectWalk();
- if(id==='H1')return shortTour(id)+
-  '<div class="finale"><div><p>Yapının bulunduğu yeri ve planladığınız değişikliği anlatın. Hangi projeye ihtiyaç duyduğunuzu birlikte belirleyelim.</p>'+btn('Projemi görüşmek istiyorum')+'</div></div>';
  return servicePage(id)
 }
 let current;
@@ -194,7 +257,7 @@ function render(){
  align();window.scrollTo(0,0);main.focus({preventScroll:true});startMotion();
  if(key==='hizmetler'||key==='teknik')openPanel('all',main.querySelector('header [data-action=all]'));
  if(raw!=='Isletme'&&['maliyet','isletme'].includes(key))document.getElementById(key)?.scrollIntoView();
- if(id!=='D4'&&(key==='teklif'||key.startsWith('teklif-'))){openPanel('request')}
+ if(key==='teklif'||key.startsWith('teklif-')){openPanel('request')}
 }
 const observer=new ResizeObserver(align);
 function align(){
@@ -236,7 +299,7 @@ function bindHeader(){
  header.querySelectorAll('[data-action=all],[data-action=tools]').forEach(b=>{
   b.setAttribute('aria-controls','nav-panel');b.setAttribute('aria-expanded','false');
   b.onpointerenter=e=>{
-   if(e.pointerType!=='mouse'||phoneView.matches||innerWidth<=1050||panel.open&&!autoClose)return;
+   if(e.pointerType!=='mouse'||innerWidth<=1050||panel.open&&!autoClose)return;
    clearMenuTimers();
    if(b!==anchor)openTimer=setTimeout(()=>openPanel(b.dataset.action,b,true),145);
   };
@@ -260,9 +323,8 @@ document.addEventListener('focusin',e=>{
 });
 window.addEventListener('scroll',()=>{if(panel.open&&!panel.matches(':modal'))dismissMenu()},{passive:true});
 function openPanel(kind,trigger,hover=false){
- const requestId=current==='D4'?'Bolge':current;
  clearMenuTimers();
- const fly=!!trigger?.closest('header')&&['all','tools'].includes(kind)&&innerWidth>1050&&!phoneView.matches;
+ const fly=!!trigger?.closest('header')&&['all','tools'].includes(kind)&&innerWidth>1050;
  if(panel.open&&trigger===anchor&&!hover){
   if(!autoClose){dismissMenu(true);return}
   autoClose=false;panel.querySelector('.finder,a')?.focus({preventScroll:true});return
@@ -282,9 +344,9 @@ function openPanel(kind,trigger,hover=false){
  }
  const title=({all:'Tüm hizmetler',tools:'Teknik araçlar',request:'Talep oluştur',contact:'İletişim'})[kind];
  const contact='<a href="tel:+905340140949">Burak Bircan (SMM) · 0534 014 09 49</a><a href="tel:+905378754414">İkinci telefon · 0537 875 44 14</a>';
- const body={all:directory(),tools:toolList.map(([k,t])=>a(k,t)).join(''),contact:contact+contactInfo()+btn('Teklif al'),request:requestForm(requestId)}[kind];
+ const body={all:directory(),tools:toolList.map(([k,t])=>a(k,t)).join(''),contact:contact+contactInfo()+btn('Teklif al'),request:requestForm(current)}[kind];
  panel.innerHTML='<button class="close" aria-label="Kapat">×</button><h2 id="panel-title">'+title+'</h2>'+body+(backToMenu?btn('Hizmetlere dön','all','back-menu','left'):'');
- const form=panel.querySelector('form:not([role])');if(form)bindRequest(form,requestId);
+ const form=panel.querySelector('form:not([role])');if(form)bindRequest(form,current);
  panel.scrollTop=0;
  if(fly)panel.open=true;else panel.showModal();
  if(kind==="all")setupDirectory(panel.querySelector(".directory"));
@@ -316,7 +378,6 @@ function startMotion(){
  motion=new AbortController();
  const {signal}=motion,reduce=matchMedia('(prefers-reduced-motion:reduce)');
  bindShowcase(current);
- if(current==='H1')window.extendBuildingTour?.(main,signal);
  const walk=main.querySelector('.project-walk');
  if(walk&&current==="H"){
   const hero=main.firstElementChild,notes=main.querySelector('.project-notes');
