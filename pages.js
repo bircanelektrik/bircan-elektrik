@@ -59,7 +59,7 @@ function screenFor(n,id){
  if(n===34){prev=back('G','Kamera ve güvenlik');side=a('F','Sulamaya dön','right')}
  if(n===35)after='<div class="bar">Girişleri ve izlemek istediğiniz alanları belirtin. Kameraların konumunu ve görüş açılarını birlikte planlayalım.'+quote+'</div>';
  if(n===38)after=row([['H1','Bina projesi'],['H2','Tarımsal elektrik projesi'],['H3','İşletme projesi'],['H4','Revizyon ve keşif']],'plans','right');
- return '<div class="visual" style="--focus:'+focus+'%">'+pic+'</div>'+header+'<div class="story" style="--x:'+x/16.72+'%;--y:'+y/9.41+'svh;--size:'+size+';--w:'+width+'">'+prev+'<h1>'+t+'</h1>'+(p?'<p>'+p+'</p>':'')+'<div class="actions">'+(action?btn(action):'')+side+'</div></div>'+after
+ return '<div class="visual" style="--focus:'+focus+'%">'+pic+'</div>'+header+'<div class="story" style="--x:'+x/16.72+'%;--y:'+y/9.41+'svh;--size:'+size+';--w:'+width+'">'+prev+'<h1>'+t+'</h1>'+(n===39?'<a style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:1rem;font-weight:600;text-decoration:underline;text-underline-offset:5px" href="'+url('/elektrik-projeleri/')+'">Örnek projelerimiz '+arrow('right')+'</a>':'')+(p?'<p>'+p+'</p>':'')+'<div class="actions">'+(action?btn(action):'')+side+'</div></div>'+after
 }
 function activate(id){
  const buttons=[...main.querySelectorAll('.switch button')];
