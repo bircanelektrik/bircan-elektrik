@@ -34,7 +34,7 @@ const backTitles={A:'Anahtar teslim elektrik',B:'Endüstriyel otomasyon ve kontr
 const row=(links,cls='bar',dir='up')=>'<div class="'+cls+'">'+links.map(([id,title])=>a(id,title,dir)).join('')+'</div>';
 const selector=(labels,active=0)=>'<div class="switch">'+labels.map((l,i)=>'<button aria-pressed="'+(i===active)+'">'+l+'</button>').join('')+'</div>';
 function screenFor(n,id){
- const code=String(n).padStart(2,'0'),pic=photo(code,[7,11,15,20,28,29,30,33,34,35,36,37,38].includes(n)),header=head(n),baseScene=pic+header;
+ const code=String(n).padStart(2,'0'),pic=photo(code,[5,7,11,15,20,28,29,30,33,34,35,36,37,38].includes(n)),header=head(n),baseScene=pic+header;
  const image='<div class="band">'+pic+'</div>';
  const quote=btn('Keşif talep et');
  const top=t=>header+'<div class="headline"><h1>'+t+'</h1>'+quote+'</div>';

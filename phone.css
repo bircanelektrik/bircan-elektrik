@@ -445,3 +445,12 @@ body main .scene[data-id=D4]>.trail{position:static;align-self:stretch;padding:8
 
 /* Dokunma alanı: görünüm ve satır aralığı aynı kalır, bağlantının tıklanabilir alanı 21 px yerine 33 px olur. */
 main .trail a,main a.back{padding-block:6px;margin-block:-6px}
+
+/* İşletme: dikey ekranda üç mekân ayrı kırpılmış 05m görseliyle, esnetilmeden gösterilir. */
+@media(max-aspect-ratio:1/1){
+ main .scene[data-id=Isletme] .band{height:auto!important;aspect-ratio:868/573}
+ main .scene[data-id=Isletme] .band img{top:0;height:100%;object-fit:cover}
+}
+
+/* Dokunma alanı: alt sayfa ve iç sayfa bağlantıları en az 44px. */
+body>header nav a,body>main footer a,body>footer a,main .nextlinks a{min-height:44px;display:inline-flex;align-items:center}

@@ -169,16 +169,5 @@
     return renderAkordiyon(kapsayiciEl, 'Panel sahası', body, true);
   }
 
-  // Arayüz denemesi içindir. Motorun uygunluk değerlendirmesini temsil etmez.
-  const sulamaDetayOrnegi = {
-    pompaKw:5.5,
-    panel:{panelAdedi:16, seri:2, paralel:8, toplamKwp:8.6, alan:72, en:12, boy:6,
-      siraArasi:2, egim:25, yon:'Güney', oneriler:['Gölge mesafesini ve bakım geçişini sahada teyit edin.'],
-      gerecler:[{ad:'Taşıyıcı sehpa',adet:2,birim:'takım'},{ad:'Panel kelepçesi',adet:40,birim:'adet'}]},
-    kablolar:[
-      {grup:'DC',hatAdi:'Dizi → sürücü',kabloTipi:'Solar kablo',damarKesit:'1 × 6',uzunluk:20,akim:12,kapasite:35,gerilimDusumu:1.4,sinir:2,uygun:true,not:'Örnek dizi hattı'},
-      {grup:'AC',hatAdi:'Kuyu başı → motor',kabloTipi:'Dalgıç kablosu',damarKesit:'4 × 2,5',uzunluk:85,akim:13,kapasite:17,gerilimDusumu:4.2,sinir:3,uygun:false,not:'Örnek sınır aşımı'}
-    ]
-  };
-  Object.assign(window,{renderAkordiyon, renderKabloDetayi, renderPanelSahasi, sulamaDetayOrnegi});
+  Object.assign(window,{renderAkordiyon, renderKabloDetayi, renderPanelSahasi});
 })();

@@ -31,7 +31,7 @@
    <p class="co-lead">Yahyalı merkezli Bircan Elektrik Mühendislik olarak Kayseri ve çevresinde elektrik projeleri hazırlıyor, tesisat ve pano işlerini sahada uyguluyoruz.</p>
    <p>Bir panonun kapağını aylar sonra açtığınızda hangi hattın nereye gittiğini görebilmelisiniz. Kabloları bu yüzden gruplandırıp etiketliyoruz. Bakım gerektiğinde aynı ekibe ulaşabilirsiniz.</p>
    <nav class="co-links" aria-label="Çalışma biçimimiz">${['ilkeler','surec','rehber'].map(link).join('')}</nav>
-   <div class="co-next">${link('garanti')}</div>`;
+   <div class="co-next">${link('garanti')}<a href="/gizlilik/">Gizlilik ve KVKK <span aria-hidden="true">→</span></a></div>`;
   if(key==='garanti')body=`
    <p class="co-lead">Yaptığımız işler garantilidir. Süre ve kapsam, uygulamaya, kullanılan malzemeye ve çalışma koşullarına göre değişir.</p>
    <div class="co-answers">${list(warranty)}</div>

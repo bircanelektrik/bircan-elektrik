@@ -14,7 +14,7 @@
     #bircan-privacy button[aria-label]{min-height:32px;padding:4px 8px;font:12px system-ui;background:#152623dc}
   </style><button type="button" aria-label="Çerez tercihleri" hidden>Çerezler</button>
   <section hidden><strong>Çerez tercihleri</strong>
-  <p>İzin verirseniz ziyaretleri ve iletişim düğmelerine tıklamaları Google Analytics ile ölçeriz. Tercihinizi Çerezler düğmesinden değiştirebilirsiniz.</p>
+  <p>İzin verirseniz ziyaretleri ve iletişim düğmelerine tıklamaları Google Analytics ile ölçeriz. Tercihinizi Çerezler düğmesinden değiştirebilirsiniz. <a href="/gizlilik/" style="color:inherit;text-decoration:underline">Gizlilik ve KVKK metni</a></p>
   <div><button type="button">Reddet</button><button type="button">Kabul et</button></div></section>`;
   const [edit,no,yes] = box.querySelectorAll('button'), panel = box.querySelector('section');
   let enabled = false, last = '';

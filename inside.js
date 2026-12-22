@@ -252,6 +252,7 @@ function road(host){
  const area=L.circle(point,{radius:SACIL*1000,color:'#f9c373',weight:1.6,fillOpacity:.07,dashArray:'5 7',interactive:false}).addTo(map);
  const live=()=>maps.includes(map);
  const switches=[...host.querySelectorAll('.map-switch button')];
+ const phoneView=matchMedia('(max-width: 800px), (max-width: 1100px) and (max-aspect-ratio: 7/10) and (any-pointer: coarse), (width: 980px) and (max-aspect-ratio: 7/10)');
  const mobile=()=>innerWidth<=850||phoneView.matches;
  const topInset=()=>Math.max(0,Math.ceil(host.querySelector('.map-switch').getBoundingClientRect().bottom-map.getContainer().getBoundingClientRect().top)+12);
  let range=0,seq=0,line,marker,abort;

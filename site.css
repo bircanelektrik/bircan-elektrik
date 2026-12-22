@@ -748,3 +748,9 @@ dialog#nav-panel.tools.fly{left:clamp(203px,var(--center),100vw - 203px);width:3
 @media(max-height:600px) and (max-width:900px){
  .scene[data-id=Konut] .model{left:0;width:100%}
 }
+
+/* İşletme: dikey ekranda üç mekân ayrı kırpılmış 05m görseliyle, esnetilmeden gösterilir. */
+@media(max-aspect-ratio:1/1){
+ main .scene[data-id=Isletme] .band{height:auto!important;aspect-ratio:868/573}
+ main .scene[data-id=Isletme] .band img{top:0;height:100%;object-fit:cover}
+}
