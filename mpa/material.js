@@ -5,9 +5,9 @@ var MLZ = {
   kablo_priz:8.70, kablo_lamba_faz:6.05, kablo_lamba_notr:2.84, kablo_mustakil:16.25,
   aydinlatma_linye:3.26, notr_orani:0.586, toprak_orani:0.722,
   kolon_min:4, ic_kolon:10, kat_h:3.5, kolon_ek:5,
-  max_priz_hat:7, max_lamba_hat:8,
+  max_priz_hat:6, max_lamba_hat:8,
   boru_k:1.2, buat_oda:1, emniyet:1.15,
-  ortak_lamba_kat:2, ortak_giris:2, ortak_kablo_kat:12,
+  ortak_lamba_kat:2, ortak_giris:2,
   /* Asansör beslemesi alt sınırı 6mm²'de KALIR (motor kalkış akımı ve
      yangına dayanıklı hattın mekanik dayanımı için); daire kolonu ve
      harici pano 4mm²'ye iner. */
@@ -21,7 +21,6 @@ var MLZ = {
      (MLZ_ESZ) DIŞINDA, kendi katsayılarıyla toplama eklenir. */
   ortak_esz:1.00,            // ortak mahal yükü tam alınır (aydınlatma + hidrofor aynı anda çalışabilir)
   asansor_esz:1.00,          // asansör motoru tam güçle alınır
-  harici_hat_m:25,           // harici pano besleme hattı varsayılan mesafesi
   /* Pano giriş şalteri (daire kolonu, ortak mahal, tali pano, harici pano,
      asansör) hesaplanan akımdan bağımsız olarak sahada 32A'in altına
      düşmez — kolon girişi standart olarak 32A seçilir. */
@@ -45,7 +44,7 @@ var MLZ = {
      Doğrulama (onaylı proje): 93,3A × 1,27 = 118,5A → TMŞ 125A →
      NYY 3×35/16+16 (Iz=143A). Projedeki değerle birebir. */
   tms_emniyet:1.27,
-  ortak_priz_hat:7,          // ortak mahalde bir 16A priz hattına maks priz
+  ortak_priz_hat:6,          // ortak mahalde bir 16A priz hattına maks priz
   ortak_lamba_hat:8,         // ortak mahalde bir 10A aydınlatma hattına maks devre
   ortak_kolon_min:4,         // ortak mahal / ortak hacim kolon hattı min kesit (mm²)
   harici_kolon_min:4,        // harici pano besleme hattı min kesit (mm²)
@@ -122,20 +121,146 @@ var MLZ = {
      3x35/16+16 NYY -> Iz=143A). nym_kapasite -> 3.Grup (havada acik
      kilifli -- havai NYM besleme). */
   nyy_kapasite:[{mm:0.75,a:13},{mm:1,a:16},{mm:1.5,a:20},{mm:2.5,a:27},{mm:4,a:36},{mm:6,a:47},{mm:10,a:65},{mm:16,a:87},{mm:25,a:115},{mm:35,a:143},{mm:50,a:178},{mm:70,a:220},{mm:95,a:265},{mm:120,a:310},{mm:150,a:355},{mm:185,a:405},{mm:240,a:480},{mm:300,a:555}],
-  /* nayy_kapasite: yeraltı alüminyum. 95mm² ve üzeri kademeler, mevcut
-     tablodaki alüminyum/bakır oranı (~0,49) korunarak eklendi — alüminyum
-     70mm²'de tükendiği için program gereksiz yere bakıra kaçıyordu.
-     Bu üst kademeleri kendi tablonla bir kez teyit et. */
-  nayy_kapasite:[{mm:10,a:28},{mm:16,a:39},{mm:25,a:53},{mm:35,a:67},{mm:50,a:84},{mm:70,a:107},
-                 {mm:95,a:130},{mm:120,a:152},{mm:150,a:174},{mm:185,a:198},{mm:240,a:235},{mm:300,a:272}],
+  /* nayy_kapasite: 4 damarlı NAYY (YAVV-R), HAVADA 30°C sürekli akım.
+     Kaynak: HES ve Öznur kablo katalogları (iki katalog 25–120mm² arasında
+     aynı). Toprak değerleri daha yüksektir (ör. 4×35: 118A); hattın direk
+     inişi ve bina girişi havada/boruda kaldığı için düşük olan esas alınır. */
+  nayy_kapasite:[{mm:16,a:65},{mm:25,a:83},{mm:35,a:102},{mm:50,a:124},{mm:70,a:158},
+                 {mm:95,a:190},{mm:120,a:221},{mm:150,a:252},{mm:185,a:289},{mm:240,a:339},{mm:300,a:377}],
   nym_kapasite:[{mm:0.75,a:16},{mm:1,a:20},{mm:1.5,a:25},{mm:2.5,a:34},{mm:4,a:45},{mm:6,a:57},{mm:10,a:78},{mm:16,a:104},{mm:25,a:137},{mm:35,a:168},{mm:50,a:210},{mm:70,a:260},{mm:95,a:310},{mm:120,a:365},{mm:150,a:415},{mm:185,a:475},{mm:240,a:560},{mm:300,a:645},{mm:400,a:770},{mm:500,a:880}],
   aer_kapasite:[{mm:'3x16+10',a:63},{mm:'3x25+16',a:80},{mm:'3x50+25',a:125}],
   tms_std:[25,32,40,50,63,80,100,125,160,200,250,315,400,500,630],
-  mcb_std:[6,10,16,20,25,32,40,50,63]
+  mcb_std:[6,10,16,20,25,32,40,50,63],
+  rcd_std:[40,63,80,100,125],
+  sigorta_std:[20,25,32,40,50,63,80,100,125],
+  /* ── GERİLİM DÜŞÜMÜ SINIRLARI (%) ──
+     Yönetmelik (EİTY m.57): yapı bağlantı kutusu → tüketici arası aydınlatma
+     ve prizde %1,5, motorda %3. Daire kolonunda %1 kullanılır; kalan %0,5
+     daire içi linyeye bırakılır. Ana besleme (şebeke → bina) için %1,5
+     tasarım kabulüdür. */
+  gd_besleme:1.5, gd_kolon:1.0, gd_pano:1.5, gd_motor:3.0,
+  iletkenlik_cu:56, iletkenlik_al:35,
+  /* Asansör/hidrofor motor akımı: I = P / (√3·400·cosφ·η). 7,5 kW IE3 motor
+     etiketi (cosφ 0,84 · η 0,904 → 14,3 A) ile doğrulandı. */
+  motor_cosfi:0.84, motor_verim:0.904,
+  ortak_hat_m:15,            // hidrofor/otopark/diğer yük: panodan cihaza varsayılan hat boyu
+  ortak_kablo_sorti:6        // ortak alan armatürü başına NYM 3×1,5 metrajı
 };
 
+/* ══ ÇALIŞMA ARALIĞI ══
+   Katsayılar ve tablolar yalnızca bu aralıkta sınandı. Aralığın dışında
+   hesap YAPILMAZ: değer sessizce kırpılmaz, kullanıcıya hangi alanın hangi
+   sınırı aştığı söylenir. Form min/max değerleri de buradan yazılır. */
+var MLZ_SINIR={
+  toplamDaire:{min:1,max:30,ad:'Toplam daire sayısı',tam:true},
+  tms:{max:400},
+  odaSay:{min:1,max:20}, priz:{min:0,max:12}, lamba:{min:0,max:12}, tv:{min:0,max:4}, data:{min:0,max:4},
+  hacimAdet:{min:1,max:5,ad:'Bodrum / ortak hacim adedi',tam:true},
+  hpanoSay:{max:5},
+  hpano:{kw:{min:0.5,max:100,ad:'güç (kW)'}, mesafe:{min:1,max:150,ad:'ADP mesafesi (m)'}, esz:{min:0.1,max:1,ad:'eş zamanlılık'}},
+  hpanoMonoKw:10,
+  alan:{
+    'mlz-bina-a':{min:5,max:50,ad:'Bina eni (m)'},
+    'mlz-bina-b':{min:5,max:50,ad:'Bina boyu (m)'},
+    'mlz-direk':{min:1,max:100,ad:'Direk mesafesi (m)'},
+    'mlz-toprak-kazik':{min:1,max:10,ad:'Kazık adedi',tam:true,kosul:function(S){return S.toprakYontem==='kazik';}},
+    'mlz-kamera-sayi':{min:1,max:20,ad:'Kamera adedi',tam:true,kosul:function(S){return S.kamera>0||mlzKamAcik();}},
+    'mlz-kamera-gun':{min:1,max:90,ad:'Kayıt süresi (gün)',tam:true,kosul:function(S){return S.kamera>0||mlzKamAcik();}},
+    'mlz-apt-kat':{min:2,max:15,ad:'Kat sayısı',tam:true,apt:true},
+    'mlz-om-lamba':{min:0,max:10,ad:'Kat başına armatür',tam:true,apt:true},
+    'mlz-om-priz':{min:0,max:6,ad:'Kat başına priz',tam:true,apt:true},
+    'mlz-om-giris':{min:0,max:20,ad:'Giriş / hol armatürü',tam:true,apt:true},
+    'mlz-om-hidrofor':{min:0,max:22,ad:'Hidrofor / pompa (kW)',apt:true},
+    'mlz-om-otopark':{min:0,max:22,ad:'Otopark + çevre aydınlatması (kW)',apt:true},
+    'mlz-om-diger':{min:0,max:22,ad:'Diğer ortak yük (kW)',apt:true},
+    'mlz-asan-lamba':{min:0,max:30,ad:'Kuyu armatürü',tam:true,asan:true},
+    'mlz-asan-priz':{min:0,max:15,ad:'Kuyu prizi',tam:true,asan:true},
+    'mlz-asan-buton':{min:0,max:30,ad:'Light buton',tam:true,asan:true},
+    'mlz-asan-kw':{min:0,max:24.5,ad:'Asansör motor gücü (kW)',asan:true}
+  }
+};
+function mlzKamAcik(){ var b=document.querySelector('.mlz-kam-btn.active'); return !!b && b.dataset.kam==='var'; }
+function mlzAralikDisi(v,k){ return typeof v!=='number'||!isFinite(v)||v<k.min||v>k.max||(k.tam&&v%1!==0); }
+function mlzAralikYaz(k){ return String(k.min).replace('.',',')+'–'+String(k.max).replace('.',',')+(k.tam?' (tam sayı)':''); }
+/* Girdileri sınır tablosuna göre denetler; hata cümlelerini döndürür. */
+function mlzSinirKontrol(){
+  var S=mlzState, apt=S.binaTip==='apartman', h=[];
+  Object.keys(MLZ_SINIR.alan).forEach(function(id){
+    var k=MLZ_SINIR.alan[id], e=document.getElementById(id); if(!e) return;
+    e.removeAttribute('aria-invalid');
+    if((k.apt&&!apt)||(k.asan&&!(apt&&S.asansor))||(k.kosul&&!k.kosul(S))) return;
+    var v=e.value.trim()===''?NaN:Number(e.value.replace(',','.'));
+    if(mlzAralikDisi(v,k)){ h.push(k.ad+': '+mlzAralikYaz(k)+' aralığında olmalı.'); e.setAttribute('aria-invalid','true'); }
+  });
+  var daire=0, hacim=0, L=MLZ_SINIR;
+  S.daireTipleri.forEach(function(dt){
+    if(mlzKonutMu(dt)) daire+=dt.adet; else hacim+=dt.adet;
+    if(dt.odalar.length<1||dt.odalar.length>L.odaSay.max) h.push(mlzHtmlKacis(dt.tip)+': oda sayısı en fazla '+L.odaSay.max+' olabilir.');
+    dt.odalar.forEach(function(o){
+      ['priz','lamba','tv','data'].forEach(function(a){
+        if(mlzAralikDisi(o[a],L[a])) h.push(mlzHtmlKacis(dt.tip+' / '+o.ad)+': '+a+' sayısı '+mlzAralikYaz(L[a])+' aralığında olmalı.');
+      });
+    });
+  });
+  if(apt){
+    if(mlzAralikDisi(daire,L.toplamDaire)) h.push('Toplam daire sayısı '+daire+'. Bu araç en fazla '+L.toplamDaire.max+' daireyi hesaplar; daha büyük bina için proje gerekir.');
+    if(hacim>L.hacimAdet.max) h.push(L.hacimAdet.ad+' en fazla '+L.hacimAdet.max+' olabilir.');
+    if(S.hariciPanolar.length>L.hpanoSay.max) h.push('Harici pano en fazla '+L.hpanoSay.max+' adet olabilir.');
+    S.hariciPanolar.forEach(function(p,i){
+      var ad='Harici pano '+(i+1)+' ('+mlzHtmlKacis(p.ad)+')';
+      ['kw','mesafe','esz'].forEach(function(a){
+        if(mlzAralikDisi(p[a],L.hpano[a])) h.push(ad+': '+L.hpano[a].ad+' '+mlzAralikYaz(L.hpano[a])+' aralığında olmalı.');
+      });
+      if(p.faz==='mono'&&p.kw>L.hpanoMonoKw) h.push(ad+': monofaze güç en fazla '+L.hpanoMonoKw+' kW olabilir, trifaze seçin.');
+    });
+  }
+  return h;
+}
+/* Hesap yapılmadığında nedenini "Oluştur" düğmesinin üstünde gösterir. */
+function mlzSinirGoster(hatalar){
+  var kutu=document.getElementById('mlz-sinir'), wrap=document.getElementById('mlz-hesapla-wrap');
+  if(!kutu){
+    if(!hatalar.length||!wrap) return;
+    kutu=document.createElement('div'); kutu.id='mlz-sinir'; kutu.className='mlz-uyari'; kutu.setAttribute('role','alert');
+    wrap.insertBefore(kutu,wrap.firstChild);
+  }
+  kutu.style.display=hatalar.length?'block':'none';
+  kutu.innerHTML=hatalar.length?('<strong>Hesap yapılmadı.</strong><ul><li>'+hatalar.join('</li><li>')+'</li></ul>'):'';
+  if(hatalar.length){ window._mlzPdfData=null; mlzGizle(['mlz-sonuc']); kutu.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+/* Ad alanlarında HTML işaretleri tutulmaz (senaryo metni dışarıdan gelebilir). */
+function mlzAdTemiz(t,yedek){
+  var r=String(t===undefined||t===null?'':t).replace(/[<>"'`&\\]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
+  return r||yedek;
+}
+/* Geri yüklenen senaryoyu bilinen alanlara indirger, sayıları sayıya çevirir. */
+function mlzDurumTemizle(S){
+  function n(v,y){ var x=Number(v); return (v===null||v===undefined||v===''||!isFinite(x))?y:x; }
+  function sec(v,l){ return l.indexOf(v)>=0?v:l[0]; }
+  var o=S.ortak||{}, a=S.asanGir||{};
+  return {
+    binaTip:sec(S.binaTip,['mustakil','villa','apartman']), katSay:n(S.katSay,1),
+    hatTip:sec(S.hatTip,['havai','yeralti']), kolonMat:sec(S.kolonMat,['bakir','aluminyum']),
+    diyafon:sec(S.diyafon,['zil','ahize','kamera']), internetAltyapi:sec(S.internetAltyapi,['fiber_tek','yok','fiber_cat6']),
+    kamera:n(S.kamera,0), kameraGun:n(S.kameraGun,15), asansor:!!S.asansor,
+    toprakYontem:sec(S.toprakYontem,['kazik','serit']), toprakKazik:n(S.toprakKazik,1), binaA:n(S.binaA,10), binaB:n(S.binaB,20),
+    daireTipleri:(Array.isArray(S.daireTipleri)?S.daireTipleri:[]).map(function(d){
+      var c={}; MLZ_CIHAZ_KATALOG.forEach(function(k){ if(d.cihazSec&&d.cihazSec[k.ad]) c[k.ad]=true; });
+      var r={tip:mlzAdTemiz(d.tip,'3+1'),adet:n(d.adet,1),cihazSec:c,odalar:(Array.isArray(d.odalar)?d.odalar:[]).map(function(x){
+        return {ad:mlzAdTemiz(x.ad,'Oda'),priz:n(x.priz,0),lamba:n(x.lamba,0),tv:n(x.tv,0),data:n(x.data,0),islak:!!x.islak}; })};
+      if(d.ortakMi) r.ortakMi=true;
+      return r;
+    }),
+    ortak:{lambaKat:n(o.lambaKat,2),prizKat:n(o.prizKat,0),girisLamba:n(o.girisLamba,2),hidroforKw:n(o.hidroforKw,0),
+      otoparkKw:n(o.otoparkKw,0),digerKw:n(o.digerKw,0),ayriPano:o.ayriPano!==false},
+    hariciPanolar:(Array.isArray(S.hariciPanolar)?S.hariciPanolar:[]).map(function(p){
+      return {ad:mlzAdTemiz(p.ad,'Harici Pano'),kw:n(p.kw,0),faz:sec(p.faz,['tri','mono']),mesafe:n(p.mesafe,25),esz:n(p.esz,1),rcd:sec(String(p.rcd),['300','30','30B'])}; }),
+    asanGir:{lamba:n(a.lamba,0),priz:n(a.priz,0),buton:n(a.buton,0),kw:n(a.kw,0)}
+  };
+}
+
 var MLZ_ESZ = [
-  {min:1,max:2,k:0.60},{min:3,max:5,k:0.45},{min:5,max:10,k:0.43},{min:11,max:15,k:0.41},
+  {min:1,max:1,k:1.00},{min:2,max:2,k:0.60},{min:3,max:5,k:0.45},{min:6,max:10,k:0.43},{min:11,max:15,k:0.41},
   {min:16,max:20,k:0.39},{min:21,max:25,k:0.36},{min:26,max:30,k:0.34},{min:31,max:35,k:0.31},
   {min:36,max:40,k:0.29},{min:41,max:45,k:0.28},{min:46,max:50,k:0.26},{min:51,max:55,k:0.25},
   {min:56,max:61,k:0.24},{min:62,max:999,k:0.23}
@@ -249,7 +374,7 @@ function mlzOdaListesi(tip){
   if(y>=4) o.push({ad:'Çalışma Odası',priz:2,lamba:3,tv:0,data:1,islak:false});
   if(y>=5) o.push({ad:'Misafir Odası',priz:2,lamba:3,tv:0,data:0,islak:false});
 
-  o.push({ad:'Mutfak',priz:5,lamba:3,tv:0,data:0,islak:false});
+  o.push({ad:'Mutfak',priz:5,lamba:3,tv:1,data:0,islak:false});
   o.push({ad:'Banyo',priz:1,lamba:1,tv:0,data:0,islak:true});
   o.push({ad:'WC',priz:1,lamba:1,tv:0,data:0,islak:true});
   if(y>=4) o.push({ad:'2. Banyo',priz:1,lamba:1,tv:0,data:0,islak:true});
@@ -270,7 +395,7 @@ function mlzOdaKartHTML(oda, gIdx, oIdx){
   h+='<button onclick="mlzOdaSil('+gIdx+','+oIdx+')">✕</button>';
   h+='<div class="mlz-oda-card-title">';
   h+='<span>'+icon+'</span>';
-  h+='<input type="text" value="'+oda.ad+'" onchange="mlzOdaAdDegis(\''+id+'\',this.value)" onfocus="this.style.borderBottomColor=\'var(--primary)\'" onblur="this.style.borderBottomColor=\'rgba(196,112,62,0.25)\'">';
+  h+='<input type="text" value="'+mlzHtmlKacis(oda.ad)+'" onchange="mlzOdaAdDegis(\''+id+'\',this.value)" onfocus="this.style.borderBottomColor=\'var(--primary)\'" onblur="this.style.borderBottomColor=\'rgba(196,112,62,0.25)\'">';
   h+='</div>';
   h+='<label>';
   h+='<input type="checkbox" '+islakChecked+' onchange="mlzIslakDegis(\''+id+'\',this.checked)">';
@@ -298,7 +423,7 @@ function mlzOdaKartHTML(oda, gIdx, oIdx){
 function mlzPM(id, key, dir){
   var parts=id.replace('d','').split('o'), gi=parseInt(parts[0]), oi=parseInt(parts[1]);
   var dt=mlzState.daireTipleri[gi]; if(!dt||!dt.odalar[oi]) return;
-  dt.odalar[oi][key]=Math.max(0,dt.odalar[oi][key]+dir);
+  dt.odalar[oi][key]=Math.min(MLZ_SINIR[key].max,Math.max(0,dt.odalar[oi][key]+dir));
   var prefix=key==='priz'?'p':key==='lamba'?'l':key==='tv'?'t':'da';
   var el=document.getElementById('mlz-'+prefix+'-'+id);
   if(el)el.textContent=dt.odalar[oi][key];
@@ -319,7 +444,7 @@ function mlzIslakDegis(id, islak){
 function mlzOdaAdDegis(id, yeniAd){
   var parts=id.replace('d','').split('o'), gi=parseInt(parts[0]), oi=parseInt(parts[1]);
   var dt=mlzState.daireTipleri[gi]; if(!dt||!dt.odalar[oi]) return;
-  dt.odalar[oi].ad=yeniAd.trim()||dt.odalar[oi].ad;
+  dt.odalar[oi].ad=mlzAdTemiz(yeniAd,dt.odalar[oi].ad);
 }
 
 function mlzGoster(ids){ids.forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='block';});}
@@ -388,6 +513,7 @@ function mlzBinaSec(tip, btn){
 function mlzOdaEkle(gi){
   if(gi===undefined) gi=0;
   var dt=mlzState.daireTipleri[gi]; if(!dt) return;
+  if(dt.odalar.length>=MLZ_SINIR.odaSay.max) return;
   dt.odalar.push({ad:'Yeni Oda',priz:2,lamba:1,tv:0,data:0,islak:false});
   mlzOdaRender();
   setTimeout(function(){
@@ -569,7 +695,7 @@ function mlzSenMetin(){
     });
     L.push('Sistem            : '+(d.trifaze?'3 Faz 400V':'Monofaze 220V'));
     L.push('Ana besleme       : '+d.besleme.label+' · '+d.besM+' m');
-    if(d.otoMalzeme) L.push('  ! Ana besleme bakıra çevrildi — '+d.otoMalzeme.eskiLabel+' ('+d.otoMalzeme.eskiA+'A) yetersizdi');
+    if(d.otoMalzeme) L.push('  ! Ana besleme bakıra çevrildi — '+d.otoMalzeme.eskiLabel+' yetersizdi');
     L.push('');
     L.push('Pano & koruma malzemeleri:');
     (d.panoListe||[]).forEach(function(x){
@@ -577,9 +703,9 @@ function mlzSenMetin(){
     });
     L.push('');
     L.push('Kolon / besleme kabloları:');
-    (d.kolonSonuclar||[]).forEach(function(k){ L.push('  NYY '+k.damar+'x'+k.kesit+'mm2 (iç kolon '+k.tip+') : '+k.metre+' m'); });
+    (d.kolonSonuclar||[]).forEach(function(k){ L.push('  NYY '+k.etiket+' (iç kolon '+k.tip+') : '+k.metre+' m'); });
     (d.ekKolonlar||[]).forEach(function(k){
-      L.push('  '+(k.yanmaz?'N2XH FE180 ':'NYY ')+k.damar+'x'+k.kesit+'mm2 ('+k.ad+') : '+k.metre+' m'+(k.akim>0?(' · '+mlzVir(k.akim,1)+'A'):''));
+      L.push('  '+(k.yanmaz?'N2XH FE180 ':'NYY ')+k.etiket+' ('+k.ad+') : '+k.metre+' m'+(k.akim>0?(' · '+mlzVir(k.akim,1)+'A'):''));
     });
     L.push('');
     L.push('Daire içi toplam  : '+d.topPriz+' priz, '+d.topIslak+' etanj, '+d.topLamba+' armatür, '+
@@ -631,7 +757,7 @@ function mlzSenYukle(){
   catch(e){ mlzSenDurum('Geri yükleme verisi okunamadı (bozuk JSON).',true); return; }
   if(!p||!p.s||!p.s.binaTip){ mlzSenDurum('Geri yükleme verisi eksik ya da tanınmıyor.',true); return; }
   mlzDurumUygula(p);
-  mlzSenDurum('Senaryo geri yüklendi'+(p.not?(' — '+p.not):'')+'. Hesaplama yenilendi.');
+  mlzSenDurum('Senaryo geri yüklendi'+(p.not?(' — '+p.not):'')+(window._mlzPdfData?'. Hesaplama yenilendi.':'. Değerler çalışma aralığı dışında olduğu için hesap yapılmadı.'),!window._mlzPdfData);
 }
 
 function mlzBtnAktif(secici, dataAd, deger){
@@ -646,7 +772,7 @@ function mlzInpAyarla(id, deger){
 }
 
 function mlzDurumUygula(p){
-  var S=p.s, D=p.d||{};
+  var S=mlzDurumTemizle(p.s), D=p.d||{};
   /* 1) Durum */
   mlzState.binaTip=S.binaTip;
   mlzState.katSay=S.katSay||1;
@@ -684,6 +810,7 @@ function mlzDurumUygula(p){
 
   /* 3) Buton grupları */
   mlzBtnAktif('[data-bina]','bina',S.binaTip);
+  mlzBtnAktif('.mlz-kat-btn','kat',mlzState.katSay);
   mlzBtnAktif('.mlz-opano-btn','opano',(mlzState.ortak.ayriPano===false)?'yok':'var');
   mlzBtnAktif('.mlz-hat-btn','hat',mlzState.hatTip);
   mlzBtnAktif('.mlz-kolon-btn','kolon',mlzState.kolonMat);
@@ -823,13 +950,14 @@ function mlzMotorTabloKapat(){
 
 /* ── HARİCİ PANO YÖNETİMİ ── */
 function mlzHPanoEkle(){
+  if(mlzState.hariciPanolar.length>=MLZ_SINIR.hpanoSay.max) return;
   mlzState.hariciPanolar.push({ad:'Yeni Pano', kw:0, faz:'tri', mesafe:25, esz:1, rcd:'300'});
   mlzHPanoRender();
 }
 function mlzHPanoSil(i){ mlzState.hariciPanolar.splice(i,1); mlzHPanoRender(); }
 function mlzHPanoDegis(i, alan, val){
   var p=mlzState.hariciPanolar[i]; if(!p) return;
-  if(alan==='ad'){ p.ad=(val&&val.trim())?val.trim():'Harici Pano'; }
+  if(alan==='ad'){ p.ad=mlzAdTemiz(val,'Harici Pano'); }
   else if(alan==='faz'||alan==='rcd'){ p[alan]=val; }
   else { var v=parseFloat(val); p[alan]=isNaN(v)?0:v; }
 }
@@ -845,11 +973,11 @@ function mlzHPanoRender(){
       '<button class="mlz-daire-sil" onclick="mlzHPanoSil('+i+')">✕</button></div>'+
       '<div class="mlz-om-grid">'+
       '<div><label class="mlz-lbl">Pano adı</label><input type="text" value="'+mlzHtmlKacis(p.ad)+'" class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'ad\',this.value)"></div>'+
-      '<div><label class="mlz-lbl">Güç (kW)</label><input type="number" value="'+p.kw+'" min="0" max="500" step="0.1" class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'kw\',this.value)"></div>'+
+      '<div><label class="mlz-lbl">Güç (kW)</label><input type="number" value="'+p.kw+'" min="0.5" max="'+MLZ_SINIR.hpano.kw.max+'" step="0.1" class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'kw\',this.value)"></div>'+
       '<div><label class="mlz-lbl">Faz</label><select class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'faz\',this.value)">'+
         '<option value="mono"'+(p.faz==='mono'?' selected':'')+'>Monofaze</option>'+
         '<option value="tri"'+(p.faz!=='mono'?' selected':'')+'>Trifaze</option></select></div>'+
-      '<div><label class="mlz-lbl">ADP mesafesi (m)</label><input type="number" value="'+p.mesafe+'" min="1" max="500" class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'mesafe\',this.value)"></div>'+
+      '<div><label class="mlz-lbl">ADP mesafesi (m)</label><input type="number" value="'+p.mesafe+'" min="1" max="'+MLZ_SINIR.hpano.mesafe.max+'" class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'mesafe\',this.value)"></div>'+
       '<div><label class="mlz-lbl">Eş zamanlılık</label><input type="number" value="'+p.esz+'" min="0.1" max="1" step="0.05" class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'esz\',this.value)"></div>'+
       '<div><label class="mlz-lbl">Kaçak akım koruma</label><select class="mlz-input-sm" onchange="mlzHPanoDegis('+i+',\'rcd\',this.value)">'+
         '<option value="300"'+(p.rcd==='300'?' selected':'')+'>300mA (yangın koruma)</option>'+
@@ -878,7 +1006,7 @@ function mlzOrtakHacimEkle(){
 }
 function mlzOrtakHacimAdDegis(idx, val){
   var dt=mlzState.daireTipleri[idx]; if(!dt) return;
-  dt.tip=(val&&val.trim())?val.trim():'Bodrum';
+  dt.tip=mlzAdTemiz(val,'Bodrum');
   mlzOdaRender(); mlzCihazRender();
 }
 
@@ -902,7 +1030,7 @@ function mlzDaireTipDegis(idx, tip){
 function mlzDaireAdetDegis(idx, val){
   /* F03: 2,5 aşağı kesilmez, boş/0/eksi 1'e dönmez, üst sınır aşılmaz; geçersizde önceki değer geri yazılır */
   var dt=mlzState.daireTipleri[idx]; if(!dt) return;
-  var n=Number(String(val).trim().replace(',','.')), ust=dt.ortakMi?20:50;
+  var n=Number(String(val).trim().replace(',','.')), ust=dt.ortakMi?MLZ_SINIR.hacimAdet.max:MLZ_SINIR.toplamDaire.max;
   if(String(val).trim()==='' || !Number.isInteger(n) || n<1 || n>ust){ mlzDaireRender(); return; }
   dt.adet=n;
   mlzOdaRender();
@@ -953,7 +1081,7 @@ function mlzDaireRender(){
         '<span>Ortak Hacim '+hacimNo+'</span>'+
         '<input type="text" value="'+mlzHtmlKacis(d.tip)+'" class="mlz-input-sm" onchange="mlzOrtakHacimAdDegis('+i+',this.value)">'+
         '<label>Adet:</label>'+
-        '<input type="number" value="'+d.adet+'" min="1" max="20" class="mlz-input-sm" onchange="mlzDaireAdetDegis('+i+',this.value)">'+
+        '<input type="number" value="'+d.adet+'" min="1" max="'+MLZ_SINIR.hacimAdet.max+'" class="mlz-input-sm" onchange="mlzDaireAdetDegis('+i+',this.value)">'+
         '</div>'+
         '<button class="mlz-daire-sil" onclick="mlzDaireSil('+i+')">✕</button>'+
         '</div></div>';
@@ -966,7 +1094,7 @@ function mlzDaireRender(){
       ['1+1','2+1','3+1','4+1','5+1'].map(function(t){return '<option value="'+t+'"'+(d.tip===t?' selected':'')+'>'+t+'</option>';}).join('')+
       '</select>'+
       '<label>Adet:</label>'+
-      '<input type="number" value="'+d.adet+'" min="1" max="50" class="mlz-input-sm" onchange="mlzDaireAdetDegis('+i+',this.value)">'+
+      '<input type="number" value="'+d.adet+'" min="1" max="'+MLZ_SINIR.toplamDaire.max+'" class="mlz-input-sm" onchange="mlzDaireAdetDegis('+i+',this.value)">'+
       '</div>'+
       (konutSay>1?'<button class="mlz-daire-sil" onclick="mlzDaireSil('+i+')">✕</button>':'')+
       '</div></div>';
@@ -1004,7 +1132,7 @@ var MLZ_INDIRGENMIS={35:16,50:25,70:35,95:50,120:70,150:70,185:95,240:120,300:15
    Trifaze 5 damar, monofaze 3 damar. */
 function mlzDamarEtiket(mm, trifaze){
   if(!trifaze) return '3×'+mm+'mm²';
-  if(MLZ_INDIRGENMIS[mm]) return '3×'+mm+'/'+MLZ_INDIRGENMIS[mm]+'+'+MLZ_INDIRGENMIS[mm];
+  if(MLZ_INDIRGENMIS[mm]) return '3×'+mm+'/'+MLZ_INDIRGENMIS[mm]+'+'+MLZ_INDIRGENMIS[mm]+'mm²';
   return '5×'+mm+'mm²';
 }
 /* ANA BESLEME — şebekeden sayaca gelen hat: koruma iletkeni YOKTUR.
@@ -1013,58 +1141,65 @@ function mlzDamarEtiket(mm, trifaze){
    monofaze 2 damar. 35mm² ve üzerinde nötr indirgenir → 3×35/16. */
 function mlzDamarEtiketBesleme(mm, trifaze){
   if(!trifaze) return '2×'+mm+'mm²';
-  if(MLZ_INDIRGENMIS[mm]) return '3×'+mm+'/'+MLZ_INDIRGENMIS[mm];
+  if(MLZ_INDIRGENMIS[mm]) return '3×'+mm+'/'+MLZ_INDIRGENMIS[mm]+'mm²';
   return '4×'+mm+'mm²';
 }
 
-/* ── KABLO KESİT SEÇİCİ ── */
-function mlzKesitSec(akim, malzeme){
-  var tablo=malzeme==='bakir'?MLZ.nyy_kapasite:MLZ.nayy_kapasite;
-  for(var i=0;i<tablo.length;i++){if(tablo[i].a>=akim)return tablo[i];}
-  return tablo[tablo.length-1];
+/* ── ANA BESLEME KABLOSU ──
+   Akım (Iz ≥ TMŞ) ve gerilim düşümü birlikte sağlanır; bulunamazsa null. */
+function mlzBeslemeSec(akim, hatTip, kolonMat, trifaze, guc, metre){
+  var al=kolonMat==='aluminyum', havai=hatTip==='havai';
+  var tablo=havai?(al?MLZ.aer_kapasite:MLZ.nym_kapasite):(al?MLZ.nayy_kapasite:MLZ.nyy_kapasite);
+  for(var i=0;i<tablo.length;i++){
+    var k=tablo[i], mm=typeof k.mm==='number'?k.mm:parseFloat(k.mm.split('x')[1]);
+    if(havai && !al && mm>MLZ.havai_maks_kesit) return null;
+    if(k.a<akim || mm<4) continue;
+    var gd=mlzGerilimDusumu(guc,metre,mm,trifaze,al?MLZ.iletkenlik_al:MLZ.iletkenlik_cu);
+    if(gd>MLZ.gd_besleme) continue;
+    var et=(havai&&al)?('AER '+k.mm+' (havai alüminyum)'):
+      ((havai?'NYM ':(al?'NAYY ':'NYY '))+mlzDamarEtiketBesleme(mm,trifaze)+(havai?' (havai bakır)':(al?' (yeraltı alüminyum)':' (yeraltı bakır)')));
+    return {label:et, mm:k.mm, a:k.a, gd:gd};
+  }
+  return null;
 }
-/* Bir alt sınır kesitini, taşıma kapasitesiyle birlikte bakır tablosundan
-   döndürür — kapasite elle yazılmaz, tabloyla her zaman tutarlı kalır. */
-function mlzKesitMin(mm){
-  for(var i=0;i<MLZ.nyy_kapasite.length;i++){
-    if(MLZ.nyy_kapasite[i].mm===mm) return {mm:mm,a:MLZ.nyy_kapasite[i].a};
-  }
-  return {mm:mm,a:mlzKesitSec(0,'bakir').a};
+/* ── GERİLİM DÜŞÜMÜ (%) ── trifaze: 100·P·L/(κ·S·U²), monofaze: 200·P·L/(κ·S·U²) */
+function mlzGerilimDusumu(guc, metre, mm, trifaze, iletkenlik){
+  var U=trifaze?400:230;
+  return (trifaze?100:200)*guc*metre/(iletkenlik*mm*U*U);
 }
-function mlzNymSec(akim){
-  for(var i=0;i<MLZ.nym_kapasite.length;i++){if(MLZ.nym_kapasite[i].a>=akim)return MLZ.nym_kapasite[i];}
-  return MLZ.nym_kapasite[MLZ.nym_kapasite.length-1];
+function mlzStdSec(liste, deger){
+  for(var i=0;i<liste.length;i++){ if(liste[i]>=deger) return liste[i]; }
+  return null;
 }
-function mlzAerSec(akim){
-  for(var i=0;i<MLZ.aer_kapasite.length;i++){if(MLZ.aer_kapasite[i].a>=akim)return MLZ.aer_kapasite[i];}
-  return MLZ.aer_kapasite[MLZ.aer_kapasite.length-1];
+/* ── HAT SEÇİCİ — koruma ve kablo BİRLİKTE seçilir ──
+   Her tali hatta üç koşul aynı anda sağlanır:
+     Ib ≤ In   (şalter yük altında atmaz)
+     In ≤ Iz   (şalter kabloyu korur)
+     %e ≤ sınır (gerilim düşümü)
+   63A üstünde otomatik sigorta yerine kompakt şalter (TMŞ) yazılır. */
+function mlzHatSec(o){
+  var In=mlzStdSec(MLZ.mcb_std,Math.max(o.akim,o.minIn||0)), tmsMi=false;
+  if(In===null){ In=mlzStdSec(MLZ.tms_std,o.akim); tmsMi=true; }
+  var kes=null;
+  if(In!==null) for(var i=0;i<MLZ.nyy_kapasite.length;i++){
+    var k=MLZ.nyy_kapasite[i];
+    if(k.mm>=o.minKesit && k.a>=In && mlzGerilimDusumu(o.guc,o.metre,k.mm,o.trifaze,MLZ.iletkenlik_cu)<=o.gd){ kes=k; break; }
+  }
+  if(!kes) return null;
+  return {In:In, tms:tmsMi, kesit:kes.mm, kesitA:kes.a,
+    gd:mlzGerilimDusumu(o.guc,o.metre,kes.mm,o.trifaze,MLZ.iletkenlik_cu)};
 }
-function mlzBeslemeSec(akim, hatTip, kolonMat, trifaze){
-  if(hatTip==='havai' && kolonMat==='aluminyum'){
-    var k=mlzAerSec(akim); return {label:'AER '+k.mm+' (havai alüminyum)',mm:k.mm,a:k.a};
-  }
-  if(hatTip==='havai' && kolonMat==='bakir'){
-    var k=mlzNymSec(akim); return {label:'NYM '+mlzDamarEtiketBesleme(k.mm,trifaze)+' (havai bakır)',mm:k.mm,a:k.a};
-  }
-  if(hatTip==='yeralti' && kolonMat==='bakir'){
-    var k=mlzKesitSec(akim,'bakir'); return {label:'NYY '+mlzDamarEtiketBesleme(k.mm,trifaze)+' (yeraltı bakır)',mm:k.mm,a:k.a};
-  }
-  var k=mlzKesitSec(akim,'aluminyum'); return {label:'NAYY '+mlzDamarEtiketBesleme(k.mm,trifaze)+' (yeraltı alüminyum)',mm:k.mm,a:k.a};
+function mlzSalterAd(h, trifaze){
+  return h.tms?('TMŞ '+h.In+'A'):((trifaze?'4P':'2P')+' MCB '+h.In+'A '+MLZ.adp_kesme_kap);
 }
-/* TMS artik hesaplanan bina akimina uste yuvarlanarak degil, ana besleme
-   kablosunun tasima kapasitesine (Iz) gore koruma koordinasyonuyla
-   seciliyor: In, Iz'yi asmayan en buyuk standart deger (Ib <= In <= Iz).
-   Saha/proje onayli ornek: 3x35/16+16 NYY (Iz=143A) -> In=125A. Cagri
-   yeri besleme kablosu belirlendikten SONRA (bkz. mlzHesapla). */
-function mlzTmsSec(kabloAkim, minAkim){
-  var secilen=MLZ.tms_std[0];
-  for(var i=0;i<MLZ.tms_std.length;i++){
-    if(MLZ.tms_std[i]<=kabloAkim) secilen=MLZ.tms_std[i]; else break;
-  }
-  if(minAkim!==undefined && secilen<minAkim){
-    for(var j=0;j<MLZ.tms_std.length;j++){if(MLZ.tms_std[j]>=minAkim){secilen=MLZ.tms_std[j];break;}}
-  }
-  return secilen;
+/* RCD anma akımı üstündeki şalterden küçük olamaz. */
+function mlzRcdAd(In, trifaze, tip){
+  var r=mlzStdSec(MLZ.rcd_std,In);
+  if(r===null) return 'Toroidli kaçak akım rölesi (RCD) '+tip+' + açtırma bobini';
+  return (trifaze?'4P':'2P')+' RCD '+r+'A '+tip;
+}
+function mlzMotorAkim(guc){
+  return Math.round(guc/(1.732*400*MLZ.motor_cosfi*MLZ.motor_verim)*10)/10;
 }
 
 /* Daireler katlara eşit dağıtılır; artan daireler ÜST katlara konur
@@ -1081,7 +1216,8 @@ function mlzDiyafonKabloM(topDaire, katSay, girisPay){
 
 /* ── EŞ ZAMANLILIK ── */
 function mlzEszKatsayi(daireSay){
-  if(daireSay<=2) return 0.60;
+  /* Tek dairede bina katsayısı uygulanmaz: 0,60/0,40 kademesi zaten daireye aittir. */
+  if(daireSay<=1) return 1;
   for(var i=0;i<MLZ_ESZ.length;i++){if(daireSay>=MLZ_ESZ[i].min&&daireSay<=MLZ_ESZ[i].max)return MLZ_ESZ[i].k;}
   return 0.23;
 }
@@ -1114,11 +1250,12 @@ function mlzOdaAgregasyonTopla(odalar, basitDevre){
   odalar.forEach(function(o){
     if(o.islak){a.tIslakPriz+=o.priz;} else {a.tPriz+=o.priz;}
     a.tLamba+=o.lamba; a.tTV+=(o.tv||0); a.tData+=(o.data||0);
-    /* Aydınlatma devre sayısı: WC/Banyo/Balkon 1 devre (basit),
-       diğer tüm odalar (Salon, Mutfak, Koridor, Yatak Odaları vb.) 3 merkezi
-       + 1 gizli/indirekt ışık = 4 devre. (Bircan Elektrik saha uygulaması) */
-    var basitMi=basitDevre||/^(WC|Banyo|Balkon)/i.test(o.ad);
-    var devre=basitMi?1:4;
+    /* Aydınlatma devre sayısı: ıslak/küçük hacimler (WC, banyo, balkon…) 1 devre;
+       3 ve üzeri lambalı odalar 3 merkezi + 1 gizli ışık = 4 devre (Bircan
+       Elektrik saha uygulaması). 1–2 lambalı odada devre = lamba sayısı,
+       lambası olmayan odada anahtar yoktur. */
+    var basitMi=basitDevre||/(^|\s)(WC|Banyo|Duş|Balkon|Teras)/i.test(o.ad);
+    var devre=o.lamba<=0?0:(basitMi?1:(o.lamba>=3?4:o.lamba));
     a.lambaDevreSay+=devre;
     if(o.islak) a.islakDevreSay+=devre; // ıslak zemindeki buata giden tevzi hattı topraklı olmalı
     var kh=mlzAnahtarKasaHesapla(devre);
@@ -1162,7 +1299,7 @@ function mlzDaireHesaplaTek(a, cihazlar, tip, adet, mesafeOlcek){
 
   var prizHat=Math.ceil((tPriz+tIslakPriz)/MLZ.max_priz_hat);
 
-  /* Pano MCB sayısı: bir hat/linyeye maks 7 priz, maks 8 aydınlatma devresi
+  /* Pano MCB sayısı: bir hat/linyeye maks 6 priz, maks 8 aydınlatma devresi
      bağlanabilir (saha kuralı) — her oda-devresi için ayrı MCB AÇILMAZ,
      devreler bu limitlere göre ortak hatlara/MCB'lere gruplanır. Kablo
      metrajı (siyah25 vb.) hâlâ gerçek devre sayısına göre hesaplanır çünkü
@@ -1246,7 +1383,7 @@ function mlzDaireHesaplaTek(a, cihazlar, tip, adet, mesafeOlcek){
    ══════════════════════════════════════════ */
 function mlzOrtakBos(){
   return {lamba:0,priz:0,ayriPano:false,lambaGuc:0,prizGuc:0,ekGuc:0,
-    tesisatGuc:0,motorGuc:0,kuruluGuc:0,eszGuc:0,lambaHat:0,prizHat:0};
+    motorlar:[],tesisatGuc:0,motorGuc:0,kuruluGuc:0,eszGuc:0,lambaHat:0,prizHat:0};
 }
 /* Ortak mahal = merdiven/kat/giriş aydınlatması, ortak prizler ve elle
    girilen motor yükleri (hidrofor, otopark/çevre, diğer). Bodrum, sığınak
@@ -1276,6 +1413,8 @@ function mlzOrtakHesapla(S, katSay){
     tesisatGuc:tesisat, motorGuc:Math.round(ekGuc),
     kuruluGuc:tesisat+Math.round(ekGuc),
     eszGuc:Math.round(mlzEszMustakil(tesisat)),
+    motorlar:[{ad:'Hidrofor',kw:o.hidroforKw||0,motor:true},{ad:'Otopark + çevre aydınlatması',kw:o.otoparkKw||0},{ad:'Diğer ortak yük',kw:o.digerKw||0}]
+      .filter(function(m){return m.kw>0;}),
     lambaHat:lamba>0?Math.ceil(lamba/MLZ.ortak_lamba_hat):0,
     prizHat:priz>0?Math.ceil(priz/MLZ.ortak_priz_hat):0
   };
@@ -1297,14 +1436,14 @@ function mlzHariciHesapla(S){
     var eszGuc=Math.round(kurulu*esz);
     var akim=tri?eszGuc/(1.732*400):eszGuc/230;
     akim=Math.round(akim*10)/10;
-    var kesit=mlzKesitSec(akim,'bakir');
-    if(kesit.mm<MLZ.harici_kolon_min) kesit=mlzKesitMin(MLZ.harici_kolon_min);
-    var rcdEtiket={'300':'40A 300mA','30':'40A 30mA Tip-A','30B':'40A 30mA Tip-B (DC kaçaklı)'}[p.rcd||'300'];
+    var metre=p.mesafe;
+    var h=mlzHatSec({akim:akim,guc:eszGuc,metre:metre,trifaze:tri,gd:MLZ.gd_pano,minIn:MLZ.pano_giris_mcb_min,minKesit:MLZ.harici_kolon_min});
+    if(!h) return {ad:p.ad,hata:true};
+    var rcdTip={'300':'300mA','30':'30mA Tip-A','30B':'30mA Tip-B (DC kaçaklı)'}[p.rcd||'300'];
     return {ad:p.ad||'Harici Pano', kw:p.kw, trifaze:tri, esz:esz,
       kuruluGuc:kurulu, eszGuc:eszGuc, akim:akim,
-      mesafe:Math.max(1,Math.round(p.mesafe||MLZ.harici_hat_m)),
-      damar:tri?'5':'3', kesit:kesit.mm, kesitA:kesit.a,
-      mcb:mlzMcbSec(akim,MLZ.pano_giris_mcb_min), rcd:rcdEtiket};
+      mesafe:Math.ceil(metre), hat:h, gd:h.gd,
+      damar:tri?'5':'3', kesit:h.kesit, kesitA:h.kesitA, mcb:h.In, rcd:mlzRcdAd(h.In,tri,rcdTip)};
   });
 }
 /* ── PANO LİSTESİ GRUPLAMA ──
@@ -1342,29 +1481,24 @@ function mlzPanoSirala(liste){
   return liste;
 }
 
-function mlzMcbSec(akim, min){
-  var v=null;
-  for(var i=0;i<MLZ.mcb_std.length;i++){if(MLZ.mcb_std[i]>=akim){v=MLZ.mcb_std[i];break;}}
-  if(v===null) v=MLZ.mcb_std[MLZ.mcb_std.length-1];
-  if(min!==undefined && v<min) v=min;
-  return v;
-}
-
 /* ══════════════════════════════════════════
    ANA HESAPLAMA MOTORU
    ══════════════════════════════════════════ */
 function mlzHesapla(){
   var S=mlzState, isBina=S.binaTip==='apartman';
   if(!S.binaTip){alert('Önce bina tipini seçin.');return;}
-  var katSay=S.katSay, direkM=parseInt(document.getElementById('mlz-direk').value)||10;
+  var sinirHata=mlzSinirKontrol();
+  mlzSinirGoster(sinirHata);
+  if(sinirHata.length) return;
+  var katSay=S.katSay, direkM=parseFloat(document.getElementById('mlz-direk').value);
 
   /* Bina taban ölçüsü (eni×boyu) — topraklama çevre hesabında zaten
      kullanılıyordu; artık daire içi kablo metrajı sabitlerini de
      ölçeklemek için en başta okunuyor (bkz. MLZ.kablo_baz_alan). Ölçek
      sadece taban ALANINA (tA*tB) bağlıdır, eni/boy oranına değil. */
-  var tA=parseInt(document.getElementById('mlz-bina-a').value)||10;
-  var tB=parseInt(document.getElementById('mlz-bina-b').value)||10;
-  var girilenAlan=tA*tB;
+  var tA=parseFloat(document.getElementById('mlz-bina-a').value);
+  var tB=parseFloat(document.getElementById('mlz-bina-b').value);
+  var girilenAlan=Math.round(tA*tB*10)/10;
   /* Kat başına daire sayısı taban oturumunun alt sınırını belirler:
      bir daire en az MLZ.min_daire_oturum m² kaplar. Girilen taban bunun
      altındaysa hesap alt sınırdan yapılır ve kullanıcı uyarılır. */
@@ -1431,8 +1565,7 @@ function mlzHesapla(){
 
      2. KADEME — tablo katsayısı (MLZ_ESZ):
         1. kademe toplamı, tüketim birimi sayısına göre tablodan gelen
-        katsayıyla çarpılır. Birim sayısı = daire adedi + ortak mahal (1
-        birim) + her ortak hacim adedi. Yani 10 daire + ortak alan = 11.
+        katsayıyla çarpılır. Katsayı yalnızca daire sayısına göre okunur.
 
      3. ÇARPANSIZ EKLER (tablodan SONRA, hiçbir katsayı uygulanmadan):
         asansör motoru, hidrofor/pompa ve diğer ortak motor yükleri,
@@ -1456,7 +1589,7 @@ function mlzHesapla(){
   if(S.asansor && isBina){
     var asanKwGir=(S.asanGir&&S.asanGir.kw>0)?S.asanGir.kw:0;
     asansorGuc=asanKwGir>0?Math.round(asanKwGir*1000):Math.round(katSay*MLZ.asansor_kw_kat*1000);
-    asansorAkim=Math.round(asansorGuc/(1.732*380)*10)/10;
+    asansorAkim=mlzMotorAkim(asansorGuc);
   }
 
   var ort=isBina?mlzOrtakHesapla(S,katSay):mlzOrtakBos();
@@ -1472,13 +1605,15 @@ function mlzHesapla(){
     ortakHacimAdet+=d.adet;
   });
   var hpKurulu=0, hpEsz=0;
-  hpanolar.forEach(function(p){ hpKurulu+=p.kuruluGuc; hpEsz+=p.eszGuc; });
+  hpanolar.forEach(function(p){ if(p.hata) return; hpKurulu+=p.kuruluGuc; hpEsz+=p.eszGuc; });
 
   topKuruluGuc+=asansorGuc+ort.kuruluGuc+ortakHacimKurulu+hpKurulu;
 
   /* 2. kademe: tabloya giren toplam ve birim sayısı */
   var kademeliToplam=topDaireEszGuc+ort.eszGuc+ortakHacimEsz;
-  var eszBirimSayisi=topDaire+(ort.eszGuc>0?1:0)+ortakHacimAdet;
+  /* Tablo yalnızca DAİRE sayısına göre okunur (EİTY m.57). Ortak mahal birim
+     sayılırsa yük eklendikçe katsayı düşüp bina gücü azalıyordu. */
+  var eszBirimSayisi=topDaire;
   var eszK=1, tabloEsz=kademeliToplam;
   /* 3. aşama: çarpansız ekler */
   var carpansizEk=asansorGuc+ort.motorGuc+hpEsz;
@@ -1491,7 +1626,8 @@ function mlzHesapla(){
     topEszGuc=tabloEsz;
   }
 
-  var trifaze=topEszGuc>5000;
+  /* Apartman daima üç fazlı beslenir (ortak pano ve daireler üç fazlıdır). */
+  var trifaze=isBina||topEszGuc>5000;
   var voltaj=trifaze?400:220;
   /* Ana giris hatti akimi cosfi=0,9 kabulu (KCETAS baglanti hatti
      projelerindeki pratikle ortussun diye) ve 400V nominal gerilimle
@@ -1512,78 +1648,28 @@ function mlzHesapla(){
 
   // İç kolon — 3 faz + nötr + toprak (trifaze) ya da faz + nötr + toprak (mono)
   var kolonDamar=daireTri?'5':'3';
-  var kolonSonuclar=[];
-  var maxKolonKesit=MLZ.kolon_min;
+  var kolonSonuclar=[], hatHata=[], altSalter=0;
   if(isBina){
     daireSonuclar.forEach(function(d){
       var dAkim=daireTri?d.eszGuc/(1.732*380):d.eszGuc/220;
       dAkim=Math.round(dAkim*10)/10;
-      var kKesit=mlzKesitSec(dAkim,'bakir');
-      if(kKesit.mm<MLZ.kolon_min) kKesit=mlzKesitMin(MLZ.kolon_min);
-      if(kKesit.mm>maxKolonKesit) maxKolonKesit=kKesit.mm;
-      var ortaKat=Math.ceil(katSay/2);
+      /* Kesit EN ÜST kattaki daireye göre seçilir (en uzun hat); metraj ortalamadır. */
+      var h=mlzHatSec({akim:dAkim,guc:d.eszGuc,metre:katSay*MLZ.kat_h+MLZ.kolon_ek,trifaze:daireTri,gd:MLZ.gd_kolon,minIn:MLZ.pano_giris_mcb_min,minKesit:MLZ.kolon_min});
+      if(!h){ hatHata.push(d.tip+' daire kolonu'); return; }
+      altSalter=Math.max(altSalter,h.In); d.hat=h;
+      var ortaKat=(katSay+1)/2;
       var kM=Math.round((ortaKat*MLZ.kat_h+MLZ.kolon_ek)*d.adet);
-      kolonSonuclar.push({tip:d.tip,adet:d.adet,kesit:kKesit.mm,damar:kolonDamar,metre:kM,akim:dAkim});
+      kolonSonuclar.push({tip:d.tip,adet:d.adet,kesit:h.kesit,damar:kolonDamar,etiket:mlzDamarEtiket(h.kesit,daireTri),metre:kM,akim:dAkim,gd:h.gd});
     });
   } else {
     var dAkim=trifaze?topEszGuc/(1.732*380):topEszGuc/220;
     dAkim=Math.round(dAkim*10)/10;
-    var kKesit=mlzKesitSec(dAkim,'bakir');
-    if(kKesit.mm<MLZ.kolon_min) kKesit=mlzKesitMin(MLZ.kolon_min);
-    if(kKesit.mm>maxKolonKesit) maxKolonKesit=kKesit.mm;
     var kM=MLZ.ic_kolon+(S.binaTip==='villa'?(S.katSay*MLZ.kat_h):0);
-    kolonSonuclar.push({tip:'Kolon',adet:1,kesit:kKesit.mm,damar:kolonDamar,metre:Math.round(kM),akim:dAkim});
-  }
-
-  // Besleme
-  var maxKolonAkimKap=0;
-  kolonSonuclar.forEach(function(k){
-    for(var i=0;i<MLZ.nyy_kapasite.length;i++){
-      if(MLZ.nyy_kapasite[i].mm===k.kesit){
-        if(MLZ.nyy_kapasite[i].a>maxKolonAkimKap) maxKolonAkimKap=MLZ.nyy_kapasite[i].a;
-        break;
-      }
-    }
-  });
-  /* ── KORUMA ZİNCİRİ: kol akımı → TMŞ → kablo ──
-     Sıra TMŞ'den kurulur, kablodan değil:
-       1) Kol akımı Ib = eş zamanlı güç / (√3 × 400 × cosφ)
-       2) TMŞ akımı = Ib × 1,27 (kalkış akımlarında atmasın diye emniyet payı)
-       3) TMŞ (In) = bu değeri karşılayan en küçük standart kademe
-       4) Kablo, seçilen TMŞ'yi taşıyacak şekilde seçilir (Iz ≥ In)
-     Böylece hem Ib ≤ In (yük altında atmaz) hem In ≤ Iz (kablo kendi
-     korumasından önce ısınmaz) sağlanır.
-     Onaylı proje ile doğrulama: Ib=93,3A → ×1,27 = 118,5A → TMŞ 125A →
-     NYY 3×35/16+16 bakır (Iz=143A). Projedeki seçimin aynısı. */
-  var tmsAkim=Math.round(binaAkim*MLZ.tms_emniyet*10)/10;
-  var tms=MLZ.tms_std[MLZ.tms_std.length-1];
-  for(var ti=0;ti<MLZ.tms_std.length;ti++){
-    if(MLZ.tms_std[ti]>=tmsAkim){tms=MLZ.tms_std[ti];break;}
-  }
-  var besMinAkim=Math.max(tms, maxKolonAkimKap);
-  var besleme=mlzBeslemeSec(besMinAkim, S.hatTip, S.kolonMat, trifaze);
-  var besM=direkM+5;
-
-  /* ── OTOMATİK DÜZELTMELER ──
-     Kesit seçimi kullanıcının değil programın işidir; "bir üst kesite
-     geçin" diye uyarı verilmez, gereken geçiş burada YAPILIR.
-       1) HAVAİ HAT SINIRI: havai besleme en fazla 10mm² ile yapılır;
-          gereken kesit bunu aşıyorsa hat otomatik YERALTINA çevrilir.
-       2) MALZEME TÜKENMESİ: alüminyum tablosundaki en büyük kesit bile
-          TMŞ'yi taşımıyorsa bakıra geçilir. Alüminyum kesit büyüdüğü
-          sürece (95, 120, 150…) bakıra KAÇILMAZ — kesit yükseltilir. */
-  var otoHat=null, otoMalzeme=null;
-  var besHat=S.hatTip, besMat=S.kolonMat;
-  if(besHat==='havai' && parseFloat(besleme.mm)>MLZ.havai_maks_kesit){
-    otoHat={eskiLabel:besleme.label, eskiMm:besleme.mm};
-    besHat='yeralti';
-    besleme=mlzBeslemeSec(besMinAkim, besHat, besMat, trifaze);
-  }
-  if(besMat==='aluminyum' && besleme.a<besMinAkim){
-    var bakirSec=mlzBeslemeSec(besMinAkim, besHat, 'bakir', trifaze);
-    if(bakirSec.a>=besleme.a){
-      otoMalzeme={eskiLabel:besleme.label, eskiA:besleme.a};
-      besMat='bakir'; besleme=bakirSec;
+    var h=mlzHatSec({akim:dAkim,guc:topEszGuc,metre:kM,trifaze:trifaze,gd:MLZ.gd_kolon,minIn:MLZ.pano_giris_mcb_min,minKesit:MLZ.kolon_min});
+    if(!h) hatHata.push('İç kolon');
+    else {
+      altSalter=h.In; daireSonuclar[0].hat=h;
+      kolonSonuclar.push({tip:'Kolon',adet:1,kesit:h.kesit,damar:kolonDamar,etiket:mlzDamarEtiket(h.kesit,trifaze),metre:Math.round(kM),akim:dAkim,gd:h.gd});
     }
   }
 
@@ -1592,7 +1678,15 @@ function mlzHesapla(){
      şarj panosu besleme hatları listeye hiç girmiyordu. Asansör besleme
      kolonu ise kuyu tesisat kablosuyla tek kalemde karışıyordu — artık
      ikisi ayrı ve açıkça etiketli kalemler. */
-  var ekKolonlar=[], ortAkim=0;
+  var ekKolonlar=[], ortAkim=0, ortHat=null, asanHat=null;
+  function ekHat(ad,akim,guc,metre,tri,gd,minIn,minKesit,carpan,yanmaz){
+    var h=mlzHatSec({akim:akim,guc:guc,metre:metre,trifaze:tri,gd:gd,minIn:minIn,minKesit:minKesit});
+    if(!h){ hatHata.push(ad); return null; }
+    altSalter=Math.max(altSalter,h.In);
+    ekKolonlar.push({ad:ad,damar:tri?'5':'3',kesit:h.kesit,etiket:mlzDamarEtiket(h.kesit,tri),
+      metre:Math.ceil(metre*(carpan||1)),akim:akim,gd:h.gd,yanmaz:!!yanmaz});
+    return h;
+  }
   if(isBina){
     /* Ortak mahal panosu hidroforu/otopark aydınlatmasını da beslediği için
        pano akımı tesisat + motor yükünün toplamından hesaplanır. */
@@ -1601,40 +1695,70 @@ function mlzHesapla(){
     if(ortPanoGuc>0 && ort.ayriPano){
       ortAkim=ortTri?ortPanoGuc/(1.732*400*MLZ_COSFI):ortPanoGuc/(220*MLZ_COSFI);
       ortAkim=Math.round(ortAkim*10)/10;
-      var ortKesit=mlzKesitSec(ortAkim,'bakir');
-      if(ortKesit.mm<MLZ.ortak_kolon_min) ortKesit=mlzKesitMin(MLZ.ortak_kolon_min);
-      ekKolonlar.push({ad:'Ortak mahal panosu', damar:ortTri?'5':'3', kesit:ortKesit.mm,
-        metre:Math.round(katSay*MLZ.kat_h+MLZ.kolon_ek), akim:ortAkim});
+      var ortM=Math.round(katSay*MLZ.kat_h+MLZ.kolon_ek);
+      ortHat=ekHat('Ortak mahal panosu',ortAkim,ortPanoGuc,ortM,ortTri,MLZ.gd_pano,MLZ.pano_giris_mcb_min,MLZ.ortak_kolon_min);
     }
+    /* Hidrofor / otopark / diğer yük: pano ayrı olsa da olmasa da her birinin
+       kendi hattı ve koruması vardır (monte yeri ADP ya da ortak pano). */
+    ort.motorlar.forEach(function(m){
+      m.akim=m.motor?mlzMotorAkim(m.kw*1000):Math.round(m.kw*1000/(1.732*400*MLZ_COSFI)*10)/10;
+      m.hat=ekHat(m.ad,m.akim,m.kw*1000,MLZ.ortak_hat_m,true,m.motor?MLZ.gd_motor:MLZ.gd_pano,16,2.5);
+    });
     ortakHacimSonuclar.forEach(function(oh){
       /* Tali pano üç fazlı olduğundan besleme hattı 5 damarlıdır. */
       var ohTriK=MLZ.ortak_pano_trifaze;
       var ohAkim=ohTriK?(oh.guc/(1.732*400*MLZ_COSFI)):(oh.guc/(220*MLZ_COSFI));
       ohAkim=Math.round(ohAkim*10)/10;
-      var ohKesit=mlzKesitSec(ohAkim,'bakir');
-      if(ohKesit.mm<MLZ.ortak_kolon_min) ohKesit=mlzKesitMin(MLZ.ortak_kolon_min);
-      ekKolonlar.push({ad:oh.tip+' tali panosu', damar:ohTriK?'5':'3', kesit:ohKesit.mm,
-        metre:Math.round((MLZ.kat_h+MLZ.kolon_ek+10)*oh.adet), akim:ohAkim});
+      oh.hat=ekHat(oh.tip+' tali panosu',ohAkim,oh.guc,MLZ.kat_h+MLZ.kolon_ek+10,ohTriK,MLZ.gd_pano,MLZ.pano_giris_mcb_min,MLZ.ortak_kolon_min,oh.adet);
     });
     hpanolar.forEach(function(p){
-      ekKolonlar.push({ad:p.ad, damar:p.damar, kesit:p.kesit, metre:p.mesafe, akim:p.akim});
+      if(p.hata){ hatHata.push(p.ad); return; }
+      altSalter=Math.max(altSalter,p.mcb);
+      ekKolonlar.push({ad:p.ad, damar:p.damar, kesit:p.kesit, etiket:mlzDamarEtiket(p.kesit,p.trifaze), metre:p.mesafe, akim:p.akim, gd:p.gd});
     });
     if(S.asansor){
-      var asKesit=mlzKesitSec(asansorAkim,'bakir');
-      if(asKesit.mm<MLZ.asansor_min_kesit) asKesit=mlzKesitMin(MLZ.asansor_min_kesit);
-      ekKolonlar.push({ad:'Asansör makine dairesi', damar:'5', kesit:asKesit.mm,
-        metre:Math.round(katSay*MLZ.kat_h+10), akim:asansorAkim, yanmaz:true});
+      asanHat=ekHat('Asansör makine dairesi',asansorAkim,asansorGuc,Math.round(katSay*MLZ.kat_h+10),true,MLZ.gd_motor,MLZ.pano_giris_mcb_min,MLZ.asansor_min_kesit,1,true);
     }
   }
 
+  /* ── ANA BESLEME: kol akımı → TMŞ → kablo ──
+       1) Kol akımı Ib = eş zamanlı güç / (√3 × 400 × cosφ)
+       2) TMŞ akımı = Ib × 1,27 (kalkış payı)
+       3) TMŞ (In) = bunu karşılayan en küçük standart kademe; ayrıca
+          altındaki en büyük şalterin en az BİR KADEME ÜSTÜ (seçicilik)
+       4) Kablo: Iz ≥ In ve gerilim düşümü ≤ sınır
+     Onaylı proje: Ib=93,3A → 118,5A → TMŞ 125A → NYY 3×35/16 bakır. */
+  var tmsAkim=Math.round(binaAkim*MLZ.tms_emniyet*10)/10;
+  var tms=mlzStdSec(MLZ.tms_std,Math.max(tmsAkim,altSalter+0.1));
+  if(hatHata.length||tms===null||tms>MLZ_SINIR.tms.max){
+    mlzSinirGoster((hatHata.length?hatHata.map(function(a){return mlzHtmlKacis(a)+': bu güç ve mesafede uygun kablo/koruma bulunamadı.';}):[])
+      .concat((tms===null||tms>MLZ_SINIR.tms.max)?['Bina eş zamanlı gücü '+(topEszGuc/1000).toFixed(1).replace('.',',')+' kW; '+MLZ_SINIR.tms.max+' A ana şalter sınırını aşıyor. Bu ölçekte trafo ve elektrik projesi gerekir.']:[]));
+    return;
+  }
+  var besMinAkim=tms, besM=Math.ceil(direkM+5);
+
+  /* ── OTOMATİK DÜZELTMELER ── kesit seçimi programın işidir:
+       1) Havai hat yetmiyorsa (bakır NYM en fazla 10mm²; alüminyum AER
+          tablosu) hat yeraltına çevrilir.
+       2) Alüminyumun en büyük kesiti yetmiyorsa bakıra geçilir. */
+  var otoHat=null, otoMalzeme=null;
+  var besleme=mlzBeslemeSec(besMinAkim,S.hatTip,S.kolonMat,trifaze,topEszGuc,besM);
+  if(!besleme && S.hatTip==='havai'){
+    otoHat=true;
+    besleme=mlzBeslemeSec(besMinAkim,'yeralti',S.kolonMat,trifaze,topEszGuc,besM);
+  }
+  if(!besleme && S.kolonMat==='aluminyum'){
+    otoMalzeme={eskiLabel:'NAYY',eskiA:MLZ.nayy_kapasite[MLZ.nayy_kapasite.length-1].a};
+    besleme=mlzBeslemeSec(besMinAkim,'yeralti','bakir',trifaze,topEszGuc,besM);
+  }
+  if(!besleme){ mlzSinirGoster(['Ana besleme: bu güç ve '+besM+' m mesafede tek kabloyla çözüm yok.']); return; }
+
   /* Ortak alan metrajı artık kat sayısından değil, kullanıcının girdiği
-     kat başına armatür/priz sayısından türetilir (5b adımı). Varsayılan
-     değerler eski sabitlerle aynıdır (2 armatür/kat + 2 giriş), bu yüzden
-     dokunulmamış bir hesapta sonuç değişmez. */
+     armatür/priz sayısından türetilir (5b adımı). */
   var ortakK15=0,ortakLamba=0,ortakAnahtar=0,ortakPrizK=0;
   if(isBina){
     ortakLamba=ort.lamba;
-    ortakK15=Math.round(katSay*MLZ.ortak_kablo_kat);
+    ortakK15=Math.round(ort.lamba*MLZ.ortak_kablo_sorti);
     ortakPrizK=Math.round(ort.priz*MLZ.kablo_priz*mesafeOlcek);
     ortakAnahtar=1;
   }
@@ -1691,6 +1815,8 @@ function mlzHesapla(){
   if(S.kamera>0){
     kamMalz.push(
       {m:'IP Kamera',a:S.kamera},
+      {m:'RJ45 konnektör',a:S.kamera*MLZ.kam_kon},
+      {m:'Kamera montaj buatı',a:S.kamera*MLZ.kam_buat},
       {m:'Talep edilen kayıt süresi',a:S.kameraGun+' gün'}
     );
   }
@@ -1749,9 +1875,7 @@ function mlzHesapla(){
         kw(Math.round(mlzEszMustakil(oh.guc))*oh.adet)]);
     });
     eszDokum.push(['<strong>1. kademe toplamı</strong>','<strong>'+kw(kademeliToplam)+'</strong>']);
-    eszDokum.push(['2. kademe — '+eszBirimSayisi+' birim (daire '+topDaire+
-      (ort.eszGuc>0?' + ortak mahal 1':'')+(ortakHacimAdet>0?' + ortak hacim '+ortakHacimAdet:'')+
-      ') → tablo katsayısı '+nvir(eszK), '<strong>'+kw(tabloEsz)+'</strong>']);
+    eszDokum.push(['2. kademe — '+eszBirimSayisi+' daire → tablo katsayısı '+nvir(eszK), '<strong>'+kw(tabloEsz)+'</strong>']);
     if(asansorGuc>0) eszDokum.push(['+ Asansör motoru (çarpansız)',kw(asansorGuc)]);
     if(ort.motorGuc>0) eszDokum.push(['+ Hidrofor / otopark / diğer ortak motor yükü (çarpansız)',kw(ort.motorGuc)]);
     hpanolar.forEach(function(p){
@@ -1760,8 +1884,8 @@ function mlzHesapla(){
     eszDokum.push(['<strong>Bina eş zamanlı gücü</strong>','<strong>'+kw(topEszGuc)+'</strong>']);
     eszDokum.push(['Kol akımı = '+kw(topEszGuc)+' / ('+(trifaze?'√3 × 400V':'220V')+' × cosφ '+nvir(MLZ_COSFI)+')',nvir(binaAkim,1)+' A']);
     eszDokum.push(['TMŞ akımı = kol akımı × '+nvir(MLZ.tms_emniyet)+' (kalkış payı)',nvir(tmsAkim,1)+' A']);
-    eszDokum.push(['<strong>Seçilen TMŞ</strong> (en küçük standart ≥ '+nvir(tmsAkim,1)+'A)','<strong>'+tms+' A</strong>']);
-    eszDokum.push(['Ana besleme kablosu (Iz ≥ TMŞ)',besleme.label+' — '+besleme.a+' A']);
+    eszDokum.push(['<strong>Seçilen TMŞ</strong> (standart ≥ '+nvir(tmsAkim,1)+'A ve alttaki '+altSalter+'A şalterin üstü)','<strong>'+tms+' A</strong>']);
+    eszDokum.push(['Ana besleme kablosu (Iz ≥ TMŞ)',besleme.label+' — '+besleme.a+' A · gerilim düşümü %'+nvir(besleme.gd)]);
     eszDokum.push(['Taban oturumu → kablo mesafe ölçeği',
       tA+'×'+tB+' m = '+girilenAlan+' m²'+(tabanUyari?(' → '+kullanilanAlan+' m² alt sınır'):'')+
       ' · ölçek '+nvir(mesafeOlcek)]);
@@ -1799,12 +1923,9 @@ function mlzHesapla(){
   if(S.asansor && isBina) pano('Sayaç (3 Faz)',1,'asansör');
 
   // — daire kolonu koruması
-  pano((daireTri?'4P':'2P')+' RCD 40A 300mA',topDaire,'daire kolonu');
   daireSonuclar.forEach(function(d){
-    var dKolonAkim=daireTri?d.eszGuc/(1.732*380):d.eszGuc/220;
-    dKolonAkim=Math.round(dKolonAkim*10)/10;
-    var mcbA=mlzMcbSec(dKolonAkim,MLZ.pano_giris_mcb_min);
-    pano((daireTri?'4P':'2P')+' MCB '+mcbA+'A '+MLZ.adp_kesme_kap, d.adet, 'daire kolonu '+d.tip);
+    pano(mlzSalterAd(d.hat,daireTri), d.adet, 'daire kolonu '+d.tip);
+    pano(mlzRcdAd(d.hat.In,daireTri,'300mA'), d.adet, 'daire kolonu '+d.tip);
   });
 
   if(isBina){
@@ -1815,9 +1936,14 @@ function mlzHesapla(){
     var ortTriK=MLZ.ortak_pano_trifaze;
     var ortYer=ort.ayriPano?'ortak mahal panosu':'ortak mahal (ADP içinden)';
     if((ort.eszGuc+ort.motorGuc)>0 && ort.ayriPano){
-      pano((ortTriK?'4P':'2P')+' MCB '+mlzMcbSec(ortAkim,MLZ.pano_giris_mcb_min)+'A '+MLZ.adp_kesme_kap,1,'ortak mahal panosu girişi');
-      pano((ortTriK?'4P':'2P')+' RCD 40A 300mA',1,'ortak mahal panosu girişi');
+      pano(mlzSalterAd(ortHat,ortTriK),1,'ortak mahal panosu girişi');
+      pano(mlzRcdAd(ortHat.In,ortTriK,'300mA'),1,'ortak mahal panosu girişi');
     }
+    ort.motorlar.forEach(function(m){
+      pano(mlzSalterAd(m.hat,true),1,m.ad);
+      if(!ort.ayriPano) pano(mlzRcdAd(m.hat.In,true,'300mA'),1,m.ad);
+      if(m.motor) pano('Motor koruma şalteri '+Math.max(1,Math.floor(m.akim*0.85))+'–'+Math.ceil(m.akim*1.25)+'A',1,m.ad+' motoru');
+    });
     if(ort.prizHat>0){
       pano((ortTriK?'4P':'2P')+' RCD 40A 30mA',1,ortYer+' priz hatları');
       pano('1P MCB 16A',ort.prizHat,ortYer+' priz hattı (L1)');
@@ -1830,11 +1956,9 @@ function mlzHesapla(){
        (L1 priz, L2 aydınlatma) — her hat için ayrı 2P RCD konmaz. */
     var ohTri=MLZ.ortak_pano_trifaze;
     ortakHacimSonuclar.forEach(function(oh){
-      var ohAkim=ohTri?(oh.guc/(1.732*400*MLZ_COSFI)):(oh.guc/(220*MLZ_COSFI));
-      ohAkim=Math.round(ohAkim*10)/10;
       pano('Sıva altı tali pano '+mlzPanoModHesapla(oh.mcbs.length,ohTri)+' modül',oh.adet,oh.tip);
-      pano((ohTri?'4P':'2P')+' MCB '+mlzMcbSec(ohAkim,MLZ.pano_giris_mcb_min)+'A '+MLZ.adp_kesme_kap,oh.adet,oh.tip+' tali panosu girişi');
-      pano((ohTri?'4P':'2P')+' RCD 40A 300mA',oh.adet,oh.tip+' tali panosu girişi');
+      pano(mlzSalterAd(oh.hat,ohTri),oh.adet,oh.tip+' tali panosu girişi');
+      pano(mlzRcdAd(oh.hat.In,ohTri,'300mA'),oh.adet,oh.tip+' tali panosu girişi');
       var ohPrizHat=Math.ceil((oh.priz+oh.islakPriz)/MLZ.ortak_priz_hat)||0;
       var ohLambaHat=Math.ceil(oh.anahtarToplam/MLZ.ortak_lamba_hat)||0;
       if(ohPrizHat>0){
@@ -1847,17 +1971,17 @@ function mlzHesapla(){
     // — harici panolar (kalemler kullanıcı girdisinden türer, şablon yok)
     hpanolar.forEach(function(p){
       pano('Sıva üstü pano IP54',1,p.ad);
-      pano((p.trifaze?'4P':'2P')+' MCB '+p.mcb+'A '+MLZ.adp_kesme_kap,1,p.ad+' girişi');
-      pano((p.trifaze?'4P':'2P')+' RCD '+p.rcd,1,p.ad+' girişi');
+      pano(mlzSalterAd(p.hat,p.trifaze),1,p.ad+' girişi');
+      pano(p.rcd,1,p.ad+' girişi');
     });
 
     // — asansör
     if(S.asansor){
-      var asTermAlt=Math.max(1,Math.round(asansorAkim*0.85));
-      var asTermUst=Math.round(asansorAkim*1.25);
-      var asSigorta=mlzMcbSec(asansorAkim*1.6,20);
-      pano('4P MCB '+mlzMcbSec(asansorAkim,MLZ.pano_giris_mcb_min)+'A '+MLZ.adp_kesme_kap,1,'asansör panosu girişi');
-      pano('4P RCD 40A 300mA',1,'asansör panosu girişi');
+      var asTermAlt=Math.max(1,Math.floor(asansorAkim*0.85));
+      var asTermUst=Math.ceil(asansorAkim*1.25);
+      var asSigorta=mlzStdSec(MLZ.sigorta_std,asansorAkim*1.6);
+      pano(mlzSalterAd(asanHat,true),1,'asansör panosu girişi');
+      pano(mlzRcdAd(asanHat.In,true,'300mA'),1,'asansör panosu girişi');
       pano('Motor koruma şalteri '+asTermAlt+'–'+asTermUst+'A',1,'asansör motoru');
       pano('Besleme sigortası NH/gG '+asSigorta+'A + taşıyıcı',3,'asansör beslemesi');
       pano('2P RCD 25A 30mA',1,'kuyu priz/aydınlatma hattı');
@@ -1872,9 +1996,7 @@ function mlzHesapla(){
     /* Daire panosu girişindeki RCD, üstündeki kolon şalterinden KÜÇÜK
        olamaz (25A RCD + 32A MCB hatalıydı): anma akımı kolon MCB'sine
        göre seçilir. */
-    var dRcdA=mlzMcbSec(daireTri?d.eszGuc/(1.732*380):d.eszGuc/220, MLZ.pano_giris_mcb_min);
-    if(dRcdA<40) dRcdA=40;
-    pano((daireTri?'4P':'2P')+' RCD '+dRcdA+'A 30mA',d.adet,d.tip+' daire panosu girişi');
+    pano(mlzRcdAd(d.hat.In,daireTri,'30mA'),d.adet,d.tip+' daire panosu girişi');
     var mcbGrup={};
     d.mcbs.forEach(function(m){
       var ampVal=parseInt(m.a);
@@ -1896,35 +2018,32 @@ function mlzHesapla(){
       panoRows.push(['<span class="mlz-grup-bas">'+(MLZ_PANO_GRUP_AD[p.grup]||'Diğer')+'</span>','']);
     }
     var yer=p.yer.length
-      ? '<span>'+p.yer.join(' · ')+'</span>'
+      ? '<span style="display:block;font-size:.85em;opacity:.75">'+p.yer.join(' · ')+'</span>'
       : '';
     panoRows.push([p.malzeme+yer, p.adet+' adet']);
   });
-  html+=tbl('',panoRows,{pdfBaslik:'PANO & KORUMA MALZEMELERI'});
+  html+=tbl('',panoRows,{pdfBaslik:'Pano & Koruma Malzemeleri'});
   html+='<div>ℹ️ Aynı malzeme listede yalnızca bir kez yer alır; adetler toplanmış, kullanım noktaları satır altında belirtilmiştir. Toplam sayaç: '+(topDaire+ekSayac)+' adet. ADP ve kolon hattı şalterleri '+MLZ.adp_kesme_kap+' kesme kapasitelidir; daire panosu içi 1P MCB\'ler standart konut tipidir.</div>';
 
   // Kablolar — besleme & kolon
   var kabloRows=[];
-  kabloRows.push([besleme.label+' — ana besleme', besM+' m · gereken '+besMinAkim.toFixed(1)+'A / taşıma '+besleme.a+'A']);
+  kabloRows.push([besleme.label+' — ana besleme', besM+' m · TMŞ '+tms+'A / taşıma '+besleme.a+'A · gerilim düşümü %'+nvir(besleme.gd)]);
   kolonSonuclar.forEach(function(k){
-    kabloRows.push(['NYY '+k.damar+'×'+k.kesit+'mm² (iç kolon — '+k.tip+')',k.metre+' m']);
+    kabloRows.push(['NYY '+k.etiket+' (iç kolon — '+k.tip+')',k.metre+' m · en uzak nokta gerilim düşümü %'+nvir(k.gd)]);
   });
   ekKolonlar.forEach(function(k){
     var etiket=k.yanmaz
-      ? ('N2XH FE180 '+k.damar+'×'+k.kesit+'mm² (yangına dayanıklı) — '+k.ad+' besleme kolonu')
-      : ('NYY '+k.damar+'×'+k.kesit+'mm² — '+k.ad+' besleme hattı');
-    kabloRows.push([etiket, k.metre+' m'+(k.akim>0?(' · '+k.akim+'A'):'')]);
+      ? ('N2XH FE180 '+k.etiket+' (yangına dayanıklı) — '+k.ad+' besleme kolonu')
+      : ('NYY '+k.etiket+' — '+k.ad+' besleme hattı');
+    kabloRows.push([etiket, k.metre+' m · '+nvir(k.akim,1)+'A · gerilim düşümü %'+nvir(k.gd)]);
   });
   html+='@@B|0|🔌 Kablolar@@';
   html+=tbl('Ana besleme & kolon hatları',kabloRows);
   if(otoHat){
-    html+='<div>ℹ️ Dış hat <strong>yeraltına çevrildi</strong>: gereken kesit '+otoHat.eskiMm+'mm², havai hat sınırı '+MLZ.havai_maks_kesit+'mm². Listeye '+besleme.label+' yazıldı.</div>';
+    html+='<div>ℹ️ Dış hat <strong>yeraltına çevrildi</strong>: havai kablo '+tms+'A şalteri ya da bu mesafedeki gerilim düşümünü karşılamıyor (havai bakır sınırı '+MLZ.havai_maks_kesit+'mm²). Listeye '+besleme.label+' yazıldı.</div>';
   }
   if(otoMalzeme){
-    html+='<div>ℹ️ Ana besleme <strong>bakıra çevrildi</strong>: alüminyum tablosunda '+tms+'A TMŞ\'yi taşıyan kesit yok (en büyüğü '+otoMalzeme.eskiA+'A). Listeye '+besleme.label+' — '+besleme.a+'A yazıldı.</div>';
-  }
-  if(besleme.a<tms){
-    html+='<div class="mlz-uyari">⛔ <strong>Bu akımda uygun kablo bulunamadı:</strong> TMŞ '+tms+'A, tablodaki en büyük kesitin taşıma kapasitesi '+besleme.a+'A. Besleme paralel kablo ya da bara ile çözülmelidir.</div>';
+    html+='<div>ℹ️ Ana besleme <strong>bakıra çevrildi</strong>: '+tms+'A şalter ve '+besM+' m mesafe için uygun alüminyum kesit yok (en büyüğü '+otoMalzeme.eskiA+'A). Listeye '+besleme.label+' — '+besleme.a+'A yazıldı.</div>';
   }
 
   // Kablolar — daire içi (tek damarlı, renk kodlu tesisat teli)
@@ -2023,7 +2142,7 @@ function mlzHesapla(){
   var ohAdet=0; ortakHacimSonuclar.forEach(function(o){ohAdet+=o.adet;});
   html+=tbl('Daire içi tesisat — toplam ×'+topDaire+' daire'+(ohAdet>0?' + '+ohAdet+' ortak hacim':''),dicRows);
   if(tabanUyari){
-    html+='<div class="mlz-uyari">📐 <strong>Taban oturumu küçük girilmiş:</strong> '+tabanDaireKat+' daire/kat için en az '+minTaban+' m² gerekir ('+MLZ.min_daire_oturum+' m² × daire), siz '+girilenAlan+' m² girdiniz. Kablo metrajı '+kullanilanAlan+' m² üzerinden hesaplandı — bina ölçüsünü 3. adımdan düzeltin.</div>';
+    html+='<div class="mlz-uyari">📐 <strong>Taban oturumu küçük girilmiş:</strong> '+tabanDaireKat+' daire/kat için en az '+minTaban+' m² gerekir ('+MLZ.min_daire_oturum+' m² × daire), siz '+girilenAlan+' m² girdiniz. Kablo metrajı '+kullanilanAlan+' m² üzerinden hesaplandı — bina ölçüsünü 1. adımdan düzeltin.</div>';
   }
   /* Diyafon/zil hattı daire İÇİ tesisat değildir: şaftta iner ve giriş
      katında ortak alanda toplanır — bu yüzden ortak alan kabloları
@@ -2033,8 +2152,9 @@ function mlzHesapla(){
     oakRows.push(['NYM 3×1.5mm² · ortak alan aydınlatma',ortakK15+' m']);
     if(ortakPrizK>0) oakRows.push(['NYM 3×2.5mm² · ortak alan priz hattı',ortakPrizK+' m']);
   }
+  if(S.kamera>0) oakRows.push(['CAT6 kablo · güvenlik kamerası, kamera başı '+MLZ.kam_kablo+' m',(S.kamera*MLZ.kam_kablo)+' m']);
   diyKablolar.forEach(function(r){ oakRows.push(r); });
-  if(oakRows.length>0) html+=tbl('Ortak alan kabloları',oakRows);
+  if(oakRows.length>0) html+=tbl(isBina?'Ortak alan kabloları':'Zil / diyafon ve kamera kabloları',oakRows);
 
   /* ── ÖZET KUTUSU KABLO KUTUCUKLARI ──
      Renk ayrımı yapılmadan kesit bazında toplam. Kolon ve tali pano
@@ -2064,7 +2184,7 @@ function mlzHesapla(){
   if(oz4>0) ozKablo+=ozKutu(oz4,'NYA 4mm² (m)');
   ozKablo+=ozKutu(besM,'Ana Besleme '+ozBesTip+' '+ozBesKesit+' (m)');
   if(ozKolon>0) ozKablo+=ozKutu(ozKolon,'NYY Kolon + Tali Pano (m)');
-  if(ozYanmaz>0) ozKablo+=ozKutu(ozYanmaz,'Asansör N2XH FE180 5×6 (m)');
+  if(ozYanmaz>0) ozKablo+=ozKutu(ozYanmaz,'Asansör N2XH FE180 '+mlzDamarEtiket(asanHat.kesit,true)+' (m)');
   html=html.replace('<!--OZETKABLO-->',ozKablo);
 
   html+='@@B|0|🏢 Ortak Alan · Ortak Hacim · Harici Pano · Asansör@@';
@@ -2105,7 +2225,7 @@ function mlzHesapla(){
     hpanolar.forEach(function(p){
       hpRows.push([p.ad+' — güç / faz',p.kw+' kW / '+(p.trifaze?'trifaze':'monofaze')]);
       hpRows.push([p.ad+' — akım (eş zamanlılık '+p.esz.toFixed(2)+')',p.akim+' A']);
-      hpRows.push([p.ad+' — besleme kablosu NYY '+p.damar+'×'+p.kesit+'mm²',p.mesafe+' m']);
+      hpRows.push([p.ad+' — besleme kablosu NYY '+mlzDamarEtiket(p.kesit,p.trifaze),p.mesafe+' m']);
     });
     html+=tbl('🔌 Harici Panolar',hpRows);
     html+='<div>ℹ️ Harici pano kalemleri girdiğiniz güç, faz, mesafe ve koruma tipinden türetilir; panonun kendi iç dağıtımı (ör. şarj ünitesi başına çıkışlar) pano imalatçısının kapsamındadır. Ortak sayaçtan besleniyorsa ADP\'deki ayrı sayaç satırı düşülür.</div>';
@@ -2210,14 +2330,14 @@ function mlzHesapla(){
   // Kamera
   if(kamMalz.length>0){
     html+=tbl('📹 Güvenlik Kamerası',kamMalz.map(function(k){return [k.m,k.a+(typeof k.a==='number'?' adet':'')];}));
-    html+='<div>ℹ️ Kayıt cihazı (NVR) ve harddisk bu listeye dahil değildir.</div>';
+    html+='<div>ℹ️ Kayıt cihazı (NVR), PoE switch ve harddisk bu listeye dahil değildir. Kamera kablosu "Kablolar" bölümündedir.</div>';
   }
 
   // Uyarılar
   html+='@@B|0|@@';
   html+='<div class="mlz-uyari">🖼️ <strong>Çerçeveler:</strong> Montaj için gerekli tekli, ikili, üçlü ve dörtlü çerçeveler son aşamada priz/anahtar yerleşimine göre listeye eklenecektir.</div>';
   html+='<div class="mlz-uyari">⚠️ <strong>Bu malzeme listesi tahminidir</strong> ve genel mühendislik katsayılarına dayanır. Kesin malzeme listesi için sahada keşif gereklidir.<br>📞 Detaylı planlama: <a href="tel:+905340140949">0534 014 09 49</a></div>';
-  html+='<div class="mlz-yasal"><strong>⚖️ Yasal Bilgilendirme</strong><br>Bu hesaplama aracı, T.S.E. (Türk Standartları Enstitüsü) Elektrik İç Tesisleri Yönetmeliği ve KCETAŞ bölgesel kabul kriterleri esas alınarak hazırlanmıştır. Araç yalnızca bilgilendirme amaçlıdır; kesin proje ve uygulama için yetkili elektrik mühendisi onayı gereklidir. Hesaplama sonuçlarının kullanımından doğabilecek her türlü sorumluluk kullanıcıya aittir. <strong>Bircan Elektrik Mühendislik</strong> bu aracın çıktılarına dayalı olarak gerçekleştirilen uygulamalardan hukuki sorumluluk kabul etmez.</div>';
+  html+='<div class="mlz-yasal"><strong>⚖️ Yasal Bilgilendirme</strong><br>Bu hesaplama aracı, Enerji ve Tabii Kaynaklar Bakanlığı\'nın Elektrik İç Tesisleri Yönetmeliği ve KCETAŞ bölgesel kabul kriterleri esas alınarak hazırlanmıştır. Araç yalnızca bilgilendirme amaçlıdır; kesin proje ve uygulama için yetkili elektrik mühendisi onayı gereklidir. Hesaplama sonuçlarının kullanımından doğabilecek her türlü sorumluluk kullanıcıya aittir. <strong>Bircan Elektrik Mühendislik</strong> bu aracın çıktılarına dayalı olarak gerçekleştirilen uygulamalardan hukuki sorumluluk kabul etmez.</div>';
 
   // WhatsApp mesajı — girdi + çıktı
   var waMsg='🏗️ *Malzeme Planlama — Detaylı Liste*\n';
@@ -2284,9 +2404,9 @@ function mlzHesapla(){
 
   waMsg+='🔌 *Kablolar*\n';
   waMsg+=besleme.label+': '+besM+' m\n';
-  kolonSonuclar.forEach(function(k){waMsg+='NYY '+k.damar+'×'+k.kesit+'mm² (kolon '+k.tip+'): '+k.metre+' m\n';});
+  kolonSonuclar.forEach(function(k){waMsg+='NYY '+k.etiket+' (kolon '+k.tip+'): '+k.metre+' m\n';});
   ekKolonlar.forEach(function(k){
-    waMsg+=(k.yanmaz?('N2XH FE180 '+k.damar+'×'+k.kesit+'mm²'):('NYY '+k.damar+'×'+k.kesit+'mm²'))+' ('+k.ad+'): '+k.metre+' m\n';
+    waMsg+=((k.yanmaz?'N2XH FE180 ':'NYY ')+k.etiket)+' ('+k.ad+'): '+k.metre+' m\n';
   });
   if(otoMalzeme) waMsg+='ℹ️ Ana besleme bakıra çevrildi ('+otoMalzeme.eskiLabel+' yetersizdi)\n';
   if(topK15>0){
@@ -2346,7 +2466,7 @@ function mlzHesapla(){
   if(hpanolar.length>0){
     waMsg+='🔌 *Harici Panolar*\n';
     hpanolar.forEach(function(p){
-      waMsg+=p.ad+': '+p.kw+' kW '+(p.trifaze?'trifaze':'monofaze')+', '+p.akim+'A, NYY '+p.damar+'×'+p.kesit+'mm² '+p.mesafe+' m, RCD '+p.rcd+'\n';
+      waMsg+=p.ad+': '+p.kw+' kW '+(p.trifaze?'trifaze':'monofaze')+', '+p.akim+'A, NYY '+mlzDamarEtiket(p.kesit,p.trifaze)+' '+p.mesafe+' m, '+p.rcd+'\n';
     });
     waMsg+='\n';
   }
@@ -2364,7 +2484,7 @@ function mlzHesapla(){
     var wSerit=2*(tA+tB)+6;
     waMsg+='Yöntem: Galvaniz şerit\n';
     waMsg+='Galvaniz şerit 40×4mm: '+wSerit+' m\n';
-    waMsg+='NYA 1×16mm² (bağlantı): '+(Math.round(wSerit*0.2)+katEkToprak+8)+' m\n';
+    waMsg+='NYA 1×16mm² (bağlantı): '+(Math.round((wSerit-6)*0.2)+katEkToprak+8)+' m\n';
   }
   waMsg+='Eşpotansiyel bara (pano başına): '+espotAdet+' adet\n';
   waMsg+='\n';
@@ -2458,7 +2578,7 @@ function mlzWaPDF(){
   if(!d){alert("Önce hesaplama yapın. Girdiler değiştiyse listeyi yeniden oluşturun.");return;}
 
   // F05: Türkçe yazı tipi (pdf-font.js) yüklüyse karakterler korunur; yüklenemezse eski Latin dönüşümüne düşer.
-  var TRF=!!window.mlzPdfFont, FN=TRF?'LiberationSans':FN;
+  var TRF=!!window.mlzPdfFont, FN=TRF?'LiberationSans':'helvetica';
   function tr(s){
     if(s===null||s===undefined) return '';
     return String(s)
@@ -2503,12 +2623,12 @@ function mlzWaPDF(){
      duzen). Grup basliklari (altBaslik) acik bej zeminle bunun bir alt
      kademesidir; boylece bolum > grup > malzeme hiyerarsisi net okunur. */
   function baslik(txt){
-    yKontrol(12);
+    yKontrol(30);
     doc.setFillColor(koyu[0],koyu[1],koyu[2]);
     doc.rect(solMarj,y,genislik,7,'F');
     doc.setFontSize(9.5);doc.setFont(FN,'bold');
     doc.setTextColor(altin[0],altin[1],altin[2]);
-    doc.text(tr(txt).toUpperCase(),solMarj+2,y+5);
+    doc.text(tr(String(txt).toLocaleUpperCase('tr-TR')),solMarj+2,y+5);
     y+=10;
   }
 
@@ -2538,12 +2658,12 @@ function mlzWaPDF(){
   /* Grup basligi — malzeme satirlariyla karismasin diye kendi zemini ve
      rengiyle basilir (ornek: "RCD - Kacak Akim Roleleri"). */
   function altBaslik(txt){
-    yKontrol(10);
+    yKontrol(22);
     doc.setFillColor(236,229,217);
     doc.rect(solMarj,y,genislik,6.6,'F');
     doc.setFontSize(8);doc.setFont(FN,'bold');
     doc.setTextColor(altin[0]-40,altin[1]-50,altin[2]-30);
-    doc.text(tr(txt).toUpperCase(),solMarj+2.5,y+4.6);
+    doc.text(tr(String(txt).toLocaleUpperCase('tr-TR')),solMarj+2.5,y+4.6);
     y+=8.2;
   }
   /* Malzeme satiri: malzeme adi ustte koyu, kullanim yeri altta kucuk ve
@@ -2579,7 +2699,7 @@ function mlzWaPDF(){
   satir('Diyafon',({zil:'Basit Zil',ahize:'Sesli Ahize',kamera:'Kameralı Panel'}[S.diyafon]),true);
   satir('Asansör',(S.asansor?'Var':'Yok')+(S.asansor?(' ('+(d.asansorGuc/1000).toFixed(1)+' kW)'):''),false);
   if(d.isBina){
-    satir('Ortak mahal',d.ort.lamba+' armatür, '+d.ort.priz+' priz'+(d.ort.ekGuc>0?(', ek yuk '+(d.ort.ekGuc/1000).toFixed(1)+' kW'):''),true);
+    satir('Ortak mahal',d.ort.lamba+' armatür, '+d.ort.priz+' priz'+(d.ort.ekGuc>0?(', ek yük '+(d.ort.ekGuc/1000).toFixed(1)+' kW'):''),true);
     if(d.ortakHacimSonuclar.length>0) satir('Ortak hacimler',d.ortakHacimSonuclar.map(function(o){return o.tip+(o.adet>1?' x'+o.adet:'');}).join(', '),false);
     satir('Harici panolar',(d.hpanolar.length?d.hpanolar.map(function(p){return p.ad+' '+p.kw+'kW';}).join(', '):'Yok'),true);
   }
@@ -2639,7 +2759,7 @@ function mlzWaPDF(){
   satir('Sistem',(d.trifaze?'3 Faz 400V':'Monofaze 220V'),false);
   satir('Besleme akımı',d.binaAkim+'A',true);
   if(d.isBina) satir('Toplam daire',d.topDaire+' adet',false);
-  satir('TMS',d.tms+' A',false);
+  satir('TMŞ',d.tms+' A',false);
   if(d.ekSayac>0) satir('Toplam sayaç',(d.topDaire+d.ekSayac)+' adet',true);
   bolum();
 
@@ -2725,6 +2845,10 @@ function mlzWaPDF(){
    EVENT BAĞLANTILARI
    ══════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded',function(){
+  Object.keys(MLZ_SINIR.alan).forEach(function(id){
+    var e=document.getElementById(id), k=MLZ_SINIR.alan[id];
+    if(e){ e.min=k.min; e.max=k.max; if(!k.tam) e.step='any'; }
+  });
   // Bina tipi
   document.querySelectorAll('[data-bina]').forEach(function(b){
     b.addEventListener('click',function(){ mlzBinaSec(this.dataset.bina, this); });
@@ -2779,9 +2903,9 @@ document.addEventListener('DOMContentLoaded',function(){
   var toprakKazikEl=document.getElementById('mlz-toprak-kazik');
   if(toprakKazikEl) toprakKazikEl.addEventListener('change',function(){mlzState.toprakKazik=parseInt(this.value)||1;});
   var binaAEl=document.getElementById('mlz-bina-a');
-  if(binaAEl) binaAEl.addEventListener('change',function(){mlzState.binaA=parseInt(this.value)||10;});
+  if(binaAEl) binaAEl.addEventListener('change',function(){mlzState.binaA=parseFloat(this.value)||10;});
   var binaBEl=document.getElementById('mlz-bina-b');
-  if(binaBEl) binaBEl.addEventListener('change',function(){mlzState.binaB=parseInt(this.value)||10;});
+  if(binaBEl) binaBEl.addEventListener('change',function(){mlzState.binaB=parseFloat(this.value)||10;});
   // Asansör
   document.querySelectorAll('.mlz-asan-btn').forEach(function(b){
     b.addEventListener('click',function(){
