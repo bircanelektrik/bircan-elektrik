@@ -108,9 +108,33 @@ main{padding-top:0}
  .intro::before{content:"";display:block;position:absolute;top:0;left:-3vw;width:100vw;border-top:1px solid #d9d0bf}
  .intro::after{position:relative;display:block;transform:none;left:auto;width:100%;height:clamp(163px,44vw,252px);margin-top:4px;background:none}
 }
+
+/* Ana sayfanın kenar payları ve tesisat sayfasının gezinme düzeni */
+body{container-type:inline-size}
+header,main{width:93.6%}
+header{height:clamp(74px,9.4svh,126px)}
+.wordmark{width:clamp(150px,14.45vw,320px)}
+nav{font-size:clamp(15px,1.08vw,20px);gap:3.2vw;color:#122825;letter-spacing:-.02em}
+nav a{padding:8px 0}
+.intro{height:clamp(255px,min(31vw,53svh),675px);margin-bottom:clamp(20px,2vw,38px)}
+.intro img,.intro::after{width:100cqw}
+.intro-text{max-width:none;width:40%}
+.intro h1{font-size:clamp(36px,4.1vw,82px);letter-spacing:-.05em;margin-bottom:.3em}
+.intro p{font-size:clamp(16px,1.36vw,24px);max-width:23em}
+.intro .back{font-size:clamp(14px,1.14vw,20px);margin-bottom:1.25em}
+.mlz-step,.mlz-akr{padding-inline:clamp(16px,1.45vw,29px)}
+@media(min-width:1200px){
+ .head,.mlz-akr-bas{font-size:clamp(17px,1.24vw,22px)}
+ .mlz-tip-select button,.mlz-hesapla,.mlz-teklif-btn{font-size:clamp(15px,1.12vw,19px)}
+ .mlz-lbl,.mlz-step-desc,.mlz-om-not,#mlz-s1 .mlz-field-grid>div:last-child,footer,.mlz-ozet-lbl{font-size:clamp(14px,1vw,17px)}
+ .mlz-oda-card-title input,.mlz-daire-head,td,.mlz-input-sm{font-size:clamp(15px,1.08vw,18px)}
+}
+@media(max-width:1000px){header,main{width:92%}header{height:76px}.wordmark{width:clamp(140px,21vw,203px)}.intro p{font-size:15px}.intro h1{font-size:4.55vw}}
+@media(max-width:800px){header{height:68px}.wordmark{width:min(33vw,150px)}nav{font-size:14px}nav a:not(:last-child){display:none}.mlz-step,.mlz-akr{padding-inline:11px}}
+@media(max-width:720px){.intro{height:auto;margin-bottom:16px}.intro-text{width:100%}.intro h1{font-size:clamp(31px,8.5vw,46px)}.intro p{font-size:clamp(14px,3.8vw,17px);max-width:28em}.intro .back{font-size:13px;margin-bottom:9px}.intro::before{left:-4vw}.intro::after{width:100%}.intro img,.intro::after{height:clamp(154px,46vw,266px)}}
 </style>
 </head><body class="mpa">
- <header><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><nav><a href="../index.html#hizmetler">Hizmetler</a><a href="tel:+905340140949">Bizi arayın ↗</a></nav></header>
+ <header><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><nav><a href="../index.html#Bolge">Hizmetler</a><a href="../index.html#referanslar">Projeler ve yorumlar</a><a href="tel:+905340140949">Bizi arayın ↗</a></nav></header>
  <main>
 <div class="intro">
 <img src="plan.webp" width="2172" height="724" alt="" fetchpriority="high">
