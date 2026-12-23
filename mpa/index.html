@@ -132,6 +132,23 @@ nav a{padding:8px 0}
 @media(max-width:1000px){header,main{width:92%}header{height:76px}.wordmark{width:clamp(140px,21vw,203px)}.intro p{font-size:15px}.intro h1{font-size:4.55vw}}
 @media(max-width:800px){header{height:68px}.wordmark{width:min(33vw,150px)}nav{font-size:14px}nav a:not(:last-child){display:none}.mlz-step,.mlz-akr{padding-inline:11px}}
 @media(max-width:720px){.intro{height:auto;margin-bottom:16px}.intro-text{width:100%}.intro h1{font-size:clamp(31px,8.5vw,46px)}.intro p{font-size:clamp(14px,3.8vw,17px);max-width:28em}.intro .back{font-size:13px;margin-bottom:9px}.intro::before{left:-4vw}.intro::after{width:100%}.intro img,.intro::after{height:clamp(154px,46vw,266px)}}
+.hint,.method p,#mlz-s4>div:last-child{font-size:14px;color:#46564d;line-height:1.5;margin:7px 0;max-width:84ch}
+.method{background:#f4efe4;border-left:3px solid #b77544;padding:12px 16px;margin-top:13px}
+.method label{font-weight:650;margin:0 0 7px;color:#153e36}
+.method select{width:min(100%,405px)}
+.method summary{color:#004c45;font-weight:600;font-size:14px;padding:4px 0}
+.method p{margin:7px 0}.method details p{font-size:13px}
+#mlz-hpano-liste .mlz-om-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mlz-hpano-liste .mlz-daire-blok{border-top:1px solid var(--line);padding:12px 0}
+#mlz-hpano-liste .mlz-input-sm{width:100%}
+#mlz-hpano-liste small{display:block;font-size:13px;color:var(--muted);padding-top:4px}
+#mlz-hpano-liste .mlz-lbl{margin-top:0}
+@media(max-width:800px){#mlz-hpano-liste .mlz-om-grid{grid-template-columns:1fr 1fr}#mlz-hpano-liste .mlz-om-grid>div:last-child{grid-column:1/-1}.method{padding:10px}.method select{padding-left:5px;font-size:14px}.hint,.method p{font-size:13px}}
+@media(max-width:530px){#mlz-hpano-liste .mlz-om-grid{grid-template-columns:1fr;gap:9px}.mlz-om-grid .mlz-lbl{font-size:13px}}
+#mlz-s4b select{width:100%}#earthWarning{font-weight:600;color:#8c341b}
+#mlz-asan-detay:not([style*="none"]){display:grid!important}
+#mlz-s3 .mlz-field-grid{grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr))}
+#mlz-hpano-liste select{font-size:14px}
 </style>
 </head><body class="mpa">
  <header><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><nav><a href="../index.html#Bolge">Hizmetler</a><a href="../index.html#referanslar">Projeler ve yorumlar</a><a href="tel:+905340140949">Bizi arayın ↗</a></nav></header>
@@ -154,24 +171,24 @@ nav a{padding:8px 0}
 <button class="mlz-tip-btn" data-bina="apartman"> Apartman / Bina</button>
 </div>
 <div id="mlz-villa-kat" style="display:none">
-<label class="mlz-lbl">Kat sayısı:</label>
+<label class="mlz-lbl">Toplam kat sayısı</label>
 <div class="mlz-hat-btns">
 <button class="mlz-kat-btn active" data-kat="2">2 Kat</button>
 <button class="mlz-kat-btn" data-kat="3">3 Kat</button>
 </div>
 </div>
 <div id="mlz-apt-detay" style="display:none">
-<label class="mlz-lbl">Kat sayısı:</label>
-<input aria-label="Kat sayısı:" class="mlz-input-sm" id="mlz-apt-kat" max="30" min="2" type="number" value="5"/>
+<label class="mlz-lbl">Toplam kat sayısı</label>
+<input aria-label="Toplam kat sayısı" class="mlz-input-sm" id="mlz-apt-kat" max="30" min="2" type="number" value="5"/>
 </div>
 <div class="mlz-field-grid">
 <div>
-<label class="mlz-lbl">Bina eni (m)</label>
-<input aria-label="Bina eni (m)" class="mlz-input-sm" id="mlz-bina-a" max="100" min="3" type="number" value="10"/>
+<label class="mlz-lbl">Taban eni (m)</label>
+<input aria-label="Taban eni (m)" class="mlz-input-sm" id="mlz-bina-a" max="100" min="3" type="number" value="10"/>
 </div>
 <div>
-<label class="mlz-lbl">Bina boyu (m)</label>
-<input aria-label="Bina boyu (m)" class="mlz-input-sm" id="mlz-bina-b" max="100" min="3" type="number" value="20"/>
+<label class="mlz-lbl">Taban boyu (m)</label>
+<input aria-label="Taban boyu (m)" class="mlz-input-sm" id="mlz-bina-b" max="100" min="3" type="number" value="20"/>
 </div>
 <div>ℹ Bina taban ölçüsü hem topraklama çevre hesabında hem de daire içi kablo metrajının mesafe ölçeğinde kullanılır (varsayılan taban alanı 200 m² referans alınarak kalibre edilmiştir — eni/boyu oranı değil, sadece alan önemlidir).</div>
 </div>
@@ -197,39 +214,46 @@ nav a{padding:8px 0}
 </div></div>
 <div class="mlz-field-grid">
 <div>
-<label class="mlz-lbl">Direk mesafesi (m)</label>
-<input aria-label="Direk mesafesi (m)" class="mlz-input-sm" id="mlz-direk" max="200" min="1" type="number" value="10"/>
+<label class="mlz-lbl">Direkten bina girişine (m)</label>
+<input aria-label="Direkten bina girişine (m)" class="mlz-input-sm" id="mlz-direk" max="200" min="1" type="number" value="10"/>
 </div>
 <div>
-<label class="mlz-lbl">Dış hat tipi</label>
+<label class="mlz-lbl">Kablo nereden geçecek?</label>
 <div class="mlz-hat-btns">
-<button class="mlz-hat-btn active" data-hat="havai" id="mlz-hat-havai"> Havai</button>
-<button class="mlz-hat-btn" data-hat="yeralti"> Yeraltı</button>
+<button class="mlz-hat-btn active" data-hat="havai" id="mlz-hat-havai"> Havadan</button>
+<button class="mlz-hat-btn" data-hat="yeralti"> Yer altından</button>
 </div>
 </div>
 <div>
-<label class="mlz-lbl">Dış hat kablo malzemesi</label>
+<label class="mlz-lbl">Ana besleme iletkeni</label>
 <div class="mlz-hat-btns">
-<button class="mlz-kolon-btn active" data-kolon="bakir"> Bakır (NYY)</button>
-<button class="mlz-kolon-btn" data-kolon="aluminyum">⚪ Alüminyum (NAYY)</button>
+<button class="mlz-kolon-btn active" data-kolon="bakir"> Bakır</button>
+<button class="mlz-kolon-btn" data-kolon="aluminyum">Alüminyum</button>
 </div>
 </div>
 </div>
-<div><label class="mlz-lbl" for="mlz-doseme">Kablo döşeme koşulu</label>
-<select class="mlz-input-sm" id="mlz-doseme">
-<option value="D1" selected>Toprakta boru içinde (IEC D1, varsayılan)</option>
-<option value="D2">Doğrudan toprağa gömülü (IEC D2)</option>
-<option value="yonetmelik">Yönetmelik tablosu (Çizelge 9)</option>
-</select></div>
-<div>ℹ İç kolon hattı her zaman bakır (NYY) olarak hesaplanır. IEC seçeneklerinde bina içi hatlar boru içinde (B2) kabul edilir ve kesitler yönetmelik tablosuna göre büyür.</div>
-<div class="mlz-om-not" id="mlz-hat-not" style="display:none">Apartmanda şebeke bağlantısı yeraltından yapılır; havai seçeneği bu yüzden listede yok. Havai bakır hat en fazla 10mm² kesitle çekilir — müstakil/villa senaryosunda gereken kesit bunu aşarsa hat otomatik yeraltına çevrilir.</div>
+<p class="hint">Kablonun izleyeceği yolu tek yönde ölçün. Araç bağlantı payı olarak 5 m ekler. Örneğin 10 m girerseniz listede 15 m görünür.</p>
+<div class="mlz-om-not" id="mlz-hat-not" style="display:none">Araç apartmanlarda yer altı bağlantısı varsayar.</div>
+<div class="method">
+<label class="mlz-lbl" for="mlz-doseme" id="routeLabel">Yer altı kablosu nasıl döşenecek?</label>
+<select class="mlz-input-sm" id="mlz-doseme" aria-describedby="routeHelp">
+<option value="D1" selected>Toprakta boru içinde · IEC D1</option>
+<option value="D2">Toprakta borusuz · IEC D2</option>
+<option value="yonetmelik">Yönetmelik · Çizelge 9</option>
+</select>
+<p id="routeHelp" aria-live="polite"></p>
+<details><summary>Seçim kablo kesitini nasıl etkiler?</summary>
+<p>Boru ve toprak, kablonun ısıyı çevreye aktarma biçimini değiştirir. Araç her kesitin taşıyabileceği akımı seçilen tablodan alır. Aynı güçte farklı kesitler çıkabilir.</p>
+<p><b>IEC D1 ve D2</b> yer altı ana beslemesi içindir. İki seçenekte de bina içindeki çok damarlı kabloların borudan geçtiği kabul edilir (B2).</p>
+<p><b>Çizelge 9</b> bir hesap tablosudur. Projede bu tablo esas alınıyorsa seçin. Araç bu seçenekte bakır için yönetmelik, alüminyum için katalog değerlerini kullanır.</p>
+<p>Güzergâhı bilmiyorsanız projeden teyit edin. D1 başlangıç seçimidir. Sonuçlar ön keşif içindir.</p></details></div>
 </section><section class="mlz-step" id="mlz-s4" style="display:none">
 <div class="mlz-step-header"><div>
 <h2 class="mlz-step-title">Güçlü cihazlar (daire tipine göre)</h2>
 <div class="mlz-step-desc">Fırın, bulaşık makinesi ve çamaşır makinesi her daire tipi için seçilidir. Diğer cihazları her daire tipi için ayrı ayrı seçebilirsiniz.</div>
 </div></div>
 <div id="mlz-cihaz-konteyner"></div>
-<div>ℹ Seçtiğiniz her cihaz için ayrı müstakil priz (topraklı, kendi hattı) otomatik olarak malzeme listesine eklenir — bu prizi oda kartındaki priz sayısına ayrıca eklemeyin.</div>
+<div>Fırın, bulaşık ve çamaşır makinesi konutlarda otomatik eklenir. Seçilen her cihaz için ayrı hat ve priz sayılır. Oda listesinde bu prizleri tekrar saymayın.</div>
 </section><section class="mlz-step" id="mlz-s4b" style="display:none">
 <div class="mlz-step-header"><div>
 <h2 class="mlz-step-title">Topraklama sistemi</h2>
@@ -237,17 +261,21 @@ nav a{padding:8px 0}
 </div></div>
 <div class="mlz-field-grid">
 <div>
-<label class="mlz-lbl">Topraklama yöntemi</label>
-<div class="mlz-toprak-btns">
-<button class="mlz-toprak-btn active" data-toprak="kazik"> Kazık (Çubuk)</button>
-<button class="mlz-toprak-btn" data-toprak="serit"> Galvaniz Şerit</button>
+<label class="mlz-lbl" for="mlz-ring">Bina çevresindeki iletken</label>
+<select class="mlz-input-sm" id="mlz-ring">
+<option value="bakir">Bakır iletken</option><option value="galvaniz">Galvaniz çelik şerit</option>
+</select></div>
+<div><label class="mlz-lbl" for="mlz-rod">Kazık malzemesi</label>
+<select class="mlz-input-sm" id="mlz-rod"><option value="kapli">Bakır kaplı çelik</option><option value="bakir">Som bakır</option><option value="galvaniz">Galvaniz çelik</option></select></div>
+<div id="mlz-kazik-adet"><label class="mlz-lbl" for="mlz-toprak-kazik">Toplam kazık sayısı (adet)</label>
+<input class="mlz-input-sm" id="mlz-toprak-kazik" max="10" min="0" step="1" type="number" value="1" aria-describedby="rodHelp"/></div>
 </div>
-</div>
-<div id="mlz-kazik-adet">
-<label class="mlz-lbl">Kazık adedi</label>
-<input aria-label="Kazık adedi" class="mlz-input-sm" id="mlz-toprak-kazik" max="10" min="1" type="number" value="1"/>
-</div>
-</div>
+<p class="hint" id="rodHelp">Projedeki toplam kazık sayısını girin. Kazık yoksa 0 yazın. Liste her kazığı 1,5 m ve bir klemens olarak sayar. Gerekli kazık sayısı bu araçla belirlenmez.</p>
+<div class="method" aria-live="polite"><b id="earthLength"></b><p id="earthCalc"></p><p id="earthWarning" hidden></p>
+<details><summary>Metraj nasıl hesaplanıyor?</summary>
+<p>Dikdörtgen bina için çevre, en ve boy toplamının iki katıdır. Galvaniz şeritte 6 m ek pay kullanılır. Bakır çevre iletkenine bu pay eklenmez.</p>
+<p>Bağlantı kablosu ayrıca hesaplanır. Bakır seçilirse kazık başına 8 m, galvaniz şeritte çevrenin %20’si ve 8 m sabit pay alınır. Her iki durumda da ilk kattan sonraki her kat için 8 m eklenir.</p>
+<p>Bu paylar ön keşif tahminidir. Girintili yapılarda gerçek hattı projeden ölçün. Kesit, elektrot boyu ve bağlantı ayrıntılarını projeden doğrulayın.</p></details></div>
 </section><section class="mlz-step" id="mlz-s5" style="display:none">
 <div class="mlz-step-header"><div>
 <h2 class="mlz-step-title">Asansör var mı?</h2>
@@ -260,39 +288,39 @@ nav a{padding:8px 0}
 <div class="mlz-om-grid" id="mlz-asan-detay" style="display:none">
 <div><label class="mlz-lbl">Kuyu armatürü (adet)</label><input aria-label="Kuyu armatürü (adet)" class="mlz-input-sm" id="mlz-asan-lamba" max="60" min="0" type="number" value="0"/></div>
 <div><label class="mlz-lbl">Kuyu prizi (adet)</label><input aria-label="Kuyu prizi (adet)" class="mlz-input-sm" id="mlz-asan-priz" max="60" min="0" type="number" value="0"/></div>
-<div><label class="mlz-lbl">Light buton (adet)</label><input aria-label="Light buton (adet)" class="mlz-input-sm" id="mlz-asan-buton" max="60" min="0" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Kuyu ışık butonu (adet)</label><input aria-label="Kuyu ışık butonu (adet)" class="mlz-input-sm" id="mlz-asan-buton" max="60" min="0" type="number" value="0"/></div>
 <div>
-<label class="mlz-lbl">Motor gücü (kW)</label>
-<input aria-label="Motor gücü (kW)" class="mlz-input-sm" id="mlz-asan-kw" max="60" min="0" step="0.1" type="number" value="0"/>
-<button class="mlz-yardim-btn" id="mlz-asan-kw-btn" type="button"> Kapasiteye göre seç</button>
+<label class="mlz-lbl">Asansör motoru (kW)</label>
+<input aria-label="Asansör motoru (kW)" class="mlz-input-sm" id="mlz-asan-kw" max="60" min="0" step="0.1" type="number" value="0"/>
+<button class="mlz-yardim-btn" id="mlz-asan-kw-btn" type="button"> Kapasiteye göre tahmin et</button>
 </div>
 </div>
-<div class="mlz-om-not">Kuyu armatürü ve light buton kat sayısı kadar, kuyu prizi 3 katta bir + en alt ve en üst kat olmak üzere otomatik dolar; saha teyidi sonrası elle değiştirebilirsiniz. Darbeli akım anahtarı her asansörde 1 adettir. Motor gücü 0 bırakılırsa kat sayısından tahmin edilir.</div>
+<div class="mlz-om-not" id="shaftNote">Kuyu içindeki toplam lamba, priz ve aydınlatma butonu sayısını girin. 0 girilen adetler kat sayısına göre otomatik hesaplanır. Motor için etiketteki kW değerini yazın. 0 bırakırsanız araç kat sayısından tahmin eder.</div>
 </section><section class="mlz-step" id="mlz-s5b" style="display:none">
 <div class="mlz-step-header"><div>
 <h2 class="mlz-step-title">Ortak mahal ve harici panolar</h2>
 <div class="mlz-step-desc">Bu yükler bina eş zamanlı gücüne, kolon hattına ve giriş koruma elemanlarına dahil edilir. Daire içi hesaplar bundan etkilenmez.</div>
 </div></div>
 <div class="mlz-om-blok">
-<div class="mlz-om-baslik"> Ortak Mahal (zorunlu)</div>
+<div class="mlz-om-baslik">Merdiven, giriş ve diğer ortak alanlar hangi panodan beslenecek?</div>
 <div class="mlz-om-btns">
-<button class="mlz-opano-btn active" data-opano="var">Ayrı ortak mahal panosu var</button>
-<button class="mlz-opano-btn" data-opano="yok">Ayrı pano yok — ADP içinden</button>
+<button class="mlz-opano-btn active" data-opano="var">Ayrı ortak alan panosundan</button>
+<button class="mlz-opano-btn" data-opano="yok">Ana dağıtım panosundan (ADP)</button>
 </div>
 <div class="mlz-om-grid">
-<div><label class="mlz-lbl">Kat başına armatür</label><input aria-label="Kat başına armatür" class="mlz-input-sm" id="mlz-om-lamba" max="50" min="0" type="number" value="2"/></div>
-<div><label class="mlz-lbl">Kat başına priz</label><input aria-label="Kat başına priz" class="mlz-input-sm" id="mlz-om-priz" max="20" min="0" type="number" value="0"/></div>
-<div><label class="mlz-lbl">Giriş / hol armatürü</label><input aria-label="Giriş / hol armatürü" class="mlz-input-sm" id="mlz-om-giris" max="50" min="0" type="number" value="2"/></div>
+<div><label class="mlz-lbl">Kat başına lamba (adet)</label><input aria-label="Her katta ortak lamba (adet)" class="mlz-input-sm" id="mlz-om-lamba" max="50" min="0" type="number" value="2"/></div>
+<div><label class="mlz-lbl">Kat başına priz (adet)</label><input aria-label="Her katta ortak priz (adet)" class="mlz-input-sm" id="mlz-om-priz" max="20" min="0" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Girişte ek lamba (adet)</label><input aria-label="Girişte ek lamba (adet)" class="mlz-input-sm" id="mlz-om-giris" max="50" min="0" type="number" value="2"/></div>
 <div><label class="mlz-lbl">Hidrofor / pompa (kW)</label><input aria-label="Hidrofor / pompa (kW)" class="mlz-input-sm" id="mlz-om-hidrofor" max="200" min="0" step="0.1" type="number" value="0"/></div>
-<div><label class="mlz-lbl">Otopark + çevre ayd. (kW)</label><input aria-label="Otopark + çevre ayd. (kW)" class="mlz-input-sm" id="mlz-om-otopark" max="200" min="0" step="0.1" type="number" value="0"/></div>
+<div><label class="mlz-lbl">Otopark ve çevre ışıkları (kW)</label><input aria-label="Otopark ve çevre ışıkları (kW)" class="mlz-input-sm" id="mlz-om-otopark" max="200" min="0" step="0.1" type="number" value="0"/></div>
 <div><label class="mlz-lbl">Diğer ortak yük (kW)</label><input aria-label="Diğer ortak yük (kW)" class="mlz-input-sm" id="mlz-om-diger" max="200" min="0" step="0.1" type="number" value="0"/></div>
 </div>
 </div>
+<p class="hint">Kat başına adetler kat sayısıyla çarpılır. Giriş lambaları bir kez eklenir. Hidrofor için motor etiketindeki gücü yazın. “Diğer ortak yük” alanına yalnızca daha önce girmediğiniz ortak cihazların toplam gücünü yazın. Kullanılmayan yükleri 0 bırakın.</p>
 <div class="mlz-om-blok">
-<div class="mlz-om-baslik"> Harici Panolar</div>
+<div class="mlz-om-baslik">Harici panolar</div><p class="hint">Araç şarjı veya sulama gibi ayrı beslenen her pano için bir satır ekleyin. Buraya yazdığınız yükleri ortak alanlarda tekrar saymayın.</p>
 <div id="mlz-hpano-liste"></div>
 <button class="mlz-ekle-btn" id="mlz-hpano-ekle">+ Harici Pano Ekle</button>
-<div class="mlz-om-not">Şarj panosu, sulama panosu, otopark/çevre panosu, jeneratör panosu… Hazır bir şablon yoktur: her pano için adı, gücü, fazı, ADP'ye mesafesi, eş zamanlılığı ve kaçak akım koruma tipi girilir; besleme kablosu, koruma elemanları ve sayacı bu girdilerden yazılır.</div>
 </div>
 </section><section class="mlz-step" id="mlz-s6" style="display:none">
 <div class="mlz-step-header"><div>
@@ -302,18 +330,20 @@ nav a{padding:8px 0}
 <div class="mlz-diyafon-btns">
 <button class="mlz-diyafon-btn active" data-diyafon="zil"> Basit Zil</button>
 <button class="mlz-diyafon-btn" data-diyafon="ahize"> Sesli Ahize</button>
-<button class="mlz-diyafon-btn" data-diyafon="kamera"> Kameralı Panel</button>
+<button class="mlz-diyafon-btn" data-diyafon="kamera"> Görüntülü diyafon</button>
 </div>
+<p class="hint">Bina girişinde yalnız zil, sesli görüşme veya görüntülü görüşme seçeneklerinden birini seçin. Güvenlik kameraları ayrı hesaplanır.</p>
 </section><section class="mlz-step" id="mlz-s6b" style="display:none">
 <div class="mlz-step-header"><div>
 <h2 class="mlz-step-title">İnternet altyapısı</h2>
 <div class="mlz-step-desc">Telekom kutusundan daireye hangi kablo geliyor? Fiber varsa şaft/kolon hattı da listeye eklenir; sonlandırma cihazı ve fiber omurga hattının kendisi yine telekom operatörünün kapsamındadır — burada sorulan, Bircan Elektrik'in çekeceği fiziksel kablo güzergahıdır.</div>
 </div></div>
 <div class="mlz-net-btns">
-<button class="mlz-net-btn" data-net="yok"> Fiber Yok (VDSL/ADSL)</button>
+<button class="mlz-net-btn" data-net="yok"> Yalnız CAT6 (VDSL/ADSL)</button>
 <button class="mlz-net-btn active" data-net="fiber_tek"> Sadece Fiber</button>
 <button class="mlz-net-btn" data-net="fiber_cat6"> Fiber + CAT6</button>
 </div>
+<p class="hint">Bina girişindeki telekom kutusu ile daire arasındaki kabloyu seçin. Fiber + CAT6 seçilirse iki kablo da sayılır. Oda listesindeki ağ prizleri için daire içi CAT6 ayrıca hesaplanır.</p>
 </section><section class="mlz-step" id="mlz-s7" style="display:none">
 <div class="mlz-step-header"><div>
 <h2 class="mlz-step-title">Güvenlik kamerası</h2>
@@ -329,30 +359,31 @@ nav a{padding:8px 0}
 <input aria-label="Kamera adedi" class="mlz-input-sm" id="mlz-kamera-sayi" max="20" min="1" type="number" value="2"/>
 </div>
 <div id="mlz-kam-gun" style="display:none">
-<label class="mlz-lbl">Kayıt süresi (gün)</label>
-<input aria-label="Kayıt süresi (gün)" class="mlz-input-sm" id="mlz-kamera-gun" max="90" min="1" type="number" value="15"/>
+<label class="mlz-lbl">Görüntüler kaç gün saklansın?</label>
+<input aria-label="Görüntüler kaç gün saklansın?" class="mlz-input-sm" id="mlz-kamera-gun" max="90" min="1" type="number" value="15"/>
 </div>
 </div>
+<p class="hint">Binanın tamamındaki kamera adedini ve kayıtların saklanacağı gün sayısını girin. Gün sayısı talep olarak listelenir. Disk kapasitesi hesaplanmaz.</p>
 </section><section id="mlz-hesapla-wrap" style="display:none">
-<div class="mlz-om-not">Bu araç en fazla 30 daire, 15 kat ve 400 A ana şaltere kadar hesap yapar. Boru içi döşemede tek kabloyla sınır 315 A'dir. Daha büyük yapılar için elektrik projesi gerekir.</div>
+<div class="mlz-om-not">Bu araç en fazla 30 daire, 15 kat ve 400 A ana şaltere kadar hesap yapar. IEC D1 ve D2 seçeneklerinde tek kabloyla üst sınır 315 A’dır. Daha büyük yapılar için elektrik projesi gerekir.</div>
 <button class="mlz-hesapla" id="mlz-hesapla-btn"> Malzeme Listemi Oluştur</button>
 </section><section id="mlz-sonuc" style="display:none"></section><section class="mlz-akr" id="mlz-senaryo" style="display:none">
 <button class="mlz-akr-bas" onclick="mlzAkrAc(this)" type="button">
 <span> Senaryo kaydet / geri yükle</span><span class="mlz-akr-ok">▾</span>
 </button>
 <div class="mlz-akr-ic">
-<div class="mlz-om-not">Girdiğiniz bilgileri ve hesap sonuçlarını metin olarak kaydedebilirsiniz. Hesabı yeniden açmak için kaydettiğiniz metni yapıştırıp “Geri Yükle” düğmesine basın.</div>
+<div class="mlz-om-not">“Formu tarayıcıya kaydet” bu cihazdaki güncel alanları saklar. Başka bir cihazda açmak için “Metni Üret” ile kayıt oluşturup kopyalayın. Tüm metni aşağıya yapıştırıp “Metinden Geri Yükle” düğmesine basın.</div>
 <div class="mlz-om-blok">
-<div class="mlz-om-baslik"> Not — bu senaryoda ne kontrol ediyorsun?</div>
-<input aria-label="Senaryo notu" class="mlz-input-sm" id="mlz-sen-not" placeholder="ör. Yahyalı 10 daireli bina — TMŞ ve kolon kesiti kontrolü" type="text"/>
+<div class="mlz-om-baslik"> Kayıt notu (isteğe bağlı)</div>
+<input aria-label="Senaryo notu" class="mlz-input-sm" id="mlz-sen-not" placeholder="Örneğin Yahyalı, 10 daire, ilk keşif" type="text"/>
 </div>
 <div class="mlz-om-btns">
 <button class="mlz-sen-btn" id="mlz-sen-uret" type="button"> Metni Üret</button>
 <button class="mlz-sen-btn" id="mlz-sen-kopyala" type="button"> Kopyala</button>
 <button class="mlz-sen-btn" id="mlz-sen-yukle" type="button">⬇ Metinden Geri Yükle</button>
-<button class="mlz-sen-btn" id="mlz-sen-kaydet" type="button"> Tarayıcıya Kaydet</button>
+<button class="mlz-sen-btn" id="mlz-sen-kaydet" type="button"> Formu tarayıcıya kaydet</button>
 </div>
-<textarea aria-label="Senaryo metni" class="mlz-sen-alan" id="mlz-sen-metin" placeholder='Önce hesaplama yapıp "Metni Üret"e bas — ya da elindeki senaryo metnini buraya yapıştırıp "Metinden Geri Yükle"ye bas.' spellcheck="false"></textarea>
+<textarea aria-label="Senaryo metni" class="mlz-sen-alan" id="mlz-sen-metin" placeholder='Kaydı buraya yapıştırın. En sondaki #MPA1 satırını da ekleyin.' spellcheck="false"></textarea>
 <div class="mlz-om-not" id="mlz-sen-durum"></div>
 <div class="mlz-om-baslik"> Bu tarayıcıda kayıtlı senaryolar</div>
 <div id="mlz-sen-liste"></div>
@@ -365,7 +396,7 @@ nav a{padding:8px 0}
 </div>
 <div class="mlz-modal-body" id="mlz-modal-body"></div>
 </div>
-</div><footer><a href="../index.html#rehber">Teknik rehber</a><a href="../index.html#teklif-A">Teklif iste</a><a href="https://wa.me/905340140949?text=Malzeme planı%20hakkında%20bilgi%20almak%20istiyorum.">WhatsApp</a></footer></main><script src="jspdf.umd.min.js"></script><script defer src="pdf-font.js?v=f05"></script><script src="material.js?v=20261224-4"></script><script src="../tools.js"></script>
+</div><footer><a href="../index.html#rehber">Teknik rehber</a><a href="../index.html#teklif-A">Teklif iste</a><a href="https://wa.me/905340140949?text=Malzeme planı%20hakkında%20bilgi%20almak%20istiyorum.">WhatsApp</a></footer></main><script src="jspdf.umd.min.js"></script><script defer src="pdf-font.js?v=f05"></script><script src="material.js?v=mpa-earth-01"></script><script src="../tools.js"></script>
 <script>
 (()=>{
 const q=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)],node=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt||'';return n}
@@ -375,7 +406,7 @@ sections.forEach((s,i)=>{
  const h=node('button','head'),desc=q('.mlz-step-desc',s)
  h.append(node('b'),node('span','',titles[i]),node('small'))
  q('.mlz-step-header',s).replaceWith(h)
- if(i===2){desc.textContent='Oda adını ve adetleri düzenleyin. Islak hacimlerde etanj priz kullanılır.'; h.after(desc)}
+ if(i===2){desc.textContent='Her oda için priz, lamba, TV ve ağ prizi sayısını girin. Banyo gibi alanlarda “Islak” kutusunu işaretleyin. “Data” ağ prizi sayısıdır. Ayrı hatlı cihazların prizlerini burada saymayın.'; h.after(desc)}
  function toggle(f){s.classList.toggle('fold',f);h.setAttribute('aria-expanded',String(!f))}
  toggle(i>2);h.onclick=()=>toggle(!s.classList.contains('fold'))
 })
@@ -385,11 +416,42 @@ q('[data-bina=villa]').textContent='Villa'
 q('nav a:last-child').textContent='Bizi arayın ↗'
 const topGrid=q('#mlz-s1 .mlz-field-grid')
 topGrid.prepend(q('#mlz-villa-kat'));topGrid.prepend(q('#mlz-apt-detay'))
-topGrid.lastElementChild.textContent='Taban ölçüleri kablo metrajı ve topraklama hesabında kullanılır.'
-q('#mlz-s2 .mlz-om-not').textContent='Bodrum ve ortak hacimler daire sayısına eklenmez.'
+topGrid.lastElementChild.textContent='Binanın zeminde kapladığı alanın dıştan dışa enini ve boyunu girin. Örneğin 10 × 20 m, 200 m² taban alanıdır.'
+q('#mlz-s2 .mlz-om-not').textContent='Aynı plana sahip daireleri tek satırda sayın. Örneğin beş adet 3+1 için adedi 5 yapın. Bodrum ve kazan dairesini “Ortak hacim” ile ayrıca ekleyin.'
 q('#mlz-daire-ekle').textContent='+ Daire tipi';q('#mlz-ortak-hacim-ekle').textContent='+ Ortak hacim'
 q('#mlz-hesapla-btn').textContent='Malzeme listesini oluştur  →'
+function labelFields(){
+ all('label.mlz-lbl').forEach(l=>{const f=l.nextElementSibling;if(f&&f.matches('input,select')){if(f.id)l.htmlFor=f.id;f.setAttribute('aria-label',l.textContent)}})
+ all('#mlz-hpano-liste .mlz-om-grid').forEach((grid,i)=>{
+ const hints=['Örneğin otopark şarj panosu','Panoya bağlı cihazların güçlerini toplayın.','Tek faz için en fazla 10 kW girilebilir.','Ana dağıtım panosundan bu panoya kadar tek yön kablo uzunluğu.','Tümü birlikte çalışıyorsa 1 girin. 20 kW için 0,5 girerseniz 10 kW hesaba katılır.','Projede ve cihaz kılavuzunda belirtilen tipi seçin.']
+ all('input,select',grid).forEach((f,k)=>{
+  const key='pano-'+i+'-'+k
+  const l=q('label',f.parentElement);l.id=key;f.setAttribute('aria-labelledby',key)
+  const tip=node('small','',hints[k]);tip.id=key+'-hint';f.after(tip);f.setAttribute('aria-describedby',tip.id)
+ })
+ })
+}
+new MutationObserver(labelFields).observe(q('#mlz-hpano-liste'),{childList:true})
+labelFields()
+function earthSummary(){
+ const ring=q('#mlz-ring').value,raw=q('#mlz-toprak-kazik'),n=raw.valueAsNumber
+ const a=q('#mlz-bina-a').valueAsNumber,b=q('#mlz-bina-b').valueAsNumber
+ q('#mlz-rod').disabled=n===0
+ const msg=q('#earthWarning'),valid=Number.isInteger(n)&&n>=0&&n<=10
+ msg.hidden=true
+ if(!(a>=5&&a<=50&&b>=5&&b<=50&&valid)){
+ q('#earthLength').textContent='Metraj için ölçüleri kontrol edin.'
+ q('#earthCalc').textContent=valid?'En ve boy 5–50 m aralığında olmalı.':'Kazık sayısı 0–10 arasında tam sayı olmalı.'
+ return
+ }
+ const f=mlzEarth({cevreMalzeme:ring,kazikMalzeme:q('#mlz-rod').value,toprakKazik:n,katSay:mlzState.katSay},a,b)
+ q('#earthLength').textContent=f.ringName+' · '+f.length+' m'
+ q('#earthCalc').textContent='2 × ('+a+' + '+b+') = '+f.perimeter+' m çevre'+(ring==='galvaniz'?' + 6 m pay':'')+'. Ayrı bağlantı kablosu '+f.link+' m.'
+ msg.hidden=!f.warning;msg.textContent=f.warning
+}
+for(const el of all('#mlz-s4b input,#mlz-s4b select,#mlz-bina-a,#mlz-bina-b,#mlz-apt-kat'))el.addEventListener('input',earthSummary)
 function sync(){
+ earthSummary()
  let i=0
  for(const s of sections){if(s.style.display==='none')continue
  const h=q('.head',s)
@@ -399,7 +461,17 @@ function sync(){
  if(s.id==='mlz-s2')t=mlzState.daireTipleri.filter(d=>!d.ortakMi).reduce((n,d)=>n+d.adet,0)+' daire'
  if(s.id==='mlz-s2b') t=all('.mlz-oda-card').length+' oda'
  if(s.id==='mlz-s4') t=all('input:checked',s).length+' seçim'
- if(s.id==='mlz-s3') t=q('#mlz-direk').value+' m · '+q('#mlz-doseme').value.replace('yonetmelik','Yönetmelik')
+ if(s.id==='mlz-s3'){
+ const sel=q('#mlz-doseme'),air=!!q('[data-hat=havai].active'),method=sel.value
+ const what={D1:'Örneğin direkle bina arasına koruma borusu döşenip kablo bu borunun içinden çekilecekse D1 seçin.',D2:'Kablo koruyucu boruya girmeden doğrudan toprağa döşenecekse D2 seçin. Kablo bu uygulamaya uygun olmalıdır.',yonetmelik:'Bu seçenek bir döşeme biçimi belirtmez. Projenizde Çizelge 9 esas alınıyorsa kullanın.'}
+ const message=air?'Havai hat kendi tablosuyla hesaplanır. Bu seçim bina içi hatları ve havai kablo yetersiz kalırsa yer altı hesabını etkiler.':what[method]
+ const help=q('#routeHelp')
+ if(help.textContent!==message)help.textContent=message
+ q('#routeLabel').textContent=air?'Bina içi ve olası yer altı hattı için hesap tablosu':'Yer altı kablosu nasıl döşenecek?'
+ t=(q('#mlz-direk').value||'—')+' m · '+(air?'Havai hat':sel.selectedOptions[0].textContent)
+ }
+ if(s.id==='mlz-s5')q('#shaftNote').hidden=!q('[data-asan=var].active')
+ if(s.id==='mlz-s4b')t=q('#mlz-ring').selectedOptions[0].textContent+' · '+(q('#mlz-toprak-kazik').value||'—')+' kazık'
  if(s.id==='mlz-s5b') t=mlzState.hariciPanolar.length+' harici pano'
  q('small',h).textContent=(s.classList.contains('fold')||s.id==='mlz-s2b')?t:''
  }
@@ -418,6 +490,7 @@ function sync(){
 }
 new MutationObserver(sync).observe(q('#mlz-oda-konteyner'),{childList:true})
 new MutationObserver(()=>setTimeout(sync,0)).observe(q('#mlz-sonuc'),{childList:true})
+q('#mlz-doseme').addEventListener('change',sync)
 for(const event of ['click','change']) document.addEventListener(event,()=>setTimeout(sync,0))
 sync()
 const res=q('#mlz-sonuc')
