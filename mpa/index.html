@@ -48,7 +48,7 @@ header,main{width:94%}header{height:55px}.wordmark{width:112px}main{padding-top:
 input,select,.mlz-oda-card-title input{font-size:16px}.mlz-daire-head>div{gap:7px}.mlz-daire-head>div>span{font-size:12px}.mlz-daire-head input[type=number]{width:55px}
 .mlz-ozet-kutu{grid-template-columns:repeat(3,1fr)}.mlz-ozet-item{padding:7px}.mlz-ozet-lbl{font-size:11px}.mlz-ozet-val{font-size:17px}.head{font-size:15px;gap:8px}.head small{max-width:44%;font-size:12px}.mlz-tip-select button{padding:6px;font-size:13px}.tools input{width:100%;flex-basis:100%}.tools select{flex:1;max-width:69%;font-size:13px}.tools button{font-size:12px;padding:6px}.bar{flex-wrap:wrap}.bar button{font-size:12px;padding:9px}.mlz-lbl{font-size:12px}td{font-size:13px;padding:7px 2px}td:last-child{width:30%}.mlz-om-grid{grid-template-columns:1fr 1fr}
 }
-@media print{header,footer,.tools,.mlz-step,#mlz-hesapla-wrap,#mlz-senaryo,.bar button{display:none!important}.mlz-akr .mlz-akr-ic{display:block!important}*{color:#000!important;background:white!important}}
+@media print{header,footer,.tools,.mlz-step,#mlz-hesapla-wrap,.bar button{display:none!important}.mlz-akr .mlz-akr-ic{display:block!important}*{color:#000!important;background:white!important}}
 .head>small:empty{margin-left:auto}
 .mlz-ozet-kutu{background:none;gap:0}.mlz-ozet-item{border:1px solid #e3dccd}.mlz-ozet-item:last-child{grid-column:auto/-1}
 .mlz-ozet-kutu:has(>.mlz-ozet-item:nth-child(6)) .mlz-ozet-item:last-child{grid-column:auto}
@@ -68,7 +68,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .mlz-pm button{border-color:#dad2c3;background:#f7f3ea;color:#004c45}
 .mlz-pm button:hover{background:#e5ede7}
 .mlz-step:first-of-type,.mlz-akr:first-of-type{border-radius:10px 10px 0 0}
-#mlz-s1:not(:has(.active[data-bina])),#mlz-s7,#mlz-senaryo{border-radius:10px}
+#mlz-s1:not(:has(.active[data-bina])),#mlz-s7{border-radius:10px}
 #mlz-s7{border-radius:0 0 10px 10px}
 .mlz-ozet-item{border:none;background:#fffaf0}
 .mlz-ozet-kutu{gap:1px;background:#dbd2bf}
@@ -149,7 +149,7 @@ nav a{padding:8px 0}
 #mlz-asan-detay:not([style*="none"]){display:grid!important}
 #mlz-s3 .mlz-field-grid{grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr))}
 #mlz-hpano-liste select{font-size:14px}
-</style>
+.listActions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--primary);font-weight:600}</style>
 </head><body class="mpa">
  <header><a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="../index.html#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a><nav><a href="../index.html#Bolge">Hizmetler</a><a href="../index.html#referanslar">Projeler ve yorumlar</a><a href="tel:+905340140949">Bizi arayın ↗</a></nav></header>
  <main>
@@ -367,28 +367,7 @@ nav a{padding:8px 0}
 </section><section id="mlz-hesapla-wrap" style="display:none">
 <div class="mlz-om-not">Bu araç en fazla 30 daire, 15 kat ve 400 A ana şaltere kadar hesap yapar. IEC D1 ve D2 seçeneklerinde tek kabloyla üst sınır 315 A’dır. Daha büyük yapılar için elektrik projesi gerekir.</div>
 <button class="mlz-hesapla" id="mlz-hesapla-btn"> Malzeme Listemi Oluştur</button>
-</section><section id="mlz-sonuc" style="display:none"></section><section class="mlz-akr" id="mlz-senaryo" style="display:none">
-<button class="mlz-akr-bas" onclick="mlzAkrAc(this)" type="button">
-<span> Senaryo kaydet / geri yükle</span><span class="mlz-akr-ok">▾</span>
-</button>
-<div class="mlz-akr-ic">
-<div class="mlz-om-not">“Formu tarayıcıya kaydet” bu cihazdaki güncel alanları saklar. Başka bir cihazda açmak için “Metni Üret” ile kayıt oluşturup kopyalayın. Tüm metni aşağıya yapıştırıp “Metinden Geri Yükle” düğmesine basın.</div>
-<div class="mlz-om-blok">
-<div class="mlz-om-baslik"> Kayıt notu (isteğe bağlı)</div>
-<input aria-label="Senaryo notu" class="mlz-input-sm" id="mlz-sen-not" placeholder="Örneğin Yahyalı, 10 daire, ilk keşif" type="text"/>
-</div>
-<div class="mlz-om-btns">
-<button class="mlz-sen-btn" id="mlz-sen-uret" type="button"> Metni Üret</button>
-<button class="mlz-sen-btn" id="mlz-sen-kopyala" type="button"> Kopyala</button>
-<button class="mlz-sen-btn" id="mlz-sen-yukle" type="button">⬇ Metinden Geri Yükle</button>
-<button class="mlz-sen-btn" id="mlz-sen-kaydet" type="button"> Formu tarayıcıya kaydet</button>
-</div>
-<textarea aria-label="Senaryo metni" class="mlz-sen-alan" id="mlz-sen-metin" placeholder='Kaydı buraya yapıştırın. En sondaki #MPA1 satırını da ekleyin.' spellcheck="false"></textarea>
-<div class="mlz-om-not" id="mlz-sen-durum"></div>
-<div class="mlz-om-baslik"> Bu tarayıcıda kayıtlı senaryolar</div>
-<div id="mlz-sen-liste"></div>
-</div>
-</section><div class="mlz-modal-ovl" id="mlz-modal-ovl" style="display:none">
+</section><section id="mlz-sonuc" style="display:none"></section><div class="mlz-modal-ovl" id="mlz-modal-ovl" style="display:none">
 <div class="mlz-modal" id="mlz-modal">
 <div class="mlz-modal-head">
 <span> Asansör Motor Gücü — Kapasite Tablosu</span>
@@ -495,12 +474,87 @@ for(const event of ['click','change']) document.addEventListener(event,()=>setTi
 sync()
 const res=q('#mlz-sonuc')
 const norm=t=>t.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/×/g,'x')
+// Form ve liste filtrelerinden bağımsız, tam keşif dökümü.
+function fullListPdf(){
+ const d=mlzGecerliSonuc()
+ if(!d){alert('Girdiler değişti. Malzeme listesini yeniden oluşturun.');return}
+ if(!window.jspdf||!window.mlzPdfFont){alert('PDF bileşenleri henüz yüklenmedi. Biraz sonra tekrar deneyin.');return}
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true})
+ for(const [key,style] of [['r','normal'],['b','bold']]){
+  const file='Bircan-'+style+'.ttf'
+  doc.addFileToVFS(file,window.mlzPdfFont[key]);doc.addFont(file,'Bircan',style)
+ }
+ doc.setProperties({title:'Malzeme listesi',author:'Bircan Elektrik Mühendislik'})
+ const green='#004c45',ink='#142f2b',soft='#48615b',sand='#f4eee2',copper='#884322'
+ function font(size,bold=false,color=ink){doc.setFont('Bircan',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(color)}
+ function text(v,x,y,align='left'){doc.text(String(v),x,y,{align})}
+ function rect(y,h,c){doc.setFillColor(c);doc.rect(13,y,184,h,'F')}
+ function clean(s){
+  return String(s??'').replace(/<[^>]*>/g,' ').replace(/&(#39|amp|lt|gt|quot|nbsp);/g,(_,v)=>({'#39':"'",amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' '})[v])
+  .replace(/[\u2600-\u27bf\uFE0F\uD800-\uDFFF\u200d]/g,'').replace(/\s+/g,' ').trim()
+ }
+ const rows=[]
+ for(const b of d.bolumler){
+  let group=clean(b.baslik)
+  for(const [raw,val] of b.rows){
+   if(!clean(val)&&String(raw).includes('mlz-grup-bas')){group=clean(raw);continue}
+   let name=clean(String(raw).replace(/<span\b[^>]*>[\s\S]*?<\/span>/g,''))||clean(raw)
+   let note=clean((String(raw).match(/<span\b[^>]*>[\s\S]*?<\/span>/g)||[]).join(' '))
+   let qty=clean(val)
+   if(/^\d+(?:[.,]\d+)? m · /.test(qty)){const parts=qty.split(' · ');qty=parts.shift();note=[note,...parts].filter(Boolean).join(' · ')}
+   if(/Harici Panolar/i.test(group)&&/besleme kablosu/i.test(name))note='Yukarıdaki hat metrajına dahildir.'
+   rows.push({group,name,note,qty})
+  }
+ }
+ const date=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul'}).format(new Date())
+ let y=0,page=0,prev=''
+ function start(){
+  if(page++)doc.addPage()
+  font(10,true,green);text('BİRCAN ELEKTRİK MÜHENDİSLİK',13,13)
+  font(9,false,soft);text(date,197,13,'right')
+  if(page===1){
+   font(22,true);text('Malzeme listesi',13,26)
+   font(10,true,copper);text(rows.length+' satır',197,25,'right')
+   const type=({apartman:'Apartman',villa:'Villa',mustakil:'Müstakil ev'})[d.S.binaTip]
+   font(9.5);text([type,d.S.katSay+' kat',d.isBina?d.topDaire+' daire':'',d.tA+' × '+d.tB+' m',d.trifaze?'3 faz':'Tek faz',d.tms+' A ana şalter'].filter(Boolean).join('  /  '),13,34)
+   font(8.5,false,soft);text('Ön keşif  ·  Kesin miktarları projeden ve sahadan doğrulayın. Hat ayrıntılarını ikinci kez toplamayın.',13,40)
+   y=45
+  }else{font(12,true);text('Malzeme listesi',13,22);y=26}
+  rect(y,8,green);font(8.5,true,'#ffffff');text('No',16,y+5.4);text('Malzeme ve kullanım yeri',28,y+5.4);text('Miktar / değer',194,y+5.4,'right');y+=8
+ }
+ start()
+ rows.forEach(({group,name,note,qty},i)=>{
+  font(9.3);const names=doc.splitTextToSize(name,121)
+  font(8.1);const notes=note?doc.splitTextToSize(note,121):[]
+  font(9.3,true);const values=doc.splitTextToSize(qty,41)
+  const h=3.5+Math.max(names.length*4+notes.length*3.5,values.length*4)
+  const next=y+h+(group!==prev?7:0)>279
+  if(next)start()
+  if(next||group!==prev){
+   rect(y,7,sand);font(8.7,true,copper);text(group+(next&&prev===group?'  (devam)':''),16,y+4.8);y+=7;prev=group
+  }
+  font(8,false,soft);text(String(i+1).padStart(2,'0'),16,y+4.9)
+  font(9.3);names.forEach((s,k)=>text(s,28,y+4.9+4*k))
+  font(8.1,false,soft);notes.forEach((s,k)=>text(s,28,y+4.6+names.length*4+3.5*k))
+  font(9.3,true);values.forEach((s,k)=>text(s,194,y+4.9+4*k,'right'))
+  y+=h;doc.setDrawColor('#deded6');doc.setLineWidth(.15);doc.line(13,y,197,y)
+ })
+ for(let i=1;i<=page;i++){
+  doc.setPage(i);font(8.5,false,soft);text('bircanelektrik.com.tr   /   0534 014 09 49',13,288);text(i+' / '+page,197,288,'right')
+ }
+ doc.save('Bircan-Malzeme-Listesi.pdf')
+}
+
 function enhance(){
  const summary=q('.mlz-ozet-kutu',res)
  if(!summary||summary.dataset.ready)return
  summary.dataset.ready=1
  const bar=node('div','bar'),pdf=q('.mlz-teklif-btn',res)
- bar.append(node('h2','','Malzeme listesi'));if(pdf){pdf.textContent='PDF ve WhatsApp';bar.append(pdf)}
+ bar.append(node('h2','','Malzeme listesi'));if(pdf){pdf.textContent='Tam listeyi indir (PDF)';pdf.removeAttribute('onclick');pdf.onclick=fullListPdf
+ const actions=node('div','listActions'),wa=node('a','','WhatsApp ↗')
+ wa.href='https://wa.me/905340140949?text='+encodeURIComponent('Merhaba, malzeme listem için teklif almak istiyorum. PDF dosyasını ayrıca ekleyeceğim.')
+ wa.target='_blank';wa.rel='noopener';wa.title='İndirdiğiniz PDF dosyasını sohbete ayrıca ekleyin'
+ actions.append(pdf,wa);bar.append(actions)}
  summary.before(bar)
  const more=node('details',''),cap=node('summary','','Kablo metrajları')
  const cables=node('div','mlz-ozet-kutu')
