@@ -147,6 +147,10 @@ var MLZ = {
   motor_akim:[[0.06,0.2],[0.09,0.3],[0.12,0.44],[0.18,0.6],[0.25,0.85],[0.37,1.1],[0.55,1.5],[0.75,1.9],[1.1,2.7],[1.5,3.6],
               [2.2,4.9],[3,6.5],[4,8.5],[5.5,11.5],[7.5,15.5],[11,22],[15,29],[18.5,35],[22,41],[30,55]],
   motor_cosfi:0.84,
+  /* Daire panosu 30 mA rölesi: KCETAŞ dairede 4×25 A ister, 4×40 A kabul etmez
+     (gerekçesi: korumayı alttaki 10 A ve 16 A sigortalar sağlar). Daire akımı
+     25 A'i aşarsa röle kolon şalterine göre büyütülür. */
+  daire_rcd:25,
   /* Motor koruma şalteri termik ayar kademeleri (Schneider TeSys GV2/GV3). */
   motor_aralik:[[0.1,0.16],[0.16,0.25],[0.25,0.4],[0.4,0.63],[0.63,1],[1,1.6],[1.6,2.5],[2.5,4],[4,6.3],[6,10],[9,14],[13,18],
                 [17,23],[20,25],[24,32],[30,40],[37,50],[48,65]],
@@ -262,7 +266,7 @@ function mlzDurumTemizle(S){
     hatTip:sec(S.hatTip,['havai','yeralti']), kolonMat:sec(S.kolonMat,['bakir','aluminyum']),
     diyafon:sec(S.diyafon,['zil','ahize','kamera']), internetAltyapi:sec(S.internetAltyapi,['fiber_tek','yok','fiber_cat6']),
     kamera:n(S.kamera,0), kameraGun:n(S.kameraGun,15), asansor:!!S.asansor,
-    doseme:sec(S.doseme,['yonetmelik','D2','D1']),
+    doseme:sec(S.doseme,['D1','D2','yonetmelik']),
     toprakYontem:sec(S.toprakYontem,['kazik','serit']), toprakKazik:n(S.toprakKazik,1), binaA:n(S.binaA,10), binaB:n(S.binaB,20),
     daireTipleri:(Array.isArray(S.daireTipleri)?S.daireTipleri:[]).filter(mlzNesneMi).map(function(d){
       var c={}; MLZ_CIHAZ_KATALOG.forEach(function(k){ if(d.cihazSec&&d.cihazSec[k.ad]) c[k.ad]=true; });
@@ -348,7 +352,7 @@ var mlzState = {
   binaTip:'', katSay:1, hatTip:'havai', kolonMat:'bakir',
   daireTipleri:[], cihazlar:[], diyafon:'zil', internetAltyapi:'fiber_tek', kamera:0, kameraGun:15, asansor:false,
   toprakYontem:'kazik', toprakKazik:1, binaA:10, binaB:20,
-  doseme:'yonetmelik',   // kablo akım tablosu: yönetmelik Çizelge 9 | IEC D2 | IEC D1
+  doseme:'D1',   // kablo akım tablosu: IEC D1 (varsayılan, en zorlu) | IEC D2 | yönetmelik Çizelge 9
   /* Ortak mahal her binada ZORUNLUDUR (varsayılan değerlerle dolu gelir);
      harici panolar opsiyoneldir ve serbest liste halinde girilir. */
   /* ayriPano: ortak mahalin kendi tali panosu var mı? Yoksa ortak alan
@@ -1196,8 +1200,8 @@ function mlzStdSec(liste, deger){
   return null;
 }
 /* ── KABLO AKIM TABLOSU ── kullanıcının seçtiği döşeme koşuluna göre.
-   'yonetmelik': EİTY Çizelge 9 (onaylı projelerle uyumlu varsayılan).
-   'D2'/'D1': ana besleme gömülü/boruda, bina içi hatlar boruda (B2). */
+   'D1' (varsayılan) / 'D2': ana besleme toprakta boruda / doğrudan gömülü,
+   bina içi hatlar boruda (B2). 'yonetmelik': EİTY Çizelge 9. */
 function mlzKabloTablosu(yer, al){
   var d=mlzState.doseme;
   if(d!=='D1'&&d!=='D2') return al?MLZ.nayy_kapasite:MLZ.nyy_kapasite;
@@ -1757,7 +1761,7 @@ function mlzHesapla(){
       /* Kesit EN ÜST kattaki daireye göre seçilir (en uzun hat); metraj ortalamadır. */
       var h=mlzHatSec({akim:dAkim,guc:d.eszGuc,metre:katSay*MLZ.kat_h+MLZ.kolon_ek,trifaze:daireTri,gd:MLZ.gd_kolon,minIn:MLZ.pano_giris_mcb_min,minKesit:MLZ.kolon_min});
       if(!h){ hatHata.push(d.tip+' daire kolonu'); return; }
-      altSalter=Math.max(altSalter,h.In); d.hat=h;
+      altSalter=Math.max(altSalter,h.In); d.hat=h; d.akimT=dAkim;
       var kM=Math.round((ortKat*MLZ.kat_h+MLZ.kolon_ek)*d.adet);
       kolonSonuclar.push({tip:d.tip,adet:d.adet,kesit:h.kesit,damar:kolonDamar,etiket:mlzDamarEtiket(h.kesit,daireTri),metre:kM,akim:Math.round(dAkim*10)/10,gd:h.gd});
     });
@@ -1767,7 +1771,7 @@ function mlzHesapla(){
     var h=mlzHatSec({akim:dAkim,guc:topEszGuc,metre:kM,trifaze:trifaze,gd:MLZ.gd_kolon,minIn:MLZ.pano_giris_mcb_min,minKesit:MLZ.kolon_min});
     if(!h) hatHata.push('İç kolon');
     else {
-      altSalter=h.In; daireSonuclar[0].hat=h;
+      altSalter=h.In; daireSonuclar[0].hat=h; daireSonuclar[0].akimT=dAkim;
       kolonSonuclar.push({tip:'Kolon',adet:1,kesit:h.kesit,damar:kolonDamar,etiket:mlzDamarEtiket(h.kesit,trifaze),metre:Math.round(kM),akim:Math.round(dAkim*10)/10,gd:h.gd});
     }
   }
@@ -1871,7 +1875,7 @@ function mlzHesapla(){
     otoMalzeme={eskiLabel:'NAYY',eskiA:mlzKabloTablosu('ana',true).slice(-1)[0].a};
     besleme=mlzBeslemeSec(besMinAkim,'yeralti','bakir',trifaze,fazGuc,besM);
   }
-  if(!besleme){ mlzSinirGoster(['Ana besleme: bu güç ve '+besM+' m mesafede tek kabloyla çözüm yok (akım tablosu: '+mlzDosemeAd()+').']); return; }
+  if(!besleme){ mlzSinirGoster(['Ana besleme: bu güç ve '+besM+' m mesafede '+tms+' A şaltere uygun tek kablo yok (akım tablosu: '+mlzDosemeAd()+'). Paralel kablo veya bara için elektrik projesi gerekir.']); return; }
 
   /* Ortak alan metrajı artık kat sayısından değil, kullanıcının girdiği
      armatür/priz sayısından türetilir (5b adımı). */
@@ -2112,10 +2116,8 @@ function mlzHesapla(){
   // — daire panoları (pano kutusu + iç koruma; tipler arası aynı kalem birleşir)
   daireSonuclar.forEach(function(d){
     pano('Sıva altı daire panosu '+d.panoMod+' modül',d.adet,d.tip);
-    /* Daire panosu girişindeki RCD, üstündeki kolon şalterinden KÜÇÜK
-       olamaz (25A RCD + 32A MCB hatalıydı): anma akımı kolon MCB'sine
-       göre seçilir. */
-    pano(mlzRcdAd(d.hat.In,daireTri,'30mA'),d.adet,d.tip+' daire panosu girişi');
+    /* 30 mA röle: daire akımı 25 A'i aşmıyorsa KCETAŞ'ın istediği 25 A yazılır. */
+    pano(d.akimT<=MLZ.daire_rcd?((daireTri?'4P':'2P')+' RCD '+MLZ.daire_rcd+'A 30mA'):mlzRcdAd(d.hat.In,daireTri,'30mA'),d.adet,d.tip+' daire panosu girişi');
     var mcbGrup={};
     d.mcbs.forEach(function(m){
       var ampVal=parseInt(m.a);
@@ -2142,7 +2144,7 @@ function mlzHesapla(){
     panoRows.push([p.malzeme+yer, p.adet+' adet']);
   });
   html+=tbl('',panoRows,{pdfBaslik:'Pano & Koruma Malzemeleri'});
-  html+='<div>ℹ️ Aynı malzeme listede yalnızca bir kez yer alır; adetler toplanmış, kullanım noktaları satır altında belirtilmiştir. Toplam sayaç: '+(topDaire+ekSayac)+' adet. ADP ve kolon hattı şalterleri '+MLZ.adp_kesme_kap+' kesme kapasitelidir; daire panosu içi 1P MCB\'ler standart konut tipidir.</div>';
+  html+='<div>ℹ️ Aynı malzeme listede yalnızca bir kez yer alır; adetler toplanmış, kullanım noktaları satır altında belirtilmiştir. Toplam sayaç: '+(topDaire+ekSayac)+' adet. ADP ve kolon hattı şalterleri '+MLZ.adp_kesme_kap+' kesme kapasitelidir; daire panosu içi 1P MCB\'ler standart konut tipidir. Daire panosundaki 25 A 30 mA röle KCETAŞ proje kabulüne göre yazılmıştır.</div>';
 
   // Kablolar — besleme & kolon
   var kabloRows=[];
@@ -2158,7 +2160,7 @@ function mlzHesapla(){
   });
   html+='@@B|0|🔌 Kablolar@@';
   html+=tbl('Ana besleme & kolon hatları',kabloRows);
-  html+='<div>ℹ️ Kablo akım tablosu: <strong>'+mlzDosemeAd()+'</strong>. Kablo boru içinde ya da kuru toprakta döşenecekse 3. adımdan IEC koşulunu seçin; kesitler büyür.</div>';
+  html+='<div>ℹ️ Kablo akım tablosu: <strong>'+mlzDosemeAd()+'</strong>. Gerçek döşeme farklıysa 3. adımdaki "Kablo döşeme koşulu" seçimini değiştirin.</div>';
   if(otoHat){
     html+='<div>ℹ️ Dış hat <strong>yeraltına çevrildi</strong>: havai kablo '+tms+'A şalteri ya da bu mesafedeki gerilim düşümünü karşılamıyor (havai bakır sınırı '+MLZ.havai_maks_kesit+'mm²). Listeye '+besleme.label+' yazıldı.</div>';
   }
