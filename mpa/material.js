@@ -211,6 +211,10 @@ function mlzSinirKontrol(){
     var v=e.value.trim()===''?NaN:Number(e.value.replace(',','.'));
     if(mlzAralikDisi(v,k)){ h.push(k.ad+': '+mlzAralikYaz(k)+' aralığında olmalı.'); e.setAttribute('aria-invalid','true'); }
   });
+  return h.concat(mlzBirimSinirlari(S));
+}
+function mlzBirimSinirlari(S){
+  var apt=S.binaTip==='apartman', h=[];
   var daire=0, hacim=0, adetHata=false, L=MLZ_SINIR;
   if(!S.daireTipleri.some(mlzKonutMu)) h.push('En az bir daire tipi gerekir.');
   /* Aydınlatması girilmemiş konut eksik veridir (EİTY m.52/d en az iki linye ister). */
@@ -839,6 +843,37 @@ function mlzSenKopyala(){
 }
 
 /* Metindeki #MPA1 satırından durumu geri kurar. */
+// Önce geçici kopyayı doğrula. Hatalı kayıtta form ve son hesap korunur.
+function mlzSenKontrol(p){
+  if(!mlzNesneMi(p)||!mlzNesneMi(p.s)||(p.v!==undefined&&p.v!==1)||
+     (p.d!==undefined&&(!mlzNesneMi(p.d)||Array.isArray(p.d)))) return ['senaryo'];
+  var h=mlzDurumDenetle(p.s);
+  if(h.length) return h;
+  var S=mlzDurumTemizle(p.s), D=p.d||{}, o=S.ortak, a=S.asanGir;
+  function bak(id,v){
+    var k=MLZ_SINIR.alan['mlz-'+id];
+    if(v===undefined) return;
+    if(!(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))||
+       mlzAralikDisi(Number(v),k)) h.push(k.ad+' ('+mlzAralikYaz(k)+')');
+  }
+  bak('direk',D.direk);
+  bak('bina-a',S.binaA); bak('bina-a',D.binaA);
+  bak('bina-b',S.binaB); bak('bina-b',D.binaB);
+  bak('toprak-kazik',S.toprakKazik); bak('toprak-kazik',D.toprakKazik);
+  if(S.kamera!==0) bak('kamera-sayi',S.kamera);
+  if(D.kamSayi!==0) bak('kamera-sayi',D.kamSayi);
+  bak('kamera-gun',S.kameraGun); bak('kamera-gun',D.kamGun);
+  if(S.binaTip==='apartman'){
+    bak('apt-kat',S.katSay); bak('apt-kat',D.aptKat);
+    bak('om-lamba',o.lambaKat); bak('om-priz',o.prizKat); bak('om-giris',o.girisLamba);
+    bak('om-hidrofor',o.hidroforKw); bak('om-otopark',o.otoparkKw); bak('om-diger',o.digerKw);
+    if(S.asansor){
+      bak('asan-lamba',a.lamba); bak('asan-priz',a.priz);
+      bak('asan-buton',a.buton); bak('asan-kw',a.kw);
+    }
+  }
+  return h.concat(mlzBirimSinirlari(S));
+}
 function mlzSenYukle(){
   var ta=document.getElementById('mlz-sen-metin'); if(!ta) return;
   var m=/#MPA1\s+(\{[\s\S]*\})\s*$/m.exec(ta.value||'');
@@ -846,7 +881,7 @@ function mlzSenYukle(){
   var p;
   try{ p=JSON.parse(m[1]); }
   catch(e){ mlzSenDurum('Geri yükleme verisi okunamadı (bozuk JSON).',true); return; }
-  var bozuk=(!mlzNesneMi(p)||!mlzNesneMi(p.s))?['senaryo']:mlzDurumDenetle(p.s);
+  var bozuk=mlzSenKontrol(p);
   if(bozuk.length){ mlzSenDurum('Geri yükleme verisi eksik ya da tanınmıyor: '+bozuk.slice(0,4).join(', ')+'. Senaryo yüklenmedi, mevcut bilgiler değişmedi.',true); return; }
   mlzDurumUygula(p);
   mlzSenDurum('Senaryo geri yüklendi'+(p.not?(' — '+p.not):'')+(window._mlzPdfData?'. Hesaplama yenilendi.':'. Değerler çalışma aralığı dışında olduğu için hesap yapılmadı.'),!window._mlzPdfData);
@@ -1359,11 +1394,16 @@ function mlzHatSec(o){
   var tablo=mlzKabloTablosu('ic',false);
   if(In!==null) for(var i=0;i<tablo.length;i++){
     var k=tablo[i];
-    if(k.mm>=o.minKesit && k.a>=In && mlzGerilimDusumu(o.guc,o.metre,k.mm,o.trifaze,MLZ.iletkenlik_cu)<=o.gd){ kes=k; break; }
+    if(k.mm<o.minKesit || k.a<In) continue;
+    // Dengesiz yükte nötr dönüşü, her adayın gerçek nötr kesitine bağlıdır.
+    var n=o.trifaze && MLZ_INDIRGENMIS[k.mm];
+    var guc=typeof o.guc==='function'?o.guc(n?k.mm/n:1):o.guc;
+    var gd=mlzGerilimDusumu(guc,o.metre,k.mm,o.trifaze,MLZ.iletkenlik_cu);
+    if(gd<=o.gd){ kes=k; break; }
   }
   if(!kes) return null;
   return {In:In, tms:tmsMi, kesit:kes.mm, kesitA:kes.a,
-    gd:mlzGerilimDusumu(o.guc,o.metre,kes.mm,o.trifaze,MLZ.iletkenlik_cu)};
+    gd:gd};
 }
 function mlzSalterAd(h, trifaze){
   return h.tms?('TMŞ '+h.In+'A'):((trifaze?'4P':'2P')+' MCB '+h.In+'A '+MLZ.adp_kesme_kap);
@@ -1926,7 +1966,7 @@ function mlzHesapla(){
       var ortF=mlzOrtakFaz(ort);
       ort.motorlar.forEach(function(m){ if(m.motor) mlzFazMotor(ortF,m.kw*1000); else mlzFazEkle(ortF,m.kw*1000,MLZ_COSFI); });
       ortAkim=mlzFazAkim(ortF);
-      ortHat=ekHat('Ortak mahal panosu',ortAkim,mlzFazGuc(ortF),Math.round(katSay*MLZ.kat_h+MLZ.kolon_ek),ortTri,MLZ.gd_pano,MLZ.pano_giris_mcb_min,MLZ.ortak_kolon_min);
+      ortHat=ekHat('Ortak mahal panosu',ortAkim,function(oran){ return mlzFazGuc(ortF,oran); },Math.round(katSay*MLZ.kat_h+MLZ.kolon_ek),ortTri,MLZ.gd_pano,MLZ.pano_giris_mcb_min,MLZ.ortak_kolon_min);
     }
     /* Hidrofor / otopark / diğer yük: pano ayrı olsa da olmasa da her birinin
        kendi hattı ve koruması vardır (monte yeri ADP ya da ortak pano). */
@@ -1940,7 +1980,7 @@ function mlzHesapla(){
       var ohF=mlzFazYeni();
       mlzFazDagit(ohF, mlzBol(oh.prizGuc,oh.prizHat).concat(mlzBol(oh.lambaGuc,oh.lambaHat),oh.cihazlar.map(function(c){return c.watt;}))
         .map(function(w){return w*MLZ.emniyet;}), MLZ_COSFI);
-      oh.hat=ekHat(oh.tip+' tali panosu',mlzFazAkim(ohF),mlzFazGuc(ohF),MLZ.kat_h+MLZ.kolon_ek+10,ohTriK,MLZ.gd_pano,MLZ.pano_giris_mcb_min,MLZ.ortak_kolon_min,oh.adet);
+      oh.hat=ekHat(oh.tip+' tali panosu',mlzFazAkim(ohF),function(oran){ return mlzFazGuc(ohF,oran); },MLZ.kat_h+MLZ.kolon_ek+10,ohTriK,MLZ.gd_pano,MLZ.pano_giris_mcb_min,MLZ.ortak_kolon_min,oh.adet);
     });
     hpanolar.forEach(function(p){
       if(p.hata){ hatHata.push(p.ad); return; }
@@ -1951,7 +1991,7 @@ function mlzHesapla(){
       var asF=mlzFazYeni();
       mlzFazMotor(asF,asansorGuc); mlzFazEkle(asF,kuyuEsz,MLZ_COSFI,0);
       var asAkim=mlzFazAkim(asF);
-      asanHat=ekHat('Asansör makine dairesi',asAkim,mlzFazGuc(asF),Math.round(katSay*MLZ.kat_h+10),true,MLZ.gd_motor,MLZ.pano_giris_mcb_min,MLZ.asansor_min_kesit,1,true);
+      asanHat=ekHat('Asansör makine dairesi',asAkim,function(oran){ return mlzFazGuc(asF,oran); },Math.round(katSay*MLZ.kat_h+10),true,MLZ.gd_motor,MLZ.pano_giris_mcb_min,MLZ.asansor_min_kesit,1,true);
       /* NH sigorta da ana şalterin ALTINDAKİ bir korumadır; ana kademe seçilmeden belirlenir. */
       asSigorta=mlzStdSec(MLZ.sigorta_std,Math.max(asansorAkim*1.6,asAkim));
       altSalter=Math.max(altSalter,asSigorta);
