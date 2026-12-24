@@ -872,6 +872,10 @@ function mlzSenKontrol(p){
       bak('asan-buton',a.buton); bak('asan-kw',a.kw);
     }
   }
+  /* Formun üretemeyeceği bina yapıları reddedilir. */
+  var tip=S.daireTipleri;
+  if(S.binaTip==='mustakil'&&(S.katSay!==1||tip.length!==1||tip[0].adet!==1||tip[0].ortakMi)) h.push('müstakil ev (1 kat, 1 konut olmalı)');
+  if(S.binaTip==='villa'&&([2,3].indexOf(S.katSay)<0||tip.length!==S.katSay||tip.some(function(t){return t.adet!==1||t.ortakMi;}))) h.push('villa katları (2 veya 3 kat, her kat bir kez)');
   return h.concat(mlzBirimSinirlari(S));
 }
 function mlzSenYukle(){
@@ -883,7 +887,14 @@ function mlzSenYukle(){
   catch(e){ mlzSenDurum('Geri yükleme verisi okunamadı (bozuk JSON).',true); return; }
   var bozuk=mlzSenKontrol(p);
   if(bozuk.length){ mlzSenDurum('Geri yükleme verisi eksik ya da tanınmıyor: '+bozuk.slice(0,4).join(', ')+'. Senaryo yüklenmedi, mevcut bilgiler değişmedi.',true); return; }
-  mlzDurumUygula(p);
+  var onceki=mlzGecerliSonuc()?JSON.parse(JSON.stringify(mlzSenPayload())):null;
+  if(!mlzDurumUygula(p)) return;   // hesap hatası kendi mesajını yazar
+  if(!window._mlzPdfData&&onceki){
+    /* Toplam yük ya da pano sınırı ancak hesapta belli olur: önceki geçerli form geri konur. */
+    var kutu=document.getElementById('mlz-sinir'), neden=kutu?Array.prototype.map.call(kutu.querySelectorAll('li'),function(x){return x.textContent;}).join(' '):'';
+    mlzDurumUygula(onceki);
+    mlzSenDurum('Senaryo çalışma aralığını aşıyor: '+neden+' Senaryo yüklenmedi, mevcut bilgiler geri getirildi.',true); return;
+  }
   mlzSenDurum('Senaryo geri yüklendi'+(p.not?(' — '+p.not):'')+(window._mlzPdfData?'. Hesaplama yenilendi.':'. Değerler çalışma aralığı dışında olduğu için hesap yapılmadı.'),!window._mlzPdfData);
 }
 
@@ -980,7 +991,11 @@ function mlzDurumUygula(p){
   mlzHavaiGorunurluk();
 
   /* 6) Hesabı yenile */
-  try{ mlzHesapla(); }catch(e){ mlzSenDurum('Geri yüklendi ama hesaplama hata verdi: '+e.message,true); }
+  try{ mlzHesapla(); return true; }
+  catch(e){
+    window._mlzPdfData=null; mlzGizle(['mlz-sonuc']);   // eski sonuç yeni kayıtla karışmasın
+    mlzSenDurum('Kayıt açıldı ama hesaplama hata verdi: '+e.message,true); return false;
+  }
 }
 
 /* ── Tarayıcı kayıtları (yalnızca bu cihaz/tarayıcı) ── */
@@ -2073,7 +2088,7 @@ function mlzHesapla(){
       {m:'Dış panel / giriş ünitesi',a:1},
       {m:'Güç kaynağı / PSU',a:1},
       {m:'İç ünite ahize',a:isBina?topDaire:1},
-      {m:'Kuyu ışık butonu · daire başı',a:isBina?topDaire:1}
+      {m:'Zil butonu (light buton, bas-çek) · daire başı',a:isBina?topDaire:1}
     );
     diyKablolar.push(['DT8 kablo · diyafon, daire başı müstakil hat',diyKabloM+' m']);
   } else {
@@ -2081,7 +2096,7 @@ function mlzHesapla(){
       {m:'Dış panel · kameralı',a:1},
       {m:'Güç kaynağı / PSU',a:1},
       {m:'İç ünite monitör',a:isBina?topDaire:1},
-      {m:'Kuyu ışık butonu · daire başı',a:isBina?topDaire:1}
+      {m:'Zil butonu (light buton, bas-çek) · daire başı',a:isBina?topDaire:1}
     );
     diyKablolar.push(['CAT6 kablo · diyafon sinyal, daire başı müstakil hat',diyKabloM+' m']);
     diyKablolar.push(['NYM 2×0.75mm² · diyafon besleme, daire başı müstakil hat',diyKabloM+' m']);
@@ -2313,11 +2328,14 @@ function mlzHesapla(){
   html+='@@B|0|🔌 Kablolar@@';
   html+=tbl('Ana besleme & kolon hatları',kabloRows);
   html+='<div>ℹ️ Kablo akım tablosu: <strong>'+mlzDosemeAd()+'</strong>. Gerçek döşeme farklıysa “Besleme hattı” bölümündeki tablo seçimini değiştirin.</div>';
+  /* Hesap koşulu ve otomatik değişiklikler: ekran ve PDF aynı metni kullanır. */
+  var hesapNot=['Kablo akım tablosu: '+mlzDosemeAd()+'. Tablo değişirse kesitler değişir.'];
+  function notEkle(sinif,metin){ html+='<div'+(sinif?' class="'+sinif+'"':'')+'>'+metin+'</div>'; hesapNot.push(metin); }
   if(otoHat){
-    html+='<div>ℹ️ Dış hat <strong>yeraltına çevrildi</strong>: havai kablo '+tms+'A şalteri ya da bu mesafedeki gerilim düşümünü karşılamıyor (havai bakır sınırı '+MLZ.havai_maks_kesit+'mm²). Listeye '+besleme.label+' yazıldı.</div>';
+    notEkle('','ℹ️ Dış hat <strong>yeraltına çevrildi</strong>: havai kablo '+tms+'A şalteri ya da bu mesafedeki gerilim düşümünü karşılamıyor (havai bakır sınırı '+MLZ.havai_maks_kesit+'mm²). Listeye '+besleme.label+' yazıldı.');
   }
   if(otoMalzeme){
-    html+='<div>ℹ️ Ana besleme <strong>bakıra çevrildi</strong>: '+tms+'A şalter ve '+besM+' m mesafe için uygun alüminyum kesit yok (en büyüğü '+otoMalzeme.eskiA+'A). Listeye '+besleme.label+' — '+besleme.a+'A yazıldı.</div>';
+    notEkle('','ℹ️ Ana besleme <strong>bakıra çevrildi</strong>: '+tms+'A şalter ve '+besM+' m mesafe için uygun alüminyum kesit yok (en büyüğü '+otoMalzeme.eskiA+'A). Listeye '+besleme.label+' — '+besleme.a+'A yazıldı.');
   }
 
   // Kablolar — daire içi (tek damarlı, renk kodlu tesisat teli)
@@ -2419,7 +2437,7 @@ function mlzHesapla(){
   var ohAdet=0; ortakHacimSonuclar.forEach(function(o){ohAdet+=o.adet;});
   html+=tbl('Daire içi tesisat — toplam ×'+topDaire+' daire'+(ohAdet>0?' + '+ohAdet+' ortak hacim':''),dicRows);
   if(tabanUyari){
-    html+='<div class="mlz-uyari">📐 <strong>Taban oturumu küçük girilmiş:</strong> '+tabanDaireKat+' daire/kat için en az '+minTaban+' m² gerekir ('+MLZ.min_daire_oturum+' m² × daire), siz '+girilenAlan+' m² girdiniz. Kablo metrajı '+kullanilanAlan+' m² üzerinden hesaplandı — bina ölçüsünü 1. adımdan düzeltin.</div>';
+    notEkle('mlz-uyari','📐 <strong>Taban oturumu küçük girilmiş:</strong> '+tabanDaireKat+' daire/kat için en az '+minTaban+' m² gerekir ('+MLZ.min_daire_oturum+' m² × daire), siz '+girilenAlan+' m² girdiniz. Kablo metrajı '+kullanilanAlan+' m² üzerinden hesaplandı — bina ölçüsünü 1. adımdan düzeltin.');
   }
   /* Diyafon/zil hattı daire İÇİ tesisat değildir: şaftta iner ve giriş
      katında ortak alanda toplanır — bu yüzden ortak alan kabloları
@@ -2794,7 +2812,7 @@ function mlzHesapla(){
     ortakHacimSonuclar: ortakHacimSonuclar, ortakHacimEsz: ortakHacimEsz, hpEsz: hpEsz,
     eszDokum: eszDokum, tmsAkim: tmsAkim, carpansizEk: carpansizEk,
     ekKolonlar: ekKolonlar, panoListe: panoListe, ekSayac: ekSayac, otoMalzeme: otoMalzeme,
-    bolumler: raporBolumler,
+    bolumler: raporBolumler, hesapNot: hesapNot,
     sarfRows: sarfRows, besMinAkim: besMinAkim,
     buatAlt: buatAlt, buatUst: buatUst, kasaAlt: kasaAlt, kasaUst: kasaUst,
   };

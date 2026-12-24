@@ -375,7 +375,7 @@ nav a{padding:8px 0}
 </div>
 <div class="mlz-modal-body" id="mlz-modal-body"></div>
 </div>
-</div><footer><a href="../index.html#rehber">Teknik rehber</a><a href="../index.html#teklif-A">Teklif iste</a><a href="https://wa.me/905340140949?text=Malzeme planı%20hakkında%20bilgi%20almak%20istiyorum.">WhatsApp</a></footer></main><script src="jspdf.umd.min.js"></script><script defer src="pdf-font.js?v=f05"></script><script src="material.js?v=mpa-neutral-02"></script><script src="../tools.js"></script>
+</div><footer><a href="../index.html#rehber">Teknik rehber</a><a href="../index.html#teklif-A">Teklif iste</a><a href="https://wa.me/905340140949?text=Malzeme planı%20hakkında%20bilgi%20almak%20istiyorum.">WhatsApp</a></footer></main><script src="jspdf.umd.min.js"></script><script defer src="pdf-font.js?v=f05"></script><script src="material.js?v=mpa-not-03"></script><script src="../tools.js"></script>
 <script>
 (()=>{
 const q=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)],node=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt||'';return n}
@@ -518,7 +518,13 @@ function fullListPdf(){
    const type=({apartman:'Apartman',villa:'Villa',mustakil:'Müstakil ev'})[d.S.binaTip]
    font(9.5);text([type,d.S.katSay+' kat',d.isBina?d.topDaire+' daire':'',d.tA+' × '+d.tB+' m',d.trifaze?'3 faz':'Tek faz',d.tms+' A ana şalter'].filter(Boolean).join('  /  '),13,34)
    font(8.5,false,soft);text('Ön keşif  ·  Kesin miktarları projeden ve sahadan doğrulayın. Hat ayrıntılarını ikinci kez toplamayın.',13,40)
-   y=45
+   y=44.5
+   // Hesap koşulu ve otomatik malzeme değişiklikleri ekrandakiyle aynı metinden gelir.
+   for(const n of d.hesapNot||[]){
+    font(8.5,true,copper)
+    for(const l of doc.splitTextToSize(clean(n.replace(/<\/?strong>/g,'')).replace(/^[^\p{L}]+/u,''),184)){text(l,13,y);y+=3.8}
+   }
+   y+=1.2
   }else{font(12,true);text('Malzeme listesi',13,22);y=26}
   rect(y,8,green);font(8.5,true,'#ffffff');text('No',16,y+5.4);text('Malzeme ve kullanım yeri',28,y+5.4);text('Miktar / değer',194,y+5.4,'right');y+=8
  }
