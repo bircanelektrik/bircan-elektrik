@@ -70,7 +70,7 @@
 .pn-form .pn-status{font-size:15px;color:#e3e7e4;margin:16px 0}
 .pn-form .pn-err{color:#ffb4a3;font-size:15px;margin:14px 0 0}
 .pn-table{margin:0 0 20px}
-.pn-table>div{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #ffffff24;padding:12px 0}
+.pn-table>div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-top:1px solid #ffffff24;padding:12px 0}
 .pn-table :is(dt,dd){margin:0}
 .pn-table dt{color:var(--soft)}
 .pn-table .big dd{white-space:nowrap}
