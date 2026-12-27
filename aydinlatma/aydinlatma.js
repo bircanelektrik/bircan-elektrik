@@ -112,6 +112,7 @@ const RENK = {
   tavan: { 0.8: '#ffffff', 0.7: '#f5ecda', 0.5: '#cbc3b5', 0.3: '#8a725c' },
   duvar: { 0.75: '#ffffff', 0.65: '#f0e4d0', 0.5: '#bcc4bb', 0.3: '#6d7f86' },
   zemin: { 0.45: '#dfd4c3', 0.35: '#c4a88a', 0.2: '#8c8a88', 0.1: '#54433a' },
+  zeminDoku: { 0.45: ['seramik', '#f3ead9'], 0.35: ['parke', '#ffffff'], 0.2: ['seramik', '#ffffff'], 0.1: ['ceviz', '#ffffff'] },
   mobilya: {
     0.6: [['#f1e7d6', 0.62], ['#e6d6bd', 0.58], ['#f0e8db', 0.6]],
     0.45: [['#eadfcd', 0.6], ['#96795f', 0.25], ['#bfae99', 0.38]],
@@ -130,6 +131,11 @@ function odaYuzeyleri() {
   const tek = ad => odaOnizleme.yuzeyRengi(RENK[ad][sayi('r-' + ad)], sayi('r-' + ad));
   const [kumas, ahsap, perde] = RENK.mobilya[sayi('r-mobilya')].map(r => odaOnizleme.yuzeyRengi(...r));
   return [tek('tavan'), tek('duvar'), tek('zemin'), kumas, ahsap, perde, [0.05, 0.05, 0.05], [0.8, 0.8, 0.8]];
+}
+
+function odaZemini() {
+  const [doku, ton] = RENK.zeminDoku[sayi('r-zemin')];
+  return { doku, ton: odaOnizleme.yuzeyRengi(ton, sayi('r-zemin')) };
 }
 
 function calcLumen() {
@@ -192,7 +198,7 @@ function calcLumen() {
   lm('durum').textContent = '%' + Math.round(oran * 100) + ' · ' + durum;
   lm('sifirla').hidden = elleAvize === null;
 
-  odaOnizleme.goster({ avize: avizeLux, spot: spotLux, yuzeyler: odaYuzeyleri() });
+  odaOnizleme.goster({ avize: avizeLux, spot: spotLux, yuzeyler: odaYuzeyleri(), zemin: odaZemini() });
   const max = Number(lm('area').max), min = Number(lm('area').min);
   const closeUp = (Math.sqrt(max) - Math.sqrt(alan)) / (Math.sqrt(max) - Math.sqrt(min));
   document.documentElement.style.setProperty('--table-zoom', 1 + 0.35 * closeUp ** 1.35);
