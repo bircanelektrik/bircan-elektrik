@@ -12,7 +12,7 @@ var kvData = [
   { k: 2700, color: '#ffb347', name: 'Sıcak beyaz · Yatak odası, oturma' },
   { k: 3000, color: '#ffd27f', name: 'Sıcak beyaz · Oturma odası, vitrin' },
   { k: 3500, color: '#ffe4a0', name: 'Oturma ile mutfak arası' },
-  { k: 4000, color: '#f0f4ff', name: 'Soğuk beyaz · Mutfak, banyo' },
+  { k: 4000, color: '#f0f4ff', name: 'Nötr beyaz · Mutfak, banyo' },
   { k: 4500, color: '#e8f0ff', name: 'Nötr beyaz · Ofis, çalışma' },
   { k: 5000, color: '#e0eaff', name: 'Gün ışığı · Çalışma odası, ofis' },
   { k: 5500, color: '#d0e0ff', name: 'Soğuk gün ışığı · Atölye, stüdyo' },

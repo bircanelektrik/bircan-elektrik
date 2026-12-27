@@ -1,0 +1,36 @@
+/* Şalt ve koruma aracı */
+.sl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 1.6em;align-items:start}
+.sl-genis{grid-column:1/-1}
+.sl-etiket{font-size:.97em;font-weight:560}
+.sl-birim{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:.8em}
+.sl-secim{display:flex;gap:.4em;margin-top:.15em}
+.sl-secim button{flex:1;text-align:center;min-height:43px;padding:.4em}
+.salt main .sl-secim button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.sl-bas{display:flex;justify-content:space-between;align-items:baseline}
+.sl-bas output{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.salt main input[type=range]{border:0;padding:0;margin:0}
+.salt main [aria-invalid=true]{border-color:#a5321c}
+.sl-sonuc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em 1.4em;font-variant-numeric:tabular-nums}
+.sl-sonuc span{display:block;font-size:.9em}
+.salt main .sl-sonuc strong[id]{display:block;font-size:1.5rem!important;line-height:1.2;font-weight:700}
+.sl-sonuc p{grid-column:1/-1;margin:0;font-size:.92em}
+.sl-sonuc p:empty{display:none}
+.salt #gd-result .sl-durum{padding:.65em .8em;font-size:1em;font-weight:620;background:#ffffff1f}
+.salt #gd-result .sl-durum[data-durum=uygun]{background:#e3f4e6;color:#14532d!important}
+.salt #gd-result .sl-durum[data-durum=asim]{background:#fdeae5;color:#8c2413!important}
+.sl-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em 1.4em;margin:0 0 .8em}
+.sl-liste dt{font-size:.9em;color:#4e605c}.sl-liste dd{margin:0;font-weight:680;font-size:1.12em}
+.sl-devam{color:var(--accent);margin:.4em 0}
+.sl-not{color:#4e605c;font-size:.9em}
+.salt details{margin:0}.salt details+details summary{border-top:0}
+.salt details p{font-size:.92em}
+.salt :is(td,th):first-child{padding-left:0}
+.salt tbody th{width:6em}
+@media(max-width:760px){
+ .sl-form{gap:.9em 1em}
+ .sl-sonuc{grid-template-columns:repeat(2,minmax(0,1fr));padding:1.1em!important}
+ .sl-sonuc>div:first-child{grid-column:1/-1}
+ .salt main .sl-sonuc strong[id]{font-size:1.3rem!important}
+ .sl-devam{width:100%;text-align:center}
+}
+@media(max-width:480px){.sl-form>div{grid-column:1/-1}}

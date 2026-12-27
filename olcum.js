@@ -10,7 +10,7 @@
     #bircan-privacy section{box-sizing:border-box;width:min(390px,100%);max-height:75dvh;overflow:auto;background:#fffdf8;border:1px solid #d5ded8;padding:16px;border-radius:12px;box-shadow:0 4px 24px #0003}
     #bircan-privacy p{margin:6px 0 12px;font:inherit;color:inherit}
     #bircan-privacy div{display:flex;gap:8px}
-    #bircan-privacy button{cursor:pointer;flex:1;background:#15574e;color:white;border:0;border-radius:7px;min-height:44px;padding:6px 10px;font:600 14px system-ui}
+    #bircan-privacy button{cursor:pointer;text-align:center;flex:1;background:#15574e;color:white;border:0;border-radius:7px;min-height:44px;padding:6px 10px;font:600 14px system-ui}
     #bircan-privacy button[aria-label]{min-height:32px;padding:4px 8px;font:12px system-ui;background:#152623dc}
   </style><button type="button" aria-label="Çerez tercihleri" hidden>Çerezler</button>
   <section hidden><strong>Çerez tercihleri</strong>

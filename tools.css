@@ -122,3 +122,5 @@ body header{font-size:clamp(15px,1.06vw,18px)}
  main .sec.act,main .tab-panel.active,main .acc-content.open,main .mlz-step{animation:toolIn .42s ease-out}
 }
 body:is(.salt,.mpa,.aydinlatma,.sulama,.hakkimizda){--accent:#185d55;--paper:#f8f7f3;--ink:#242826;background:var(--paper);color:var(--ink)}
+
+html:has(body:is(.salt,.aydinlatma)){background:#f8f7f3}
