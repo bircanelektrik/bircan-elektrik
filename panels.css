@@ -40,3 +40,11 @@
  [data-id] header .hamb,.inside header .hamb,.inside .hamb{display:none}
 }
 @media(prefers-reduced-motion:reduce){[data-id=Bolge] .picks *{transition:none!important}}
+
+/* Alt şerit: Google Maps yol tarifi bağlantısı. Dar ekranda kısa etiket ("Yol tarifi") kalır. */
+[data-id=Bolge] footer a span{display:inline-block!important;color:inherit;font:inherit}
+[data-id=Bolge] footer .ft-map span::first-letter{text-transform:uppercase}
+[data-id=Bolge] footer a i{font-style:normal}
+[data-id=Bolge] footer .ft-map+a{margin-left:0}
+@media(max-width:760px),(max-aspect-ratio:1/1){[data-id=Bolge] footer .ft-map i{display:none}}
+@media(max-width:430px),(min-width:801px) and (max-aspect-ratio:7/10){[data-id=Bolge] footer a i{display:none}}
