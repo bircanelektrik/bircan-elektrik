@@ -33,8 +33,7 @@ function setKelvin(k) {
     const channel = entry => parseInt(entry.color.slice(pos,pos+2),16);
     return Math.round(channel(low)*(1-ratio)+channel(high)*ratio);
   });
-  const color = 'rgb('+rgb.join(',')+')';
-  document.documentElement.style.setProperty('--lamp-color',color);
+  odaOnizleme.goster({ isik: '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('') });
   document.getElementById('kv-val').textContent = k + 'K';
   document.getElementById('kv-name').textContent = d.name;
   document.querySelectorAll('[data-kelvin]').forEach(el => el.setAttribute('aria-pressed', Number(el.dataset.kelvin) === k));
@@ -57,9 +56,11 @@ function setKelvin(k) {
 /* ── LÜMEN ──
    Lümen yöntemi: Φ = E × A ÷ (UF × MF).
    UF, oda geometrisi ve yüzey yansıtmalarından ışık alışverişi (radyozite) ile bulunur.
-   Armatür: tavana yakın, geniş açılı, opal. */
+   Avize: tavana yakın, geniş açılı, opal. Spot: tavana gömme, 40° açılı.
+   İki kaynağın lüksleri toplanır. */
 const MOBILYA_PAYI = 0.5;   // duvar ve zeminin mobilya/perde ile kaplı kabul edilen kısmı
 const MOBILYA_GOLGE = 0.95; // eşyanın gölgeleme kaybı kabulü
+const SPOT_ACI = 40;        // derece
 
 // Karşılıklı iki a×b yüzey arasındaki görüş faktörü (aralık h)
 function gorusFaktoru(a, b, h) {
@@ -76,34 +77,59 @@ function boslukYansitma(a, b, h, taban, duvar) {
   const cikan = duvar * duvarGelen;
   return cikan * geri + taban * (f + cikan * geri) * f;
 }
-function kullanimFaktoru(o) {
-  const h = o.tavanH - o.duzlem, f = gorusFaktoru(o.en, o.boy, h);
-  const yan = 1 - f, geri = yan * o.en * o.boy / (2 * (o.en + o.boy) * h), ic = 1 - 2 * geri;
+// Eşit aralıklı spotların ışığının doğrudan hesap düzlemine düşen payı (cos^m dağılımı)
+function spotDogrudan(a, b, h) {
+  const m = Math.log(0.5) / Math.log(Math.cos(SPOT_ACI / 2 * Math.PI / 180));
+  let pay = 0, toplam = 0;
+  for (let i = 0; i < 45; i++) {
+    const t = (i + 0.5) * Math.PI / 90, agirlik = Math.pow(Math.cos(t), m) * Math.sin(t), d = h * Math.tan(t);
+    for (let j = 0; j < 12; j++) {
+      const f = (j + 0.5) * Math.PI / 24;
+      pay += agirlik * Math.max(0, 1 - d * Math.cos(f) / a) * Math.max(0, 1 - d * Math.sin(f) / b);
+      toplam += agirlik;
+    }
+  }
+  return pay / toplam;
+}
+// dogrudan: kaynağın ışığından hesap düzlemine ilk anda ulaşan pay; gerisi duvara gider
+function kullanimFaktoru(o, dogrudan) {
+  const h = o.tavanH - o.duzlem, f = gorusFaktoru(o.en, o.boy, h), oran = o.en * o.boy / (2 * (o.en + o.boy) * h);
+  const yan = 1 - f, geri = yan * oran, ic = 1 - 2 * geri;
   const karisim = r => (1 - MOBILYA_PAYI) * r + MOBILYA_PAYI * o.mobilya;
   const duvar = karisim(o.duvar), zemin = boslukYansitma(o.en, o.boy, o.duzlem, karisim(o.zemin), duvar);
   let duzlemE = 0, duvarE = 0, tavanE = 0;
   for (let i = 0; i < 80; i++) {
-    const d = f + o.tavan * tavanE * f + duvar * duvarE * yan;
-    const w = geri + o.tavan * tavanE * geri + zemin * duzlemE * geri + duvar * duvarE * ic;
+    const d = dogrudan + o.tavan * tavanE * f + duvar * duvarE * yan;
+    const w = (1 - dogrudan) * oran + o.tavan * tavanE * geri + zemin * duzlemE * geri + duvar * duvarE * ic;
     const t = zemin * duzlemE * f + duvar * duvarE * yan;
     duzlemE = d; duvarE = w; tavanE = t;
   }
   return Math.round(duzlemE * MOBILYA_GOLGE * 100) / 100;
 }
 
+/* Yüzey seçeneklerinin önizlemedeki rengi. Mobilyada: kumaş, ahşap, perde ve yansıtmaları */
+const RENK = {
+  tavan: { 0.8: '#ffffff', 0.7: '#f5ecda', 0.5: '#cbc3b5', 0.3: '#8a725c' },
+  duvar: { 0.75: '#ffffff', 0.65: '#f0e4d0', 0.5: '#bcc4bb', 0.3: '#6d7f86' },
+  zemin: { 0.45: '#dfd4c3', 0.35: '#c4a88a', 0.2: '#8c8a88', 0.1: '#54433a' },
+  mobilya: {
+    0.6: [['#f1e7d6', 0.62], ['#e6d6bd', 0.58], ['#f0e8db', 0.6]],
+    0.45: [['#eadfcd', 0.6], ['#96795f', 0.25], ['#bfae99', 0.38]],
+    0.25: [['#7b7470', 0.2], ['#57443a', 0.09], ['#6f5f58', 0.16]]
+  }
+};
+
 const lm = id => document.getElementById('lm-' + id);
 const sayi = id => parseFloat(lm(id).value);
 const aralikta = id => { const v = sayi(id); return v >= Number(lm(id).min) && v <= Number(lm(id).max); };
 const yaz = (v, hane) => v.toLocaleString('tr-TR', { minimumFractionDigits: hane || 0, maximumFractionDigits: hane || 0 });
-let elleLumen = null; // null: kaydırıcı gereken lümeni izler
+const sinir = v => Number(v).toLocaleString('tr-TR');
+let elleAvize = null; // null: avize, spotlardan kalan ihtiyacı kendiliğinden tamamlar
 
-/* Önizleme: pozlama, hesaplanan lüksü izler. Göz uyum sağladığı için artış yüksek lükste yavaşlar. */
-function odaIsigi(lux) {
-  const poz = 4.8 * (1 - Math.exp(-Math.pow(Math.max(0, lux) / 170, 0.75)));
-  const kok = document.documentElement.style;
-  kok.setProperty('--poz-0', Math.min(1, poz));
-  kok.setProperty('--poz-1', Math.min(1, Math.max(0, poz - 1)));
-  kok.setProperty('--poz-2', Math.min(1, Math.max(0, (poz - 2) / 3)));
+function odaYuzeyleri() {
+  const tek = ad => odaOnizleme.yuzeyRengi(RENK[ad][sayi('r-' + ad)], sayi('r-' + ad));
+  const [kumas, ahsap, perde] = RENK.mobilya[sayi('r-mobilya')].map(r => odaOnizleme.yuzeyRengi(...r));
+  return [tek('tavan'), tek('duvar'), tek('zemin'), kumas, ahsap, perde, [0.05, 0.05, 0.05], [0.8, 0.8, 0.8]];
 }
 
 function calcLumen() {
@@ -118,58 +144,67 @@ function calcLumen() {
   const hatali = zorunlu.find(id => !aralikta(id));
   lm('hint').textContent = !hatali ? '' : hatali === 'area'
     ? 'Tek oda için ' + lm('area').min + '–' + lm('area').max + ' m² arasında bir değer girin.'
-    : document.querySelector('label[for="lm-' + hatali + '"]').textContent + ': ' + yaz(Number(lm(hatali).min), 2).replace(/,?0+$/, '') + '–' + yaz(Number(lm(hatali).max), 2).replace(/,?0+$/, '') + ' arasında bir değer girin.';
-  lm('slider').disabled = !!hatali;
+    : document.querySelector('label[for="lm-' + hatali + '"]').textContent + ': ' + sinir(lm(hatali).min) + '–' + sinir(lm(hatali).max) + ' arasında bir değer girin.';
+  lm('avize').disabled = lm('spot').disabled = !!hatali;
   if (hatali) {
-    ['result', 'watt', 'count', 'k', 'uf-deger', 'mf-deger', 'secili', 'elde', 'secili-watt', 'durum'].forEach(id => { lm(id).textContent = '—'; });
+    ['result', 'k', 'uf-deger', 'ufs-deger', 'mf-deger', 'avize-deger', 'spot-deger', 'elde', 'durum'].forEach(id => { lm(id).textContent = '—'; });
+    lm('pay').textContent = '';
+    lm('watt').hidden = true;
     return; // Önizleme son geçerli hâlinde kalır
   }
 
-  const alan = sayi('area'), lux = sayi('lux'), eff = sayi('eff'), mf = sayi('mf');
+  const alan = sayi('area'), lux = sayi('lux'), mf = sayi('mf');
   // Yalnız alan biliniyorsa 1:1,2 oranlı oda varsayılır
   const en = enBoy ? sayi('en') : Math.sqrt(alan / 1.2), boy = enBoy ? sayi('boy') : en * 1.2;
-  const tavanH = sayi('tavan-h'), duzlem = sayi('duzlem');
-  const k = en * boy / ((tavanH - duzlem) * (en + boy));
-  const ufHesap = kullanimFaktoru({ en, boy, tavanH, duzlem, tavan: sayi('r-tavan'), duvar: sayi('r-duvar'), zemin: sayi('r-zemin'), mobilya: sayi('r-mobilya') });
+  const tavanH = sayi('tavan-h'), duzlem = sayi('duzlem'), h = tavanH - duzlem;
+  const oda = { en, boy, tavanH, duzlem, tavan: sayi('r-tavan'), duvar: sayi('r-duvar'), zemin: sayi('r-zemin'), mobilya: sayi('r-mobilya') };
+  const ufHesap = kullanimFaktoru(oda, gorusFaktoru(en, boy, h)), ufSpot = kullanimFaktoru(oda, spotDogrudan(en, boy, h));
   const uf = ufElle ? sayi('uf') : ufHesap;
   lm('uf').placeholder = 'hesaplanan ' + yaz(ufHesap, 2);
 
-  const gereken = Math.round(alan * lux / (uf * mf));
+  // Lüks = lümen × UF × MF ÷ alan; iki kaynak toplanır
+  const spot = sayi('spot'), spotLux = spot * ufSpot * mf / alan;
+  const avizeGereken = Math.round(Math.max(0, lux - spotLux) * alan / (uf * mf));
+  const avize = elleAvize === null ? avizeGereken : elleAvize;
+  const avizeLux = avize * uf * mf / alan, elde = avizeLux + spotLux, oran = elde / lux;
+  // Spotlar hedefi tek başına aşıyorsa gereken, yalnız spotla hesaplanır
+  const gereken = spotLux > lux ? Math.round(lux * alan / (ufSpot * mf)) : avizeGereken + spot;
+
   lm('result').textContent = yaz(gereken);
-  lm('watt').textContent = Math.round(gereken / eff);
-  /* Adet seçili verimle: 9 W armatürün lümeni = 9 × lm/W (yuvarlanmış wattan değil, toplam lümenden) */
-  lm('count').textContent = Math.ceil(gereken / (9 * eff) - 1e-9);
-  lm('k').textContent = yaz(k, 2);
+  lm('pay').textContent = !spot ? 'yalnız avize ile' : spotLux > lux ? 'yalnız spot ile' : 'avize ' + yaz(avizeGereken) + ' + spot ' + yaz(spot);
+  lm('k').textContent = yaz(en * boy / (h * (en + boy)), 2);
   lm('uf-deger').textContent = yaz(uf, 2);
+  lm('ufs-deger').textContent = yaz(ufSpot, 2);
   lm('mf-deger').textContent = yaz(mf, 2);
+  const verim = sayi('eff');
+  lm('watt').hidden = !verim;
+  if (verim) lm('watt').textContent = 'Seçili ışık ≈ ' + yaz(Math.round((avize + spot) / verim)) + ' W';
 
-  const slider = lm('slider');
-  slider.max = Math.ceil(Math.max(6000, gereken * 2, elleLumen || 0) / 1000) * 1000;
-  const secili = elleLumen === null ? gereken : elleLumen;
-  slider.value = secili;
-  const elde = secili * uf * mf / alan, oran = elde / lux;
+  const ust = Math.ceil(Math.max(6000, lux * alan / (uf * mf) * 2, avize, spot) / 1000) * 1000;
+  [['avize', avize, avizeLux], ['spot', spot, spotLux]].forEach(([id, lumen, l]) => {
+    lm(id).max = ust;
+    lm(id).value = lumen;
+    lm(id + '-deger').textContent = yaz(lumen) + ' lümen · ' + yaz(Math.round(l)) + ' lüks';
+    lm(id).setAttribute('aria-valuetext', yaz(lumen) + ' lümen, ' + Math.round(l) + ' lüks');
+  });
   const durum = oran < 0.6 ? 'hedefe göre loş' : oran < 0.9 ? 'hedefin altında' : oran <= 1.15 ? 'hedefe uygun' : 'hedefin üstünde';
-  lm('secili').textContent = yaz(secili) + ' lümen';
   lm('elde').textContent = yaz(Math.round(elde));
-  lm('secili-watt').textContent = yaz(Math.round(secili / eff));
   lm('durum').textContent = '%' + Math.round(oran * 100) + ' · ' + durum;
-  slider.setAttribute('aria-valuetext', yaz(secili) + ' lümen, ' + Math.round(elde) + ' lüks, ' + durum);
-  lm('isaret').style.left = (gereken / slider.max * 100) + '%';
-  lm('sifirla').hidden = elleLumen === null;
+  lm('sifirla').hidden = elleAvize === null;
 
-  odaIsigi(elde);
+  odaOnizleme.goster({ avize: avizeLux, spot: spotLux, yuzeyler: odaYuzeyleri() });
   const max = Number(lm('area').max), min = Number(lm('area').min);
   const closeUp = (Math.sqrt(max) - Math.sqrt(alan)) / (Math.sqrt(max) - Math.sqrt(min));
-  document.documentElement.style.setProperty('--table-zoom', 1 + 1.12 * closeUp ** 1.35);
+  document.documentElement.style.setProperty('--table-zoom', 1 + 0.35 * closeUp ** 1.35);
 }
 
 function initLumen() {
-  ['lux', 'en', 'boy', 'tavan-h', 'duzlem', 'uf'].forEach(id => lm(id).addEventListener('input', calcLumen));
+  ['lux', 'en', 'boy', 'tavan-h', 'duzlem', 'uf', 'spot'].forEach(id => lm(id).addEventListener('input', calcLumen));
   ['eff', 'r-tavan', 'r-duvar', 'r-zemin', 'r-mobilya', 'mf'].forEach(id => lm(id).addEventListener('change', calcLumen));
   lm('area').addEventListener('input', () => { lm('en').value = lm('boy').value = ''; calcLumen(); });
   lm('type').addEventListener('change', () => { lm('lux').value = lm('type').value; calcLumen(); });
-  lm('slider').addEventListener('input', () => { elleLumen = Number(lm('slider').value); calcLumen(); });
-  lm('sifirla').addEventListener('click', () => { elleLumen = null; calcLumen(); lm('slider').focus(); });
+  lm('avize').addEventListener('input', () => { elleAvize = sayi('avize'); calcLumen(); });
+  lm('sifirla').addEventListener('click', () => { elleAvize = null; calcLumen(); lm('avize').focus(); });
   calcLumen();
 }
 
