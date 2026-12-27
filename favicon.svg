@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="green" x2="0" y2="1">
-      <stop stop-color="#075044"/>
-      <stop offset="1" stop-color="#002e26"/>
-    </linearGradient>
-    <linearGradient id="shell" x2="0" y2="1">
-      <stop offset=".42" stop-color="#fff"/>
-      <stop offset="1" stop-color="#d5e5e1"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#green)"/>
-  <path fill="url(#shell)" d="M10 40v-3c0-8.6 5.1-16.3 13.1-19.6l2.2 13a1.7 1.7 0 0 0 3.36-.5L27 16.7a2.2 2.2 0 0 1 2.2-2.5h5.6a2.2 2.2 0 0 1 2.2 2.5l-1.66 13.2a1.7 1.7 0 0 0 3.36.5l2.2-13A21.2 21.2 0 0 1 54 37v3Q32 36 10 40Z"/>
-  <path fill="#fff" d="M8.3 43.6Q32 39 55.7 43.6c3.1.6 3 5-.1 5.5Q32 53 8.4 49.1c-3.1-.5-3.2-4.9-.1-5.5Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="158 145 960 960"><rect x="158" y="145" width="960" height="960" rx="0" fill="#0D0D0D"/><path fill="#FEF1DA" fill-rule="evenodd" d="M351.5 958V405C351.5 340 403 293 470 293H750C842 293 914.5 375 914.5 476C914.5 531 892 582 855 616C898 648 925 703 925 762V770C925 875 851 958 760 958ZM451 577H740C783 577 816.5 538 816.5 490V470C816.5 425 783 389 742 389H497C466 389 451 401 451 430ZM451 672V828C451 851 463 862 486 862H750C793 862 826.5 824 826.5 777V757C826.5 710 792 672 748 672Z"/><path fill="#FF6F09" d="M351.5 577H451V672H351.5Z"/></svg>
