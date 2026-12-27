@@ -26,7 +26,7 @@ function requestForm(id){
  return '<form class="inquiry">'+(id==='Bolge'?'':'<strong>'+esc(nameOf(id))+'</strong>')+'<p>Yahyalı ve yakın çevrede keşif ücretsizdir.</p><label>Ad soyad *<input required name="person" autocomplete="name" maxlength="90"></label><label>Telefon *<input required name="phone" type="tel" autocomplete="tel" maxlength="30"></label><label>E-posta<input name="email" type="email" maxlength="150"></label><label>Konum *<input name="place" required maxlength="120"></label><label>Hizmet *'+sourceText.options.replace('<select','<select name="service" required').replace('Güneş Enerji Sistemleri','Tarımsal güneş enerjisi')+'</label><label>'+(id==='H2'?'Varsa kuyu ve pompa bilgileri':'Ayrıntılar')+'<textarea name="note" maxlength="650"></textarea></label><p>Mesajı WhatsApp’ta inceleyip siz gönderirsiniz.</p><button class="cta">WhatsApp’ta aç ↗</button></form>'
 }
 function bindRequest(f,id){
- const scope=Workshop.summary()||(typeof Pano==='undefined'?'':Pano.summary());
+ const scope=typeof Pano==='undefined'?'':Pano.summary();
  if(scope){
   const recap=document.createElement('details');
   recap.className='plan-recap';recap.innerHTML='<summary>Teklif kapsamı</summary><p></p>';

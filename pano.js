@@ -10,10 +10,11 @@ const Pano=(()=>{
   {ad:'Tali dağıtım',baslik:'Tali dağıtım panosu',foto:'16',kisa:'Önce ihtiyacı anlarız',aciklama:'Panonun nerede kullanılacağını ve neleri besleyeceğini anlatın. Sigorta sayısını ve pano ölçüsünü biz belirleriz.',gonder:'İhtiyacıma özel teklif al'},
   {ad:'Motor kumandası',baslik:'Motor kumanda panosu',foto:'panel-Isletme',kisa:'Etiket fotoğrafı yeterli',aciklama:'Motorunuzun etiket fotoğrafını yükleyin ve sisteminizin nasıl çalışmasını istediğinizi anlatın. İhtiyacınıza uygun motor kumanda panosunu projelendirip fiyat teklifimizi hazırlayalım.',gonder:'Motor bilgilerimi gönder ve teklif al'},
   {ad:'Kompanzasyon',baslik:'Kompanzasyon panosu',foto:'saha-kademe',kisa:'Faturadan veya güçten hesap',aciklama:'Faturanızdaki reaktif bedelden başlayabilir, gücünüzü hesaplayabilir veya doğrudan kVAr değeriyle sipariş talebi oluşturabilirsiniz.',gonder:'Sipariş talebi oluştur'},
-  {ad:'Pompa panosu',baslik:'Pompa kumanda panosu',foto:'20',kisa:'Etiket fotoğrafı yeterli',aciklama:'Pompa motorunuzun etiket fotoğrafını yükleyin ve sisteminizin nasıl çalışmasını istediğinizi anlatın. İhtiyacınıza uygun pompa kumanda panosunu hazırlayalım.',gonder:'Pompa sistemimi gönder ve teklif al'}
+  {ad:'Pompa panosu',baslik:'Pompa kumanda panosu',foto:'20',kisa:'Etiket fotoğrafı yeterli',aciklama:'Pompa motorunuzun etiket fotoğrafını yükleyin ve sisteminizin nasıl çalışmasını istediğinizi anlatın. İhtiyacınıza uygun pompa kumanda panosunu hazırlayalım.',gonder:'Pompa sistemimi gönder ve teklif al'},
+  {ad:'Araç şarjı',baslik:'Araç şarj panosu',foto:'11',kisa:'',aciklama:'Şarj cihazınıza ve elektrik altyapınıza uygun panoyu birlikte planlayalım. Marka tercihinizi yazabilir veya seçimi bize bırakabilirsiniz.',gonder:'Fiyat teklifi iste'}
  ];
  const BILMIYORUM='Bilmiyorum',DESTEK='Teknik destek istiyorum';
- const sayfaTurleri={C:[0,1,2,3,4],C1:[0,1],C2:[2],C3:[3],C4:[4]};
+ const sayfaTurleri={C:[0,1,2,3,4],C1:[0,1],C2:[2],C3:[3],C4:[4],A5:[5]};
  // ---- durum: cevaplar oturum boyunca saklanır, dosyalar yalnız bellekte tutulur ----
  const bos=()=>({adim:0,v:{},no:'',metin:null,oto:''});
  let kind=2,durum=turler.map(bos),kisi={},dosyalar=turler.map(()=>({})),kutu=null,okuma=0,gonderiliyor=false;
@@ -176,14 +177,111 @@ const Pano=(()=>{
   else if(end)tahmin=not('Yaklaşık kVAr hesabı için demand değerini veya günlük çalışma süresiyle ayda çalışılan günü girin.');
   return '<p class="pn-verdict'+(end||kap?' bad':'')+'">'+baslik+'</p>'+metin.map(m=>'<p>'+m+'</p>').join('')+h+tahmin+not('Fatura bir ayın toplamını gösterir. Pano gücü ve kademeler, sahada alınacak ölçümle kesinleşir.'+(kurulu==null?'':' Sınırlar EPDK tarife usul ve esaslarına göredir.'))
  }
+ // ---- araç şarj panosu ----
+ const evBasla=[['Hızlıca pano topla','Cihazınızı, pano kutusunu ve marka tercihinizi seçin.'],['Sizin için biz planlayalım','Birkaç fotoğraf ve kısa bir açıklama yeterli.']];
+ const evGuc=[['3,7 kW','Monofaze'],['7,4 kW','Monofaze'],['11 kW','Trifaze'],['22 kW','Trifaze'],['Diğer','Gücü yazın'],[BILMIYORUM,'Birlikte belirleriz']];
+ let evMarka=['Tesla','Vestel','Schneider Electric','ABB','Siemens','Wallbox','Easee'],saltMarka=['Schneider Electric','ABB','Siemens','Legrand','Eaton'];
+ const ONER='Siz tavsiye edin',MESAFE=['0–5 m','5–10 m','10–20 m','20–30 m','30–50 m','50 m üzeri','Elle yazacağım',BILMIYORUM];
+ const evGucYaz=v=>v.guc==='Diğer'?(v.gucNot?v.gucNot+' kW':''):biliniyor(v.guc)?v.guc:'';
+ const evFaz=v=>evGuc.find(g=>g[0]===v.guc&&/faze/.test(g[1]))?.[1]||(/^(Mono|Tri)faze/.exec(v.altyapi||'')?.[0]??'');
+ const evMesafe=v=>v.mesafe==='Elle yazacağım'?(v.mesafeNot?v.mesafeNot+' m':''):biliniyor(v.mesafe)?v.mesafe:'';
+ const evSalt=v=>v.salt==='Diğer'?v.saltNot||'Diğer':v.salt;
+ const mesafeSor=()=>secim('mesafe','Yaklaşık kablo mesafesi',MESAFE,{ipucu:'Elektriğin alınacağı yerle şarj cihazı arasında kablonun izleyeceği yol. Kuş uçuşu değil, duvar ve tavan boyunca düşünün.'})+(V().mesafe==='Elle yazacağım'?giris('mesafeNot','Mesafe',{birim:'m',mod:'decimal',max:6}):'');
+ const panoFoto=()=>yukle('pano','Mevcut elektrik panonuzun fotoğrafı','foto','Pano kapağını sökmeyin, içine dokunmayın.');
+ function evAdimlari(){
+  const v=V(),ilk={baslik:'Nasıl ilerlemek istersiniz?',html:()=>secim('basla','Elektrikli araç şarj panosu',evBasla,{genis:true}),kontrol:()=>v.basla?'':'Bir seçenek işaretleyin.'};
+  if(v.basla===evBasla[1][0])return [ilk,
+   {baslik:'Bilgileri gönderin, biz planlayalım',html:()=>giris('model','Şarj cihazının markası ve modeli',{ornek:'Bilmiyorsanız fotoğrafını ekleyin'})+yukle('cihaz','Şarj cihazı veya etiketi','foto','Cihazı henüz almadıysanız boş bırakın.')+panoFoto()+yukle('kurulumYeri','Kurulum yapılacak alan','foto','Park yerini ve cihazın takılacağı duvarı gösterin.')+mesafeSor()+alan('ek','İhtiyacınız ve beklentileriniz','Örn. Evimin önündeki park yerinde gece şarj etmek istiyorum.'),
+    kontrol:()=>tumDosyalar().length||v.model?.trim()||(v.ek||'').trim().length>=10?'':'Bir fotoğraf ekleyin veya ihtiyacınızı kısaca yazın.'}];
+  if(!v.basla)return [ilk];
+  const ucFaz=/^(11|22) kW/.test(v.guc||'')&&/^Monofaze/.test(v.altyapi||'');
+  return [ilk,
+   {baslik:'Şarj cihazınız',html:()=>secim('guc','Şarj gücü',evGuc,{ipucu:'Cihazın etiketinde veya ürün sayfasında kW olarak yazar.'})+(v.guc==='Diğer'?giris('gucNot','Şarj gücü',{birim:'kW',mod:'decimal',max:6}):'')+
+     secim('cihazMarka','Şarj cihazının markası',[...evMarka,'Diğer','Henüz satın almadım'])+(v.cihazMarka==='Diğer'?giris('cihazMarkaNot','Marka'):'')+
+     satir(giris('adet','Kaç araç şarj edilecek?',{mod:'numeric',max:3,ornek:'1'}),K.sayi(v.adet)>1?giris('ayni','Aynı anda kaç araç?',{mod:'numeric',max:3}):'')+
+     (v.cihazMarka&&v.cihazMarka!=='Henüz satın almadım'?giris('model','Cihazın modeli (biliniyorsa)')+yukle('cihaz','Cihaz etiketi veya teknik doküman','belge','Varsa ekleyin.'):''),
+    kontrol:()=>!v.guc?'Şarj gücünü seçin. Emin değilseniz “Bilmiyorum” seçebilirsiniz.':v.guc==='Diğer'&&!(K.sayi(v.gucNot)>0)?'Şarj gücünü kW olarak yazın.':''},
+   {baslik:'Kurulum yeri ve elektrik',html:()=>secim('yer','Nerede kullanılacak?',['Müstakil ev veya villa','Apartman','Site','Kapalı otopark','Açık otopark','Fabrika','İş yeri','Diğer'])+(v.yer==='Diğer'?giris('yerNot','Kullanım yerini yazın'):'')+
+     secim('besleme','Elektrik nereden alınacak?',['Dairemin sayacından','Mevcut elektrik panosundan','Apartman veya site ortak hattından','Ayrı elektrik aboneliğinden','Yeni bir besleme hattı çekilecek','Bilmiyorum, siz değerlendirin'])+
+     secim('altyapi','Elektrik altyapınız',['Monofaze 230 V','Trifaze 400 V',BILMIYORUM],{ipucu:'Panonuzdaki ana sigorta tek veya iki kutupluysa genellikle monofaze, üç veya dört kutupluysa trifazedir.'})+
+     (ucFaz?not('11 ve 22 kW cihazlar üç fazlı besleme ister. Trifazeye geçiş için güç artışı ve proje gerekebilir. Bunu teklifte ayrıca belirtiriz.'):'')+
+     mesafeSor()+panoFoto(),kontrol:()=>v.yer?v.besleme?'':'Elektriğin nereden alınacağını seçin.':'Kullanım yerini seçin.'},
+   {baslik:'Pano kutusu',html:()=>secim('ortam','Pano nerede duracak?',['İç ortam','Kapalı fakat nemli ortam','Dış ortam, üstü kapalı','Doğrudan yağmur alan yer'])+
+     secim('govde','Gövde',[['Plastik','Hafif, paslanmaz.'],['Metal','Darbeye karşı daha dayanıklı.'],[ONER]])+
+     secim('montaj','Montaj',['Sıva üstü','Sıva altı','Ayaklı',BILMIYORUM],{ipucu:'Sıva üstü pano duvara vidalanır, sıva altı pano duvarın içine gömülür, ayaklı pano zemine sabitlenir.'})+
+     secim('kapak','Kapak',['Şeffaf','Opak','Kilitli','Tercihim yok'])+not('Pano ölçüsünü ve IP koruma sınıfını, kullanılacak malzemeye ve montaj yerine göre biz belirleriz.'),kontrol:()=>v.ortam?'':'Panonun duracağı yeri seçin.'},
+   {baslik:'Şalt markası ve ölçüm',html:()=>secim('salt','Hangi markayı kullanalım?',[ONER,...saltMarka,'Diğer'],{ipucu:'Şalt malzemesi, panodaki sigorta ve kaçak akım koruma gibi cihazlardır.'})+(v.salt==='Diğer'?giris('saltNot','Marka'):'')+
+     secim('sayac','Enerji sayacı',['İstiyorum','Uzaktan okunabilir olsun','Mevcut sayacımı kullanacağım','İhtiyacım yok',BILMIYORUM],{ipucu:'Aracın harcadığı elektriği ayrı gösterir. Dağıtım şirketinin fatura sayacının yerine geçmez.'})+
+     secim('dyy','Dinamik yük yönetimi',['İstiyorum','Bilgi almak istiyorum','Cihazımda var',BILMIYORUM],{ipucu:'Evde ocak, klima gibi cihazlar çalışırken şarj gücünü kendiliğinden düşürür, ana sigortanın atmasını önlemeye yardım eder.'})+
+     secim('parafudr','Parafudr (aşırı gerilim koruması)',['İstiyorum','Mevcut tesisatta var','Siz değerlendirin'],{ipucu:'Yıldırım ve şebeke kaynaklı ani gerilim darbelerine karşı kullanılır.'})+
+     not('Otomatik sigorta ve kaçak akım koruması her panoda bulunur. Tipini ve değerlerini cihazın kılavuzuna, kabloya ve tesisata göre biz belirleriz.')+alan('ek','Belirli bir malzeme tercihiniz varsa yazın','İsteğe bağlı. Ürün kodu da yazabilirsiniz.'),kontrol:()=>v.salt?v.salt==='Diğer'&&!v.saltNot?.trim()?'Marka adını yazın.':'':'Bir marka veya “Siz tavsiye edin” seçin.'},
+   {baslik:'Hangi hizmeti istiyorsunuz?',html:()=>secim('hizmet','Hizmet kapsamı',['Yalnız hazır montajlı pano','Pano ve kablo malzemesi','Pano ve yerinde montaj','Şarj cihazı dahil komple kurulum','Keşif','Henüz karar vermedim'],{genis:true}),kontrol:()=>v.hizmet?'':'Bir seçenek işaretleyin.'}
+  ]
+ }
+ const evHizli=()=>kind===5&&V().basla===evBasla[0][0];
+ // [ad, değer, düzenleneceği adım]
+ function evSatirlari(){
+  const v=V(),y=x=>x||'Belirtilmedi';
+  return [['Şarj gücü',y(evGucYaz(v)||v.guc),1],['Şarj cihazı',y([v.cihazMarka==='Diğer'?v.cihazMarkaNot:v.cihazMarka,v.model].filter(Boolean).join(' ')),1],K.sayi(v.adet)>1&&['Araç sayısı',v.adet+(v.ayni?', aynı anda '+v.ayni:''),1],['Kullanım yeri',y(v.yer==='Diğer'?v.yerNot||v.yer:v.yer),2],['Besleme',y(v.besleme),2],['Elektrik altyapısı',y(v.altyapi),2],['Kablo mesafesi',y(evMesafe(v)||v.mesafe),2],['Pano yeri',y(v.ortam),3],['Gövde',y(v.govde),3],['Montaj',y(v.montaj),3],['Kapak',y(v.kapak),3],['Şalt markası',y(evSalt(v)),4],['Enerji sayacı',y(v.sayac),4],['Dinamik yük yönetimi',y(v.dyy),4],['Parafudr',y(v.parafudr),4],['Sigorta ve kaçak akım','Değerleri biz belirleriz',null],['Hizmet',y(v.hizmet),5]].filter(Boolean)
+ }
+ const evTablo=duzenle=>'<dl class="pn-table">'+evSatirlari().map(([a,b,n])=>'<div><dt>'+a+'</dt><dd>'+esc(b)+(duzenle&&n!=null?' <button type="button" class="pn-link" data-is="duzenle" data-i="'+n+'" aria-label="'+a+' bilgisini düzenle">Düzenle</button>':'')+'</dd></div>').join('')+'</dl>';
+ // Temsili önizleme. Akım değeri ve bağlantı göstermez.
+ function evCizim(){
+  const v=V(),uc=evFaz(v)==='Trifaze',m=22,x0=58,marka=v.salt&&v.salt!==ONER?String(evSalt(v)).slice(0,18):'',metal=v.govde==='Metal',ayak=v.montaj==='Ayaklı',kilit=v.kapak==='Kilitli',seffaf=v.kapak==='Şeffaf',opak=v.kapak==='Opak'||kilit;
+  const kutup=(x,y,n,renk)=>Array.from({length:n},(_,i)=>'<rect x="'+(x+i*m+1)+'" y="'+y+'" width="'+(m-2)+'" height="78" rx="1.5" fill="#f0f1ee" stroke="#a9aeaa" stroke-width=".7"/><circle cx="'+(x+i*m+m/2)+'" cy="'+(y+8)+'" r="3.2" fill="#7c827e"/><circle cx="'+(x+i*m+m/2)+'" cy="'+(y+70)+'" r="3.2" fill="#7c827e"/>'+(renk?'<rect x="'+(x+i*m+6)+'" y="'+(y+31)+'" width="'+(m-12)+'" height="17" rx="1.5" fill="'+renk+'"/>':'')).join('');
+  const etiket=(x,y,n)=>marka?'<text x="'+(x+n*m/2)+'" y="'+(y+22)+'" text-anchor="middle" font-size="'+Math.min(6.6,n*m/marka.length*1.55).toFixed(1)+'" fill="#3b423e">'+esc(marka)+'</text>':'';
+  const parca=(ad,gorev,ic,soluk)=>'<g tabindex="0" role="img" aria-label="'+ad+'. '+gorev+'" data-parca="'+ad+'|'+gorev+'"'+(soluk?' opacity=".45"':'')+'>'+ic+'</g>';
+  const bosluk=(x,y,n)=>n>0?parca('Boş yer','İleride eklenecek cihazlar için ayrılan alan.','<rect x="'+(x+1)+'" y="'+(y+17)+'" width="'+(n*m-2)+'" height="44" rx="1.5" fill="#d3d7d3" stroke="#a9aeaa" stroke-width=".7"/>'+Array.from({length:n-1},(_,i)=>'<path d="M'+(x+(i+1)*m)+' '+(y+20)+'v38" stroke="#b4b9b5" stroke-width=".7"/>').join('')):'';
+  const p=uc?4:2,y1=118,y2=242;let x=x0,ust='',alt='';
+  ust+=parca('Kaçak akım koruma cihazı','Kaçak akım oluştuğunda devreyi keser. Tipi şarj cihazına göre belirlenir.',kutup(x,y1,p,'')+'<rect x="'+(x+p*m-20)+'" y="'+(y1+29)+'" width="12" height="21" rx="1.5" fill="#2b4f8f"/><rect x="'+(x+7)+'" y="'+(y1+33)+'" width="9" height="11" rx="1" fill="#e0b63c"/>'+etiket(x,y1,p));x+=p*m;
+  if(v.parafudr!=='Mevcut tesisatta var'){ust+=parca('Parafudr','Ani gerilim darbelerine karşı korur.',kutup(x,y1,p,'#c0563b')+etiket(x,y1,p),v.parafudr!=='İstiyorum');x+=p*m}
+  ust+=bosluk(x,y1,12-(x-x0)/m);x=x0;
+  alt+=parca('Otomatik sigorta','Aşırı akımda ve kısa devrede hattı keser. Akım değeri kabloya ve cihaza göre belirlenir.',kutup(x,y2,p,'#20262b')+'<rect x="'+(x+6)+'" y="'+(y2+38)+'" width="'+(p*m-12)+'" height="5" fill="#20262b"/>'+etiket(x,y2,p));x+=p*m;
+  if(/^İstiyorum|^Uzaktan/.test(v.sayac||'')){alt+=parca('Enerji sayacı','Aracın harcadığı elektriği gösterir.','<rect x="'+(x+1)+'" y="'+y2+'" width="'+(4*m-2)+'" height="78" rx="2" fill="#f0f1ee" stroke="#a9aeaa" stroke-width=".7"/><rect x="'+(x+10)+'" y="'+(y2+20)+'" width="'+(4*m-20)+'" height="24" rx="1.5" fill="#b9c9b0"/><text x="'+(x+2*m)+'" y="'+(y2+37)+'" text-anchor="middle" font-size="13" fill="#23301f">kWh</text>'+(/^Uzaktan/.test(v.sayac)?'<path d="M'+(x+2*m-9)+' '+(y2+58)+'q9-9 18 0M'+(x+2*m-5)+' '+(y2+62)+'q5-5 10 0" fill="none" stroke="#3b423e" stroke-width="1.4"/>':''));x+=4*m}
+  alt+=bosluk(x,y2,12-(x-x0)/m);
+  const ray=y=>'<rect x="46" y="'+(y+28)+'" width="288" height="22" fill="#b8bebb"/><path d="M46 '+(y+33)+'h288M46 '+(y+45)+'h288" stroke="#8e9591"/>';
+  const n=uc?5:3,renk=uc?['#6f4a2f','#23272a','#8b8f91','#3e74b5','#6fa03c']:['#6f4a2f','#3e74b5','#6fa03c'];
+  const klemens=parca('Klemensler','Gelen ve giden kabloların bağlandığı uçlar.',Array.from({length:n*2},(_,i)=>'<rect x="'+(62+i*17)+'" y="362" width="15" height="42" rx="1.5" fill="'+renk[i%n]+'"/><circle cx="'+(69.5+i*17)+'" cy="371" r="3" fill="#ffffff80"/><circle cx="'+(69.5+i*17)+'" cy="395" r="3" fill="#ffffff80"/>').join(''));
+  const kasa=metal?'#aeb5b3':'#e4e6e1';
+  return '<svg viewBox="0 0 '+(opak?500:380)+' 510" role="group" aria-label="Temsili pano görünümü">'+(ayak?'<path d="M70 456v48M310 456v48M52 504h36M292 504h36" stroke="#8e9591" stroke-width="9"/>':'')+
+   '<rect x="24" y="52" width="332" height="406" rx="'+(metal?4:14)+'" fill="'+kasa+'"/><rect x="38" y="66" width="304" height="378" rx="'+(metal?2:8)+'" fill="#f7f8f5" stroke="#9ba19d"/>'+
+   (/^Dış|yağmur/.test(v.ortam||'')?'<path d="M14 52 26 34H354L366 52Z" fill="'+kasa+'" stroke="#8e9591"/>':'')+
+   ray(y1)+ray(y2)+ust+alt+klemens+
+   (seffaf?'<rect x="38" y="66" width="304" height="378" rx="8" fill="#a9c3cf" opacity=".2" pointer-events="none"/><path d="M60 440 200 70M90 440 230 70" stroke="#fff" stroke-width="9" opacity=".22" pointer-events="none"/>':'')+
+   (opak?'<path d="M356 '+(52)+'L484 78V432L356 458Z" fill="'+kasa+'" stroke="#8e9591"/><path d="M366 68 472 90V420L366 442Z" fill="none" stroke="#8e9591" opacity=".7"/>'+(kilit?'<circle cx="462" cy="255" r="8" fill="#c9a06a"/><path d="M462 251v8" stroke="#2a2a2a" stroke-width="2.4"/>':'<rect x="457" y="238" width="6" height="34" rx="3" fill="#59605c"/>'):'')+'</svg><p class="pn-part" aria-live="polite">Bir parçanın üzerine gelin veya dokunun.</p><small>Temsili pano görünümüdür. Nihai yerleşim teknik değerlendirmeden sonra belirlenir.</small>'
+ }
+ function evGovde(v,s,b){
+  if(v.basla===evBasla[1][0]){
+   s.push('Elektrikli araç şarj cihazım için uygun panoyu ve kurulumu sizin planlamanızı istiyorum.');
+   if(v.model)b.push('Şarj cihazı: '+v.model);if(evMesafe(v))b.push('Yaklaşık kablo mesafesi: '+evMesafe(v));if(v.ek?.trim())s.push(v.ek.trim());s.push('Fiyat teklifinizi rica ediyorum.');return
+  }
+  const yer={'Müstakil ev veya villa':'Evimde','Apartman':'Apartmanımızda','Site':'Sitemizde','Kapalı otopark':'Kapalı otoparkta','Açık otopark':'Açık otoparkta','Fabrika':'Fabrikamızda','İş yeri':'İş yerimde'}[v.yer],oz=[evGucYaz(v),evFaz(v).toLocaleLowerCase('tr')].filter(Boolean).join(' ');
+  const cog=K.sayi(v.adet)>1;
+  s.push([yer?yer+' kullanacağım':'Kullanacağım',oz,'elektrikli araç şarj '+(cog?'cihazlarım':'cihazım')+' için koruma panosu hazırlamanızı istiyorum.'].filter(Boolean).join(' '));
+  const bes={'Dairemin sayacından':'Elektrik dairemin sayacından alınacak.','Mevcut elektrik panosundan':'Elektrik mevcut panomdan alınacak.','Apartman veya site ortak hattından':'Elektrik ortak kullanım hattından alınacak.','Ayrı elektrik aboneliğinden':'Elektrik ayrı bir abonelikten alınacak.','Yeni bir besleme hattı çekilecek':'Yeni bir besleme hattı çekilecek.'}[v.besleme]||'Beslemenin nereden yapılacağını sizin değerlendirmenizi istiyorum.';
+  s.push(bes+(evMesafe(v)?' Yaklaşık kablo mesafesi '+evMesafe(v)+'.':''));
+  const k=[{'İç ortam':'iç ortama uygun','Kapalı fakat nemli ortam':'nemli ortama uygun','Dış ortam, üstü kapalı':'dış ortama uygun','Doğrudan yağmur alan yer':'yağmur alan dış ortama uygun'}[v.ortam],{Plastik:'plastik gövdeli',Metal:'metal gövdeli'}[v.govde],{'Sıva üstü':'sıva üstü','Sıva altı':'sıva altı','Ayaklı':'ayaklı'}[v.montaj],{'Şeffaf':'şeffaf kapaklı','Opak':'opak kapaklı','Kilitli':'kilitli kapaklı'}[v.kapak]].filter(Boolean);
+  if(k.length){const c=ve(k);s.push(c[0].toLocaleUpperCase('tr')+c.slice(1)+' bir pano istiyorum. '+(v.salt===ONER?'Şalt markasını sizin önermenizi rica ediyorum.':'Şalt malzemesinde '+evSalt(v)+' kullanılmasını istiyorum.'))}
+  const e=[{'İstiyorum':'Tüketimi takip etmek için enerji sayacı istiyorum.','Uzaktan okunabilir olsun':'Uzaktan okunabilen bir enerji sayacı istiyorum.','Mevcut sayacımı kullanacağım':'Mevcut sayacımı kullanacağım.'}[v.sayac],{'İstiyorum':'Dinamik yük yönetimi istiyorum.','Bilgi almak istiyorum':'Dinamik yük yönetimi hakkında bilgi almak istiyorum.'}[v.dyy],{'İstiyorum':'Panoda parafudr bulunmasını istiyorum.','Mevcut tesisatta var':'Mevcut tesisatımda parafudr var.'}[v.parafudr]].filter(Boolean);
+  if(e.length)s.push(e.join(' '));if(v.ek?.trim())s.push(v.ek.trim());
+  const cihaz=[v.cihazMarka==='Diğer'?v.cihazMarkaNot:v.cihazMarka,v.model].filter(Boolean).join(' ');
+  if(cihaz)b.push('Şarj cihazı: '+(v.cihazMarka==='Henüz satın almadım'?'henüz satın alınmadı':cihaz));if(cog)b.push('Araç sayısı: '+v.adet+(v.ayni?', aynı anda '+v.ayni:''));if(biliniyor(v.altyapi))b.push('Mevcut altyapı: '+v.altyapi);if(v.dyy==='Cihazımda var')b.push('Dinamik yük yönetimi: cihazda var');if(v.yer==='Diğer'&&v.yerNot)b.push('Kullanım yeri: '+v.yerNot);
+  s.push({'Yalnız hazır montajlı pano':'Yalnız hazır montajlı pano için fiyat teklifi rica ediyorum.','Pano ve kablo malzemesi':'Pano ve kablo malzemesi için fiyat teklifi rica ediyorum.','Pano ve yerinde montaj':'Pano imalatı ve yerinde montaj için fiyat teklifi rica ediyorum.','Şarj cihazı dahil komple kurulum':'Şarj cihazı dahil komple kurulum için fiyat teklifi rica ediyorum.','Keşif':'Kurulum için keşif yapmanızı rica ediyorum.'}[v.hizmet]||'Seçenekler ve fiyatlar hakkında bilgi rica ediyorum.')
+ }
+ function yazdir(){
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.append(f);
+  const d=f.contentDocument;d.open();d.write('<!doctype html><html lang="tr"><title>Araç şarj panosu '+talepNo()+'</title><style>body{font:12pt/1.5 Inter,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0}small{color:#555}dl{margin:18pt 0}dl div{display:flex;justify-content:space-between;gap:20pt;border-top:1px solid #ccc;padding:5pt 0}dt{color:#555}dd{margin:0;text-align:right}pre{white-space:pre-wrap;font:inherit;border-top:1px solid #ccc;padding-top:12pt}</style><h1>Araç şarj panosu talebi</h1><small>Bircan Elektrik Mühendislik · 0534 014 09 49 · '+talepNo()+' · '+new Date().toLocaleDateString('tr-TR')+'</small>'+(evHizli()?evTablo(false):'')+'<pre>'+esc(metin())+'</pre><small>Fiyat teklifi talebidir. Malzeme ve değerler teknik değerlendirmeden sonra kesinleşir.</small></html>');d.close();
+  f.contentWindow.onafterprint=()=>setTimeout(()=>f.remove(),500);f.contentWindow.focus();f.contentWindow.print()
+ }
  // ---- adımlar ----
  const turAdimlari=()=>[()=>[
    {baslik:'Tesisinizi tanıyalım',html:()=>secim('amac','Tesisin kullanım amacı',['Fabrika','Atölye','Apartman veya site','Otel','Okul veya hastane','Mağaza veya ofis','Tarımsal tesis','Diğer'])+(oku('amac')==='Diğer'?giris('amacNot','Tesisi kısaca yazın'):'')+satir(giris('kurulu','Kurulu güç (biliniyorsa)',{birim:'kW',mod:'decimal',max:10,ipucu:'Tesisteki bütün cihazların toplam gücü. Projede veya elektrik faturanızda yazar.'}),giris('salter','Ana şalter akımı (biliniyorsa)',{birim:'A',mod:'decimal',max:8,ipucu:'Mevcut ana şalterin üzerinde yazan amper değeri, örneğin 250 A.'})),kontrol:()=>''},
    {baslik:'Proje ve belgeler',html:()=>yukle('proje','Elektrik projesi','belge','PDF, DWG, JPG veya PNG')+yukle('tekhat','Tek hat şeması','belge')+yukle('pano','Mevcut pano fotoğrafları','foto')+alan('ek','Özel talepler ve açıklamalar','Örn. Yeni üretim hattı için iki yedek çıkış istiyoruz. Pano genişliği en fazla 120 cm olabilir.'),
     kontrol:()=>tumDosyalar().length||(oku('ek')).trim()||oku('amac')?'':'Bir belge ekleyin veya ihtiyacınızı kısaca yazın.'}],
-  taliAdimlari,()=>motorAdimlari(false),kompAdimlari,()=>motorAdimlari(true)][kind]();
+  taliAdimlari,()=>motorAdimlari(false),kompAdimlari,()=>motorAdimlari(true),evAdimlari][kind]();
+ const secilmedi=()=>kind===3&&!V().yol||kind===5&&!V().basla;
  function adimlar(){
-  const l=turAdimlari();if(kind===3&&!V().yol)return l;
+  const l=turAdimlari();if(secilmedi())return l;
   return [...l,{baslik:'Size nasıl ulaşalım?',html:()=>giris('kisi.ad','Ad soyad',{oto:'name',zorunlu:true})+satir(giris('kisi.tel','Telefon',{tip:'tel',mod:'tel',oto:'tel',max:30,zorunlu:true}),giris('kisi.sehir',kind===0?'Teslimat yapılacak şehir':'Şehir ve ilçe',{oto:'address-level2',zorunlu:true}))+giris('kisi.eposta','E-posta',{tip:'email',mod:'email',oto:'email',max:150})+not('Bilgileriniz yalnız bu talebi yanıtlamak için kullanılır. <a href="/gizlilik/">Gizlilik ve KVKK metni</a>'),
     kontrol:()=>!kisi.ad?.trim()?'Adınızı yazın.':!/^[0-9+()\-.\s]+$/.test(kisi.tel||'')||kisi.tel.replace(/\D/g,'').length<10?'Geçerli bir telefon numarası yazın.':!kisi.sehir?.trim()?'Şehri yazın.':kisi.eposta&&!/^\S+@\S+\.\S+$/.test(kisi.eposta)?'E-posta adresini kontrol edin.':''},
    {baslik:'Talebinizi kontrol edin',son:true,html:ozetHtml,kontrol:()=>''}]
@@ -217,6 +315,7 @@ const Pano=(()=>{
    if(elleAcik())(v.elle||[]).forEach((m,i)=>{const l=[m.ad,m.kw&&m.kw+' kW',m.v&&m.v+' V',m.a&&m.a+' A',m.d&&m.d+' d/dk'].filter(Boolean);if(l.length)b.push((i+1)+'. motor: '+l.join(', '))});
    if(v.senaryo?.trim())s.push('Sistemin çalışması: '+v.senaryo.trim());s.push('Uygun pano için fiyat teklifi rica ediyorum.')
   }
+  if(kind===5)evGovde(v,s,b);
   if(kind===3){
    const yol=yollar.findIndex(y=>y[0]===v.yol);
    if(yol===0){
@@ -256,11 +355,11 @@ const Pano=(()=>{
   if(d.metin==null||d.metin===d.oto)d.metin=oto;else if(d.oto!==oto)degisti=true;
   if(!degisti)d.oto=oto;sakla();
   const paylas=n&&navigator.canShare?.({files:tumDosyalar().map(x=>x.file)});
-  return '<div class="pn-field"><label for="pn-metin">Talep metni. İsterseniz düzenleyin.</label><textarea id="pn-metin" rows="14" maxlength="3000">'+esc(d.metin)+'</textarea></div>'+
+  return (evHizli()?evTablo(true):'')+'<div class="pn-field"><label for="pn-metin">Talep metni. İsterseniz düzenleyin.</label><textarea id="pn-metin" rows="14" maxlength="3000">'+esc(d.metin)+'</textarea></div>'+
    (degisti?'<p class="pn-read warn">Cevaplarınız değişti, metin eski hâliyle duruyor. <button type="button" class="pn-link" data-is="yenile">Metni yenile</button></p>':'')+
    (n?'<div class="pn-check"><b>'+n+' dosya eklediniz</b><p>'+(PANO_API?'Dosyalar talebinizle birlikte gönderilir.':'WhatsApp bağlantısı dosyaları kendiliğinden taşıyamaz. Mesajı gönderdikten sonra dosyaları aynı sohbete ekleyin. Talep numaranız: <strong>'+talepNo()+'</strong>')+'</p>'+(!PANO_API&&paylas?'<button type="button" class="pn-btn" data-is="paylas">Metni dosyalarla birlikte paylaş</button><p>Açılan ekranda WhatsApp’ı ve Bircan Elektrik sohbetini (0534 014 09 49) seçin.</p>':'')+'</div>':'')+
-   '<div class="pn-send"><button type="button" class="cta" data-is="gonder">'+turler[kind].gonder+(PANO_API?'':' '+arrow())+'</button>'+(PANO_API?'<button type="button" class="pn-btn" data-is="whatsapp">WhatsApp üzerinden ilet</button>':'')+'<button type="button" class="pn-btn" data-is="posta">E-posta ile ilet</button><button type="button" class="pn-btn" data-is="kopya">Metni kopyala</button></div>'+
-   '<p class="pn-status" role="status">'+(PANO_API?'':'Düğme WhatsApp’ı açar. Mesajı orada siz gönderirsiniz.')+'</p>'
+   '<div class="pn-send"><button type="button" class="cta" data-is="gonder">'+turler[kind].gonder+(PANO_API?'':' '+arrow())+'</button>'+(PANO_API?'<button type="button" class="pn-btn" data-is="whatsapp">WhatsApp üzerinden ilet</button>':'')+'<button type="button" class="pn-btn" data-is="posta">E-posta ile ilet</button><button type="button" class="pn-btn" data-is="kopya">Metni kopyala</button>'+(kind===5?'<button type="button" class="pn-btn" data-is="yazdir">Yazdır veya PDF kaydet</button>':'')+'</div>'+(kind===5?not('Teklif istemeniz satın alma veya ödeme zorunluluğu doğurmaz.'):'')+
+   '<p class="pn-status pn-gonderim" role="status">'+(PANO_API?'':'Düğme WhatsApp’ı açar. Mesajı orada siz gönderirsiniz.')+'</p>'
  }
  // ---- çizim ----
  function section(id){
@@ -272,14 +371,15 @@ const Pano=(()=>{
  function ciz(odak){
   if(!kutu?.isConnected)return;
   const d=D(),l=adimlar();d.adim=Math.max(0,Math.min(d.adim,l.length-1));
-  const a=l[d.adim],host=kutu.querySelector('.pn-form'),t=turler[kind],toplam=kind===3&&!V().yol?0:l.length;
+  const a=l[d.adim],host=kutu.querySelector('.pn-form'),t=turler[kind],toplam=secilmedi()?0:l.length;
   const img=kutu.querySelector('.plan-visual img'),src='img/'+t.foto+'.webp';
   if(img.getAttribute('src')!==src)img.src=src;
+  const cizimli=evHizli()&&d.adim>0,gorsel=kutu.querySelector('.plan-visual');gorsel.classList.toggle('ciz',cizimli);let c=gorsel.querySelector('.pn-draw');if(cizimli){if(!c){c=document.createElement('div');c.className='pn-draw';gorsel.append(c)}c.innerHTML=evCizim()}else c?.remove();
   kutu.querySelector('.plan-visual h2').textContent=t.baslik;kutu.querySelector('.plan-visual p').textContent=t.aciklama;
   kutu.querySelectorAll('.pn-types button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tur===kind)));
   // yeniden çizimde yazılan alan ve seçim odağı korunur
   const ak=document.activeElement,iz=host.contains(ak)&&(ak.dataset.k?'[data-k="'+CSS.escape(ak.dataset.k)+'"]'+(/radio|checkbox/.test(ak.type)?'[value="'+CSS.escape(ak.value)+'"]':''):ak.dataset.is?'[data-is="'+ak.dataset.is+'"]':'');
-  host.innerHTML='<div class="pn-progress"><span>Adım '+(d.adim+1)+(toplam?' / '+toplam:'')+'</span>'+(toplam?'<progress max="'+toplam+'" value="'+(d.adim+1)+'" aria-label="İlerleme"></progress>':'')+'</div><h3 tabindex="-1">'+a.baslik+'</h3>'+a.html()+'<p class="pn-err pn-step-err" role="alert"></p><div class="pn-nav">'+(d.adim?'<button type="button" class="pn-btn" data-is="geri">Geri</button>':'')+(a.son?'':'<button type="button" class="cta" data-is="ileri">'+(a.ileri||'Devam')+'</button>')+'</div>';
+  host.innerHTML='<div class="pn-progress"><span>Adım '+(d.adim+1)+(toplam?' / '+toplam:'')+'</span>'+(toplam?'<progress max="'+toplam+'" value="'+(d.adim+1)+'" aria-label="İlerleme"></progress>':'')+'</div><h3 tabindex="-1">'+a.baslik+'</h3>'+a.html()+(evHizli()&&!a.son&&d.adim?'<button type="button" class="pn-btn pn-sticky" data-is="ozet">Pano özetim</button>':'')+'<p class="pn-err pn-step-err" role="alert"></p><div class="pn-nav">'+(d.adim?'<button type="button" class="pn-btn" data-is="geri">Geri</button>':'')+(a.son?'':'<button type="button" class="cta" data-is="ileri">'+(d.donus?'Özete dön':a.ileri||'Devam')+'</button>')+'</div>';
   sakla();
   if(odak){host.querySelector('h3').focus({preventScroll:true});const y=kutu.querySelector('.plan-body');const top=y.getBoundingClientRect().top;if(top<0||top>innerHeight*.5)y.scrollIntoView({behavior:azalt()?'instant':'smooth'})}
   else if(iz){const y=host.querySelector(iz);y?.focus({preventScroll:true});if(y?.type==='text')y.setSelectionRange(y.value.length,y.value.length)}
@@ -357,7 +457,7 @@ const Pano=(()=>{
   if(kind===3)ciz()
  }
  // ---- gönderim ----
- const durumYaz=t=>{const s=kutu.querySelector('.pn-send + .pn-status');if(s)s.innerHTML=t};
+ const durumYaz=t=>{const s=kutu.querySelector('.pn-gonderim');if(s)s.innerHTML=t};
  const metin=()=>D().metin.trim();
  function whatsapp(){
   window.bircanContact?.('quote_whatsapp');window.open('https://wa.me/'+TEL+'?text='+encodeURIComponent(metin()),'_blank','noopener');
@@ -382,9 +482,19 @@ const Pano=(()=>{
   }catch(e){dugme.disabled=false;durumYaz('Talep kaydedilemedi. Bilgileriniz duruyor. Yeniden deneyin veya WhatsApp’tan iletin.')}
   gonderiliyor=false
  }
+ let pencere;
+ function ozetPenceresi(){
+  pencere?.remove();pencere=document.createElement('dialog');pencere.className='pano pn-dialog';pencere.setAttribute('aria-label','Pano özetim');
+  pencere.innerHTML='<button type="button" class="pn-btn" data-is="kapat">Kapat</button><div class="pn-draw">'+evCizim()+'</div>'+evTablo(true);
+  pencere.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.is==='kapat'||e.target===pencere)pencere.close();else if(b)isler[b.dataset.is](b)};parcaBagla(pencere);
+  document.body.append(pencere);pencere.showModal()
+ }
+ function parcaBagla(k){const g=e=>{const p=e.target.closest?.('[data-parca]');if(!p)return;const [a,t]=p.dataset.parca.split('|');const y=k.querySelector('.pn-part');y.innerHTML='<b>'+a+'</b> '+t};k.addEventListener('pointerover',g);k.addEventListener('focusin',g);k.addEventListener('click',g)}
  const isler={
-  ileri(){const l=adimlar(),h=l[D().adim].kontrol();if(h){const e=kutu.querySelector('.pn-step-err');e.textContent=h;e.scrollIntoView({block:'center',behavior:azalt()?'instant':'smooth'});return}git(D().adim+1)},
-  geri(){git(D().adim-1)},
+  ileri(){const l=adimlar(),h=l[D().adim].kontrol();if(h){const e=kutu.querySelector('.pn-step-err');e.textContent=h;e.scrollIntoView({block:'center',behavior:azalt()?'instant':'smooth'});return}const d=D();if(d.donus){d.donus=false;git(adimlar().length-1)}else git(d.adim+1)},
+  geri(){D().donus=false;git(D().adim-1)},
+  duzenle(b){pencere?.close();const son=D().adim===adimlar().length-1;D().donus=son;git(+b.dataset.i)},
+  yazdir,ozet(){ozetPenceresi()},
   elle(){const v=V();v.elleAcik=!v.elleAcik;if(!v.elle?.length)v.elle=[{}];ciz()},
   motorekle(){V().elle.push({});ciz()},motorsil(b){V().elle.splice(+b.dataset.i,1);ciz()},
   fatekle(){V().fat.push({dosya:null});ciz()},fatsil(b){V().fat.splice(+b.dataset.i,1);ciz()},
@@ -395,13 +505,13 @@ const Pano=(()=>{
   async paylas(){try{await navigator.share({text:metin(),files:tumDosyalar().map(x=>x.file)});durumYaz('Paylaşım ekranı kapandı. Gönderimi WhatsApp sohbetinizden kontrol edin.')}catch(e){if(e.name!=='AbortError')durumYaz('Dosyalar bu cihazda birlikte paylaşılamadı. WhatsApp düğmesini kullanıp dosyaları sohbete ekleyin.')}}
  };
  // cevabı sonraki soruları değiştiren alanlar
- const yenidenCiz=new Set(['yer','besleme','yuk','ortam','amac','yol','mevcutPano','kvar','tip']);
+ const yenidenCiz=new Set(['yer','besleme','yuk','ortam','amac','yol','mevcutPano','kvar','tip','basla','guc','cihazMarka','mesafe','altyapi','govde','montaj','kapak','salt','sayac','parafudr']);
  function bind(id){
   kutu=main.querySelector('.plan-area.pano');if(!kutu)return;
   const l=sayfaTurleri[id];if(!l.includes(kind))kind=l[0];
   const atla=e=>{e.preventDefault();const y=kutu.querySelector('.plan-body');y.scrollIntoView({behavior:azalt()?'instant':'smooth'});kutu.querySelector('.pn-form h3')?.focus({preventScroll:true})};
   const c=main.querySelector('.story .cta');
-  if(c){c.textContent='Pano talebi oluştur';delete c.dataset.action;c.dataset.plan=''}
+  if(c){if(id==='A5')c.insertAdjacentHTML('afterend','<button type="button" class="ev-short" data-tur-git>Şarj seçeneklerini incele '+arrow('right')+'</button>');c.textContent=id==='A5'?'Şarj panosu oluştur':'Pano talebi oluştur';delete c.dataset.action;c.dataset.plan=''}
   main.querySelectorAll('[data-plan]').forEach(b=>b.onclick=atla);
   kutu.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
@@ -416,14 +526,16 @@ const Pano=(()=>{
    if(x.dataset.m){const [i,a]=x.dataset.m.split('.');V().elle[i][a]=x.value;sakla();return}
    if(x.dataset.k&&!/radio|checkbox|file/.test(x.type)){
     const once=K.sayi(V().mevcutKvar)>0;yaz(x.dataset.k,x.value);
-    if(x.dataset.k==='mevcutKvar'&&once!==(K.sayi(x.value)>0)&&V().yol===yollar[1][0])ciz()
+    if(x.dataset.k==='mevcutKvar'&&once!==(K.sayi(x.value)>0)&&V().yol===yollar[1][0])ciz();
+    if(x.dataset.k==='adet'&&kind===5&&(K.sayi(x.value)>1)!==!!kutu.querySelector('[data-k=ayni]'))ciz();
+    if(x.dataset.k==='saltNot'){const c=kutu.querySelector('.pn-draw');if(c)c.innerHTML=evCizim()}
    }
   };
   kutu.onchange=e=>{
    const x=e.target;
    if(x.type==='file'){const u=x.closest('[data-slot]'),s=[...x.files];x.value='';if(s.length)dosyaEkle(u.dataset.slot,u.dataset.tur,s,x.dataset.degistir);return}
    if(!x.dataset.k)return;const k=x.dataset.k;
-   if(x.type==='radio'){yaz(k,x.value);if(k==='yol'){D().metin=null;D().oto='';D().no=''}if(k==='besleme'&&/^Mevcut/.test(x.value)&&/^Dağıtım/.test(V().sayac||''))V().sayac=''}
+   if(x.type==='radio'){yaz(k,x.value);if(k==='yol'||k==='basla'){D().metin=null;D().oto='';D().no=''}if(k==='besleme'&&/^Mevcut/.test(x.value)&&/^Dağıtım/.test(V().sayac||''))V().sayac=''}
    else if(x.type==='checkbox'){
     let l=[...(oku(k)||[])];l=x.checked?[...l,x.value]:l.filter(y=>y!==x.value);
     if(k==='harmonik'&&x.checked){l=/^Yok|^Bilmiyorum/.test(x.value)?[x.value]:l.filter(y=>!/^Yok|^Bilmiyorum/.test(y))}
@@ -431,6 +543,7 @@ const Pano=(()=>{
    }
    if(yenidenCiz.has(k))ciz()
   };
+  parcaBagla(kutu.querySelector('.plan-visual'));
   // telefon ve bilgisayarda sürükle bırak
   kutu.ondragover=e=>{if(e.target.closest('[data-slot]'))e.preventDefault()};
   kutu.ondrop=e=>{const u=e.target.closest('[data-slot]');if(!u||!e.dataTransfer.files.length)return;e.preventDefault();dosyaEkle(u.dataset.slot,u.dataset.tur,[...e.dataTransfer.files])};
@@ -438,8 +551,11 @@ const Pano=(()=>{
  }
  // Genel teklif paneli açılırsa doldurulan pano bilgisi oraya da taşınır
  function summary(){
-  if(!main.querySelector('.plan-area.pano')||!Object.values(V()).some(x=>Array.isArray(x)?x.some(y=>typeof y==='string'||Object.values(y).some(Boolean)):x)||kind===3&&!V().yol)return '';
+  if(!main.querySelector('.plan-area.pano')||!Object.values(V()).some(x=>Array.isArray(x)?x.some(y=>typeof y==='string'||Object.values(y).some(Boolean)):x)||secilmedi())return '';
   try{const [s,b]=govde();return turler[kind].baslik+'\n'+[...s,...b.map(x=>'• '+x)].join('\n').slice(0,1500)}catch(e){return turler[kind].baslik}
  }
- return {section,bind,choose,summary}
+ // Şarj gücü karşılaştırmasında seçilen değer forma taşınır
+ function sarjGucu(g){const d=durum[5];d.v.guc=g;sakla();if(kind===5&&kutu?.isConnected)ciz()}
+ if(PANO_API)fetch(PANO_API+'/ayar').then(r=>r.ok?r.json():null).then(a=>{if(a?.evMarka?.length)evMarka=a.evMarka;if(a?.saltMarka?.length)saltMarka=a.saltMarka;if(kind===5)ciz()}).catch(()=>{});
+ return {section,bind,choose,summary,sarjGucu}
 })();

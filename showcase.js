@@ -72,7 +72,7 @@ function handover(){
 function servicePage(id){
  const item=pages[id];
  const intro=tours[id]?chapter(tours[id],id==='A'?'Binanızda hangi işleri üstleniyoruz?':item.title):shortTour(id);
- if(id==="A5")return intro+Workshop.section(id);
+ if(id==="A5")return Pano.section(id)+intro;
  if(/^C[1-4]?$/.test(id))return Pano.section(id)+intro+finale(id);
  return intro+(id==='A'?handover():'')+finale(id)
 }
@@ -174,7 +174,7 @@ function secondFrame(id,link){
  return ({A1:7,A2:'isik-4',A3:'v5-a3-makine-ikinci',A4:8,B1:12,B2:'field:1',B3:15,C1:17,C2:18,C3:16,C4:20,D1:'v5-d1-ikinci',D2:'v5-d2-ikinci',D3:'v5-d3-ikinci',D4:'v5-d4-ikinci',D5:'v5-d5-ikinci',E1:'v5-e1-ikinci',E2:'v5-e2-ikinci',F2:'v5-f2-ikinci',G1:'v5-g1-ikinci',G2:'v5-g2-ikinci',G3:'v5-g3-ikinci',G4:'field:0',G5:'v5-g5-ikinci',H1:4,H2:40,H3:41,H4:42})[id]
 }
 function bindShowcase(id){
- Workshop.bind(id);Pano.bind(id);
+ Pano.bind(id);
  if(id==='G'){
   const shot=main.querySelector('.walk-film img[src="img/37.webp"]');
   const inside=document.createElement('template');
@@ -184,16 +184,15 @@ function bindShowcase(id){
  }
 
  if(id==='A5'){
-  const first=main.querySelector('.story .cta');
-  if(first){first.textContent='Şarj seçeneklerini incele';delete first.dataset.action;first.onclick=()=>main.querySelector('.service-tour').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+  const first=main.querySelector('[data-tur-git]');
+  if(first){first.onclick=()=>main.querySelector('.service-tour').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
   const buttons=[...main.querySelectorAll('.ev-select button')];
   const set=i=>{
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-   Workshop.choose(i);
    const [,name,copy]=powerModes[i];
    main.querySelector('.ev-copy').innerHTML='<strong>'+name+'</strong><p>'+copy+'</p>';
   };
-  buttons.forEach((b,i)=>b.onclick=()=>set(i));set(0)
+  buttons.forEach((b,i)=>b.onclick=()=>{set(i);Pano.sarjGucu(powerModes[i][0])});set(0)
  }
  if(id==='A2'){
   const box=main.querySelector('.bar>div'),state=lightingGallery(main.firstElementChild);
@@ -206,6 +205,6 @@ function bindShowcase(id){
   state.querySelector('picture').insertAdjacentHTML('beforeend','<span class="room-light" aria-hidden="true"><span class="tables"></span><span class="walls"></span><span class="overhead"></span><span class="sconce"></span><span class="sconce"></span></span>');
  }
 }
-function chargeDraft(){return Workshop.summary()}
+
 
 

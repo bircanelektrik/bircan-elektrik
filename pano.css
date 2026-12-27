@@ -105,3 +105,25 @@
  .pn-files label{grid-column:2}
  .pano .pn-types{gap:0 20px}
 }
+/* Araç şarj panosu önizlemesi */
+.pano .plan-visual.ciz>div:not(.pn-draw),.pano .plan-visual.ciz img{display:none}
+.pano .plan-visual .pn-draw{background:radial-gradient(circle at 50% 38%,#2a302d,#0f1211 78%);justify-content:center;align-items:center;gap:12px;padding:4vw;text-align:center}
+.pn-draw svg{display:block;width:min(100%,430px);max-height:66vh;margin:0 auto}
+.pn-draw [data-parca]{cursor:pointer;outline:0}
+.pn-draw [data-parca]:is(:hover,:focus-visible){filter:drop-shadow(0 0 5px #c9a06a)}
+.pano .pn-draw .pn-part{max-width:42ch;min-height:3.1em;margin:0 auto;font-size:15px;line-height:1.5;color:#e3e7e4}
+.pn-part b{display:block;color:#fff;font-weight:570}
+.pano .pn-draw small{font-size:14px;color:var(--soft);max-width:44ch}
+.pn-table dd .pn-link{min-height:32px!important;margin-left:12px!important}
+.pano .plan-body .pn-sticky{display:none}
+.pn-dialog{background:#0f1211;color:#fff;border:1px solid #ffffff2b;border-radius:6px;width:min(94vw,560px);max-height:90dvh;padding:20px;--stroke:#ffffff35;font-size:16px;line-height:1.5}
+.pn-dialog::backdrop{background:#000b}
+.pn-dialog svg{max-height:44vh}.pn-dialog .pn-draw{text-align:center;margin-bottom:20px}
+.pn-dialog .pn-btn{min-height:44px;padding:8px 16px;border:1px solid #ffffff66;border-radius:4px}
+.pn-dialog .pn-link{color:var(--gold);text-decoration:underline;text-underline-offset:4px;min-height:44px}
+@media(max-width:800px){
+ .pano .plan-body .pn-sticky{display:flex;position:sticky;z-index:5;bottom:12px;width:100%;background:#1c211f;margin:8px 0 0}
+ .pano .plan-visual.ciz{display:none}
+}
+dialog.pn-dialog{margin:auto;inset:0;height:fit-content}
+.pn-dialog button.pn-link{border:0;padding:0;background:none}
