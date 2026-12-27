@@ -358,7 +358,7 @@ const Pano=(()=>{
    (degisti?'<p class="pn-read warn">Cevaplarınız değişti, metin eski hâliyle duruyor. <button type="button" class="pn-link" data-is="yenile">Metni yenile</button></p>':'')+
    (n?'<div class="pn-check"><b>'+n+' dosya eklediniz</b><p>'+(PANO_API?'Dosyalar talebinizle birlikte gönderilir.':'WhatsApp bağlantısı dosyaları kendiliğinden taşıyamaz. Mesajı gönderdikten sonra dosyaları aynı sohbete ekleyin. Talep numaranız: <strong>'+talepNo()+'</strong>')+'</p>'+(!PANO_API&&paylas?'<button type="button" class="pn-btn" data-is="paylas">Metni dosyalarla birlikte paylaş</button><p>Açılan ekranda WhatsApp’ı ve Bircan Elektrik sohbetini (0534 014 09 49) seçin.</p>':'')+'</div>':'')+
    '<div class="pn-send"><button type="button" class="cta" data-is="gonder">'+turler[kind].gonder+(PANO_API?'':' '+arrow())+'</button>'+(PANO_API?'<button type="button" class="pn-btn" data-is="whatsapp">WhatsApp üzerinden ilet</button>':'')+'<button type="button" class="pn-btn" data-is="posta">E-posta ile ilet</button><button type="button" class="pn-btn" data-is="kopya">Metni kopyala</button>'+(kind===5?'<button type="button" class="pn-btn" data-is="yazdir">Yazdır veya PDF kaydet</button>':'')+'</div>'+(kind===5?not('Teklif istemeniz satın alma veya ödeme zorunluluğu doğurmaz.'):'')+
-   '<p class="pn-status pn-gonderim" role="status">'+(PANO_API?'':'Düğme WhatsApp’ı açar. Mesajı orada siz gönderirsiniz.')+'</p>'
+   '<p class="pn-status pn-gonderim" role="status">'+(PANO_API?'Talebiniz bize kaydedilir, ardından WhatsApp açılır.':'Düğme WhatsApp’ı açar. Mesajı orada siz gönderirsiniz.')+'</p>'
  }
  // ---- çizim ----
  function section(id){
@@ -477,9 +477,15 @@ const Pano=(()=>{
     if(!y?.ok)eksik.push(d.file.name)
    }
    D().metin=metin().replace(/Talep no: \S+/,'Talep no: '+k.no);D().oto=D().metin;D().no=k.no;kutu.querySelector('#pn-metin').value=D().metin;
-   durumYaz('Talebiniz kaydedildi. Talep no: <strong>'+esc(k.no)+'</strong>'+(eksik.length?'. Şu dosyalar yüklenemedi: '+esc(eksik.join(', '))+'. WhatsApp’tan gönderebilirsiniz.':'.'));dugme.textContent='Kaydedildi'
+   durumYaz('Talebiniz kaydedildi. Talep no: <strong>'+esc(k.no)+'</strong>'+(eksik.length?'. Şu dosyalar yüklenemedi: '+esc(eksik.join(', '))+'. WhatsApp sohbetine ekleyebilirsiniz.':'.')+' WhatsApp açılıyor. Açılmadıysa <a href="https://wa.me/'+TEL+'?text='+encodeURIComponent(metin())+'" target="_blank" rel="noopener">buradan açın</a>.');dugme.textContent='Kaydedildi';setTimeout(whatsappaGec,900)
   }catch(e){dugme.disabled=false;durumYaz('Talep kaydedilemedi. Bilgileriniz duruyor. Yeniden deneyin veya WhatsApp’tan iletin.')}
   gonderiliyor=false
+ }
+ // Kayıttan sonra WhatsApp'a geçiş. Telefonda aynı sekmeden uygulama açılır; bilgisayarda yeni sekme engellenirse aynı sekme kullanılır.
+ function whatsappaGec(){
+  const u='https://wa.me/'+TEL+'?text='+encodeURIComponent(metin());window.bircanContact?.('quote_whatsapp');
+  if(matchMedia('(pointer:coarse)').matches){location.href=u;return}
+  const w=window.open(u,'_blank');if(w)w.opener=null;else location.href=u
  }
  let pencere;
  function ozetPenceresi(){
