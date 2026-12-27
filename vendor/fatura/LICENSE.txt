@@ -1,0 +1,4 @@
+tesseract.js 7.0.0, tesseract.js-core 7.0.0, tessdata (tur): Apache License 2.0
+pdfjs-dist 6.5.438: Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0
+Fatura okuma tamamen ziyaretçinin tarayıcısında çalışır; dosyalar yalnız fatura yüklendiğinde indirilir.

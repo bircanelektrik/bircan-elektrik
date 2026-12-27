@@ -73,7 +73,7 @@ function servicePage(id){
  const item=pages[id];
  const intro=tours[id]?chapter(tours[id],id==='A'?'Binanızda hangi işleri üstleniyoruz?':item.title):shortTour(id);
  if(id==="A5")return intro+Workshop.section(id);
- if(/^C[1-4]?$/.test(id))return Workshop.section(id)+intro+finale(id);
+ if(/^C[1-4]?$/.test(id))return Pano.section(id)+intro+finale(id);
  return intro+(id==='A'?handover():'')+finale(id)
 }
 function finale(id){
@@ -174,7 +174,7 @@ function secondFrame(id,link){
  return ({A1:7,A2:'isik-4',A3:'v5-a3-makine-ikinci',A4:8,B1:12,B2:'field:1',B3:15,C1:17,C2:18,C3:16,C4:20,D1:'v5-d1-ikinci',D2:'v5-d2-ikinci',D3:'v5-d3-ikinci',D4:'v5-d4-ikinci',D5:'v5-d5-ikinci',E1:'v5-e1-ikinci',E2:'v5-e2-ikinci',F2:'v5-f2-ikinci',G1:'v5-g1-ikinci',G2:'v5-g2-ikinci',G3:'v5-g3-ikinci',G4:'field:0',G5:'v5-g5-ikinci',H1:4,H2:40,H3:41,H4:42})[id]
 }
 function bindShowcase(id){
- Workshop.bind(id);
+ Workshop.bind(id);Pano.bind(id);
  if(id==='G'){
   const shot=main.querySelector('.walk-film img[src="img/37.webp"]');
   const inside=document.createElement('template');

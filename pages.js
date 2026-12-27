@@ -42,7 +42,7 @@ function screenFor(n,id){
  case 5:return top('İşletme ve sanayi')+image.replace('</div>','<div class="shop-links"><a tabindex="-1" href="#C" aria-label="Atölye"></a><a tabindex="-1" href="#A2" aria-label="Mağaza"></a><a tabindex="-1" href="#A1" aria-label="Ofis"></a></div></div>')+'<div class="captions">'+[['C','Atölye','Pano tasarımı ve imalatı'],['A2','Mağaza','Aydınlatma ve güvenlik'],['A1','Ofis','Elektrik tesisatı']].map(([k,t,p])=>'<div>'+a(k,t)+'<p>'+p+'</p></div>').join('')+'</div>'+row([['B','Otomasyon'],['H3','Elektrik projesi'],['A3','Kablo tavası'],['G2','Kamera sistemleri'],['G5','Yangın algılama'],['A5','Araç şarjı'],['D','Test ve ölçüm']],'bar',false);
  case 6:return top('Anahtar teslim elektrik')+image+row([['A1','Bina tesisatı'],['A2','Aydınlatma'],['A3','Kablo tavası'],['A4','Akıllı ev'],['A5','Araç şarjı'],['G5','Yangın algılama'],['/mpa/','Malzeme planı']]);
  case 8:return baseScene+'<div class="bar"><div><h1>Aydınlatma</h1>Işığın duvarda ve masada nasıl durduğunu karşılaştırın.</div>'+selector(['Genel','Masa','Duvar','Kapalı'],1)+a('/aydinlatma/','Aydınlatma hesabı')+'</div>';
- case 16:return header+'<div class="crumb"></div>'+image.replace('</div>','<div class="shop-title"><h1>Pano projelendirme<br>ve imalat hizmeti</h1><button data-plan>Pano siparişi oluştur '+arrow('right')+'</button>'+a('A5','Araç şarj panosu')+'</div></div>')+selector(Workshop.types.map(t=>t.name),2)+'<div class="bar"><h2>Motor kumandası</h2><div aria-live="polite"></div>'+a('/salt/','Şalt ve koruma')+btn('Teklif al')+'</div>';
+ case 16:return header+'<div class="crumb"></div>'+image.replace('</div>','<div class="shop-title"><h1>Pano projelendirme<br>ve imalat hizmeti</h1><button data-plan>Pano talebi oluştur '+arrow('right')+'</button>'+a('A5','Araç şarj panosu')+'</div></div>')+selector(Workshop.types.map(t=>t.name),2)+'<div class="bar"><h2>Motor kumandası</h2><div aria-live="polite"></div>'+a('/salt/','Şalt ve koruma')+btn('Teklif al')+'</div>';
  case 21:return baseScene+'<div class="meter"><h1>Test, ölçüm ve arıza analizi</h1>'+row([['D1','Kaçak akım rölesi sürekli atıyor'],['D2','Topraklama ölçümü'],['D3','İzolasyon ölçümü'],['D4','Kaçak akım testi hakkında'],['D5','Arıza tespiti']],'tests')+btn('Servis talep et')+'</div>';
  case 22:return baseScene+'<div class="cut"><h1>Kaçak akım rölesi<br>sürekli atıyor</h1><p>Kesinti ne zaman oluyor? Hangi alanlar etkileniyor?</p><hr><h2>Serviste ne yapıyoruz?</h2><p>Devreleri tek tek ayırır, arızanın hatta mı cihazda mı olduğunu buluruz.</p>'+btn('Servis talep et')+a('D','Tüm testler','right')+'</div>';
  case 25:return header+image+'<div class="bar"><h1>Kaçak akım testi</h1><p>Bu sayfa bilgilendirme amaçlıdır. Şu anda cihazla kaçak akım rölesi testi yapmıyoruz.</p>'+a('D1','Röle sürekli atıyor','right')+'</div>';
@@ -84,7 +84,7 @@ function activate(id){
    const t=Workshop.types[active];
    s.querySelector('.bar h2').textContent=t.name;
    s.querySelector('.bar div').innerHTML='<p>'+t.short+'</p>'+a(t.route,'Ayrıntıları incele','right');
-   Workshop.choose(active)
+   Pano.choose(active)
   }
   if(id==='A1'){
    s.querySelector('.count').textContent='0'+(active+1)+' / 03';

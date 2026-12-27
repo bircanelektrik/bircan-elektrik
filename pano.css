@@ -1,0 +1,107 @@
+/* Pano talep adımları. plan-area zemini workshop.css'ten gelir. */
+.pano{--gold:#e4bc87;--soft:#ffffffb5}
+.pano .plan-visual p{max-width:42ch}
+.pano .pn-types{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 34px;border-bottom:1px solid var(--stroke)}
+.pano .pn-types button{min-height:44px;padding:0 0 10px;font-size:16px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.pano .pn-types [aria-pressed=true]{color:#fff;border-color:#c9a06a}
+.pn-progress{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.pn-progress progress{appearance:none;flex:1;height:2px;border:0;background:#ffffff24}
+.pn-progress progress::-webkit-progress-bar{background:#ffffff24}
+.pn-progress progress::-webkit-progress-value{background:#c9a06a;transition:width .3s}
+.pn-progress progress::-moz-progress-bar{background:#c9a06a}
+.pn-form h3{font-size:clamp(25px,2vw,34px);line-height:1.18;font-weight:570;letter-spacing:-.035em;margin:18px 0 26px;outline:0;text-wrap:balance}
+.pn-form h4{font-size:18px;font-weight:570;margin:26px 0 8px}
+.pn-form p{margin:0 0 14px;text-wrap:pretty}
+.pn-lead{font-size:17px;color:#e3e7e4}
+.pn-form .pn-note{font-size:14px;color:var(--soft);margin:14px 0}
+.pn-note a,.pn-status a{text-decoration:underline;text-underline-offset:3px}
+.pn-row{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.pn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px}
+.pn-field{position:relative;margin-bottom:22px;min-width:0}
+.pano .plan-body .pn-field>label{display:inline;font-size:14px;color:#ccc;margin:0}
+.pn-in{display:flex;align-items:center;border-bottom:1px solid var(--stroke)}
+.pn-in:focus-within{border-color:#c9a06a}
+.pano .plan-body .pn-in input{border:0;flex:1;min-width:0;width:100%;outline:0;background:none;color:#fff;font:inherit;font-size:16px;padding:11px 0;min-height:48px;color-scheme:dark}
+.pn-in i{font-style:normal;font-size:15px;color:var(--soft);padding-left:10px}
+.pano textarea{display:block;width:100%;margin-top:8px;background:#ffffff0b;border:1px solid var(--stroke);border-radius:4px;color:#fff;font:inherit;font-size:16px;line-height:1.5;padding:14px;resize:vertical;outline:0}
+.pano textarea:focus{border-color:#c9a06a}
+.pano textarea::placeholder,.pano .pn-in input::placeholder{color:#ffffff80}
+.pano .plan-body .pn-tip{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:-14px -12px -14px -6px;font-size:0;vertical-align:middle}
+.pn-tip:before{content:'?';width:20px;height:20px;border:1px solid var(--soft);border-radius:50%;font-size:13px;line-height:19px;text-align:center;color:#fff}
+.pn-tip[aria-expanded=true]:before{background:#fff;color:#111}
+.pn-tiptext{display:block;font-size:14px;line-height:1.5;color:#e3e7e4;background:#ffffff12;border-radius:4px;padding:10px 12px;margin:8px 0 2px}
+.pn-tiptext[hidden]{display:none}
+.pn-choice{border:0;padding:0;margin:0 0 28px;min-width:0}
+.pn-choice legend{display:inline;float:left;padding:0;font-size:14px;color:#ccc;line-height:20px}
+.pn-choice legend+*{clear:none}
+.pn-choice>div{clear:both;display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
+.pano .plan-body .pn-choice label{position:relative;display:block;margin:0;cursor:pointer;font-size:16px;color:#fff}
+.pn-choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pn-choice label>span{display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:10px 16px;border:1px solid var(--stroke);border-radius:4px;transition:border-color .15s,background .15s}
+.pn-choice label:hover>span{border-color:#fff9}
+.pn-choice input:checked+span{border-color:#e4bc87;background:#c9a06a26}
+.pn-choice input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.pn-choice small{color:var(--soft);font-size:14px;line-height:1.45;margin-top:3px}
+.pn-choice.wide>div{display:grid;grid-template-columns:1fr}
+.pn-loads>div{display:grid;grid-template-columns:1.2fr 1fr 1.3fr;gap:0 22px;align-items:end;border-top:1px solid #ffffff1f;padding-top:14px}
+.pn-loads b{font-weight:500;padding-bottom:35px}
+.pn-upload{border:1px dashed #ffffff47;border-radius:4px;padding:18px;margin:0 0 20px}
+.pn-upload>b{display:block;font-weight:550}
+.pn-upload>small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.pn-files figure{display:grid;grid-template-columns:56px 1fr auto auto;gap:0 14px;align-items:center;margin:14px 0 0}
+.pn-files :is(img,em){width:56px;height:56px;object-fit:cover;border-radius:3px;background:#ffffff14;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
+.pn-files figcaption{font-size:15px;overflow-wrap:anywhere;min-width:0}
+.pn-files figcaption small{display:block;color:var(--soft);font-size:13px}
+.pn-pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pano .plan-body .pn-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 18px;margin:0;border:1px solid #ffffff66;border-radius:4px;font-size:16px;color:#fff;cursor:pointer;overflow:hidden}
+.pano .plan-body .pn-btn:hover{border-color:#fff}
+.pano .plan-body label.pn-link,.pano .plan-body .pn-link{position:relative;display:inline-flex;align-items:center;min-height:44px;margin:0;font-size:15px;color:var(--gold);text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
+.pano :is(.pn-btn,.pn-link) input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}
+.pano :is(.pn-btn,.pn-link):focus-within{outline:2px solid #fff;outline-offset:2px}
+.pn-cam{display:none!important}
+@media(pointer:coarse){.pn-cam{display:inline-flex!important}}
+.pn-card{position:relative;border:0;border-top:1px solid var(--stroke);margin:22px 0 10px;padding:18px 0 0;min-width:0}
+.pn-card legend{float:left;font-size:18px;font-weight:570;padding:0;line-height:44px}
+.pn-card legend~*{clear:both}
+.pano .plan-body .pn-x{clear:none;float:right}
+.pn-form .pn-read{font-size:15px;color:#a9d8bd;margin-bottom:18px}
+.pn-form .pn-read.warn{color:var(--gold)}
+.pn-form .pn-status:empty,.pn-form .pn-err:empty{display:none}
+.pn-form .pn-status{font-size:15px;color:#e3e7e4;margin:16px 0}
+.pn-form .pn-err{color:#ffb4a3;font-size:15px;margin:14px 0 0}
+.pn-table{margin:0 0 20px}
+.pn-table>div{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #ffffff24;padding:12px 0}
+.pn-table :is(dt,dd){margin:0}
+.pn-table dt{color:var(--soft)}
+.pn-table .big dd{white-space:nowrap}
+.pn-table dd{text-align:right;font-variant-numeric:tabular-nums}
+.pn-table dd :is(em,i,small){display:block;font-style:normal;font-size:14px}
+.pn-table small{color:var(--soft)}.pn-table em{color:#ffb4a3}.pn-table i{color:#a9d8bd}
+.pn-table .big{align-items:baseline;border-color:#c9a06a}
+.pn-table .big dt{color:#fff}
+.pn-table .big dd{font-size:clamp(25px,2.2vw,36px);letter-spacing:-.035em;font-weight:570;color:var(--gold);line-height:1.15}
+.pn-form .pn-verdict{font-size:20px;line-height:1.35;color:#a9d8bd;letter-spacing:-.02em}
+.pn-form .pn-verdict.bad{color:#ffb4a3}
+.pn-check{border-left:2px solid #c9a06a;padding:2px 0 2px 18px;margin:22px 0}
+.pn-check b{font-weight:570}
+.pn-check p{font-size:15px;color:#e3e7e4;margin:6px 0 10px}
+.pn-check ul{margin:8px 0 0;padding-left:1.1em}
+.pn-check strong{font-weight:570;color:#fff}
+.pn-nav{display:flex;justify-content:space-between;gap:14px;margin:30px 0 40px}
+.pano .pn-nav .cta{margin-left:auto}
+.pano .plan-body .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111;min-height:50px;padding:12px 26px;font-size:16px;font-weight:600;border-radius:4px}
+.pano .plan-body .cta:hover{background:#efdfca}
+.pano .plan-body .cta:disabled{opacity:.55}
+.pn-send{display:flex;flex-wrap:wrap;gap:12px}
+.pn-send .cta{flex:1 1 100%}
+.pano :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:600px){
+ .pn-row,.pn-grid{grid-template-columns:100%}
+ .pn-loads>div{grid-template-columns:1fr 1.3fr}
+ .pn-loads b{grid-column:1/-1;padding-bottom:12px}
+ .pn-upload{padding:16px 14px}
+ .pn-files figure{grid-template-columns:56px 1fr auto}
+ .pn-files figcaption{grid-column:2/-1}
+ .pn-files label{grid-column:2}
+ .pano .pn-types{gap:0 20px}
+}
