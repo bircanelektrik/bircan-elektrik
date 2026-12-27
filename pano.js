@@ -1,7 +1,6 @@
 // Pano talep sistemi. Her pano türü kendi sorularıyla ilerler. Hesap: data/kompanzasyon.js
-// Talep sunucusu kurulunca adresi buraya yazılır (örn. 'https://talep.….workers.dev'). Boşken talep WhatsApp veya e-postayla iletilir,
-// hiçbir dosya siteden dışarı çıkmaz.
-const PANO_API='';
+// Talep sunucusu (Cloudflare Worker: talep). Boş bırakılırsa talep yalnız WhatsApp veya e-postayla iletilir, dosya yüklenmez.
+const PANO_API='https://talep.bircannelektrik.workers.dev';
 const Pano=(()=>{
  const K=Kompanzasyon,TEL='905340140949',POSTA='bircannelektrik@gmail.com',MB=1048576,EN_BUYUK=25*MB;
  const tr=(n,d=2)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),tam=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2});
