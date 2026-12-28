@@ -1,17 +1,15 @@
 window.BIRCAN_IMAGES={
   projelerMetni: `
 
-### İstanbul TOKİ 3. Etap — Ataşehir Elektrik Altyapısı
+### Ataşehir TOKİ 3. Etap — Elektrik Altyapısı ve Bina Tesisatı
 kategori: altyapi
 etiket: Altyapı / TOKİ
 yer: Ataşehir, İstanbul
-aciklama: Ataşehir’de trafodan sokak dağıtım kutusuna uzanan hattı 3×185 + 95 mm² NYY bakır alçak gerilim (AG) kablolarıyla tesis ettik.
-detay: Kablo kanalını kazıp tabanına kum yatağı hazırladık. Kabloları bu yatağa serdik ve aralarındaki mesafeyi korumak için ara bimsleri yerleştirdik. Ardından kabloların üzerini kumla örttük.
-
-Kumun üzerine koruma bimslerini dizdik ve hat boyunca uyarı bandı serdik. Bandın üzerine kalın bir kum tabakası serdikten sonra kanalı toprakla doldurup yüzeyi düzelttik.
-
-Aynı projede blokların elektrik tesisatını, otopark ve çevre aydınlatmasını da tamamladık.
-ozellikler: 3×185 + 95 mm² NYY bakır kablo, Toplam 1.700 m kablo altyapısı, Trafo köşkü, Otopark ve çevre aydınlatması
+aciklama: İstanbul Ataşehir’de şantiyenin geçici elektriğini kurduk. Kalıcı tesisatta trafo yerleşiminden dairelerdeki anahtar ve prizlerin montajına kadar çalıştık.
+detay: Trafoyu yerleştirdik, besleme hatları için kanalları kazdık ve kabloları trafo köşküne kadar çekerek köşk girişlerini yaptık. Trafodan sokak dağıtım kutusuna uzanan hatta 3×185 + 95 mm² NYY bakır kablo kullandık.
+detay: Kabloları kum yatağına serdik. Aralarına ayırıcı bims, üzerlerine kum ve koruma bimsleri yerleştirdik. Hat boyunca uyarı bandı serip kanalı kapattık.
+detay: Bloklarda kablo tavalarını monte ettik, desant hatlarını döşedik ve sıva altı ile sıva üstü tesisatı kurduk. Armatürleri, anahtarları ve prizleri monte ettik. Otopark ve çevre aydınlatmasını kurduk, sahadaki elektrik arızalarını giderdik.
+ozellikler: 1.700 m kablo altyapısı, Trafo köşkü, Blok tesisatı, Şantiye elektriği, Otopark ve çevre aydınlatması
 foto: https://i.ibb.co/bMkN6WHk/image.png
 foto:https://i.ibb.co/C5N1fcZp/image.png
 foto:https://i.ibb.co/qLfmz2PJ/image.png
@@ -65,7 +63,7 @@ foto: https://i.ibb.co/BVHcYLjJ/20261005-151410.jpg
 kategori: ticari
 etiket: Ticari / Eğitim
 yer: Kayseri
-aciklama: Kütüphane elektrik tadilatı ve baffle tavanla entegre dekoratif aydınlatma.
+aciklama: Kütüphanenin elektrik tesisatını yeniledik. Aydınlatma hatlarını döşedik, armatürleri baffle tavana monte edip bağlantılarını tamamladık.
 ozellikler: Baffle tavan, Dekoratif aydınlatma, Elektrik tadilatı, Verimli dağılım
 foto: https://i.ibb.co/XZJSn8Fq/20251128-165753.png
 foto: https://i.ibb.co/PZyB7YkJ/20260819-123316.jpg
@@ -96,7 +94,7 @@ foto: https://i.ibb.co/965XGQX/20260806-012733.jpg
 kategori: ticari
 etiket: Ticari / Mağaza
 yer: Kayseri Merkez
-aciklama: Profilo ve Ergül Mobilya mağazalarında aydınlatma altyapısı ve uzaktan kumanda sistemleri; periyodik servis ve bakım sürüyor.
+aciklama: Profilo ve Ergül Mobilya mağazalarında aydınlatma hatlarını döşedik, armatürleri monte ettik ve uzaktan kumanda sistemlerini devreye aldık. Mağazaların periyodik bakımını sürdürüyoruz.
 ozellikler: Aydınlatma altyapısı, Uzaktan kumanda, Servis & bakım, Tadilat
 foto: https://i.ibb.co/5gMwk22S/image-Picsart-Ai-mage-Enhancer.png
 foto: https://i.ibb.co/TqvD5Nzy/20260821-121931.jpg
@@ -116,7 +114,7 @@ foto: img/saha-kademe.webp
 kategori: altyapi
 etiket: Şantiye / TOKİ
 yer: Yahyalı, Kayseri
-aciklama: Yahyalı TOKİ şantiyesinde saha, konteynerler ve kule vinç için elektrik beslemesini hazırladık. Uygulama projesinden bağlantı ve abonelik işlemlerine kadar süreci takip ettik.
+aciklama: Yahyalı TOKİ şantiyesinde saha, konteyner ve kule vinç beslemelerini projeden devreye almaya kadar üstlendik. Hatları döşedik, bağlantıları yaptık ve abonelik işlemlerini tamamladık.
 ozellikler: Vinç beslemesi, Saha altyapısı, Abonelik işlemleri, Süreç takibi
 foto: https://i.ibb.co/7N0KDCmZ/MG-20251124-WA0011.jpg
 

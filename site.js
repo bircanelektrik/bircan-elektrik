@@ -20,7 +20,7 @@ const entry=[
  ['Isletme','İşletme ve sanayi',1151,598,121,[['C','Atölye · Pano imalatı'],['B','Otomasyon'],['H3','Elektrik projesi'],['A5','Araç şarj altyapısı'],['G5','Yangın algılama'],['D','Test, ölçüm ve arıza']]]
 ];
 const places=['Tarla, bahçe, kuyu','Daire, apartman, site, okul','Ofis, mağaza, atölye, fabrika'];
-const heads=[null,'Konut&nbsp;· Okul&nbsp;· Hastane&nbsp;· Ticari','Sanayi&nbsp;· İş yeri&nbsp;· Tesis'];
+const heads=[null,'Konut&nbsp;· Okul&nbsp;· Hastane','Sanayi&nbsp;· İş yeri&nbsp;· Tesis'];
 function home(){
  return head(3)+'<h1 class="sr">Bircan Elektrik Mühendislik</h1><div class="picks">'+entry.map(([id,t,,,,rels],i)=>'<section class="pk" data-panel="'+id+'"><img alt="" src="img/panel-'+id+'.webp"'+(i?'':' fetchpriority="high"')+'><div class="pk-txt"><p class="pk-where">'+places[i]+'</p><h2><a class="pk-link" href="'+url(id)+'">'+(heads[i]||t)+'</a></h2><div class="pk-more"><div><ul>'+rels.map(([k,l])=>'<li>'+a(k,l,false)+'</li>').join('')+'</ul></div></div></div></section>').join('')+'</div><footer><strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Kayseri ve çevresi</strong><span>Yahyalı merkezli elektrik mühendisliği</span><button type="button" class="ft-cerez" data-cerez>Çerezler</button><a class="ft-map" href="https://maps.app.goo.gl/YwRZJt1DQknako1u6" target="_blank" rel="noopener" aria-label="Google Maps’te ofise yol tarifi al (yeni sekmede açılır)"><span><i>Google Maps’te </i>yol tarifi</span>'+arrow()+'</a>'+a('/#hizmet-alani','<span>Yol maliyeti<i>ni hesapla</i></span>','right')+'</footer>';
 }
