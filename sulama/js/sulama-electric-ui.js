@@ -492,10 +492,10 @@ document.addEventListener('click', function(e){
   }
 });
 
-/* Fiyat kademeleri tablosu (12.12.2026, burak): Ekonomik / Kaliteli / Uzun ömür paketi yan yana; satıra tıklayınca ayrıntı o kademeye geçer.
+/* Fiyat kademeleri tablosu (12.12.2026, burak): Ekonomik / Standart / Uzun ömür paketi yan yana; satıra tıklayınca ayrıntı o kademeye geçer.
    Paket ekleri ayrı ayrı çıkarılabilir (data-paket). */
 function kademeTablosuHtml(cost){
-  // 12.12.2026 (burak): yan yana kart; eksik / menşei uymayan kalemler adıyla görünür; ekler kapalıyken paket "Kaliteli ile aynı" yazar.
+  // 12.12.2026 (burak): yan yana kart; eksik / menşei uymayan kalemler adıyla görünür; ekler kapalıyken paket "Standart ile aynı" yazar.
   if(!cost || !cost.kademeler) return '';
   var esc = escapeReportHtml, aktif = cost.kademe, kal = cost.kademeler.filter(function(k){ return k.id === 'kaliteli'; })[0];
   var liste = function(baslik, ad, renk){ return ad.length ? '<div style="margin-top:6px;font-size:12px;color:' + renk + '"><b>' + baslik + ':</b><ul style="margin:2px 0 0 16px;padding:0">' + ad.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : ''; };
@@ -512,7 +512,7 @@ function kademeTablosuHtml(cost){
   var secenek = (cost.paketSecenekleri || []).map(function(p){ return p.ad; });
   var kart = cost.kademeler.map(function(k){
     var sec = k.id === aktif, ayni = k.id === 'uzunomur' && !k.paketKalemleri.length && kal && Math.abs(kal.toplam - k.toplam) < 0.5;
-    var ayniMetin = (cost.paketSecenekleri || []).length ? 'Ek seçilmedi: Kaliteli ile aynı tutar.' : 'Bu sistemde ek gerekmiyor: Kaliteli ile aynı tutar.';
+    var ayniMetin = (cost.paketSecenekleri || []).length ? 'Ek seçilmedi: Standart ile aynı tutar.' : 'Bu sistemde ek gerekmiyor: Standart ile aynı tutar.';
     return '<div data-kademe="' + k.id + '" role="button" tabindex="0" style="flex:1 1 220px;min-width:0;cursor:pointer;border:' + (sec ? '2px solid var(--gold,#C9A227)' : '1px solid var(--bdr,#ccc)') + ';border-radius:10px;padding:10px 12px;background:' + (sec ? 'rgba(201,162,39,.08)' : 'transparent') + '">' +
       '<div style="font-size:13px;font-weight:600">' + (sec ? '● ' : '○ ') + esc(k.ad) + '</div>' +
       '<div style="font-size:12px;opacity:.75">' + esc(k.mensei) + '</div>' +

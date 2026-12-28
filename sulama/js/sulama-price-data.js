@@ -653,14 +653,14 @@ function parseBomQuantity(raw){
 }
 
 /* Fiyat kademeleri (12.12.2026, burak): sondaki "ucuz mu uzun ömürlü mü" sorusu kalktı. Her teklif üç kademede fiyatlanır:
-   Ekonomik = Çin / Tayvan menşeli ürünler; Kaliteli = Avrupa menşeli ürünler; Uzun ömür paketi = Kaliteli + elzem olmayan,
+   Ekonomik = Çin / Tayvan menşeli ürünler; Standart = Avrupa menşeli ürünler; Uzun ömür paketi = Standart + elzem olmayan,
    fiyatı artıran ama ömrü uzatan ekler (item.paket: yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme).
    Kaynaklı kayıtta kademeye özel ürün `anahtar@ekonomik` / `anahtar@kaliteli` ile tutulur; yoksa ortak kayıt kullanılır ve
    menşei kademeye uymuyorsa satır "kademeUyumsuz" işaretlenir (fiyat kanıtlı ama marka kademeye ait değil). */
 const FIYAT_KADEMELERI = {
   ekonomik:{id:'ekonomik', ad:'Ekonomik', mensei:'Çin / Tayvan', menseiMetni:'Fiyat öncelikli, karma menşe', menseiKod:'cin', profil:'maliyet', not:'Çin / Tayvan menşeli, işlevsel ürünler (ör. Chint, Frecon, INVT, Mexxsun).'},
-  kaliteli:{id:'kaliteli', ad:'Kaliteli', mensei:'Avrupa', menseiMetni:'Avrupa ve Türkiye menşeli', menseiKod:'avrupa', profil:'uzunomur', not:'Avrupa menşeli ürünler (ör. Lovato, Schneider, Legrand, ABB).'},
-  uzunomur:{id:'uzunomur', ad:'Uzun ömür paketi', mensei:'Avrupa + ekler', menseiMetni:'Avrupa ve Türkiye menşeli + ekler', menseiKod:'avrupa', profil:'uzunomur', paket:true, not:'Kaliteli kademe + ön hesapta zorunlu çıkmayan ekler (yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme). Zorunlu çıkan ek her kademeye girer.'}
+  kaliteli:{id:'kaliteli', ad:'Standart', mensei:'Avrupa', menseiMetni:'Avrupa ve Türkiye menşeli', menseiKod:'avrupa', profil:'uzunomur', not:'Avrupa menşeli ürünler (ör. Lovato, Schneider, Legrand, ABB).'},
+  uzunomur:{id:'uzunomur', ad:'Uzun ömür paketi', mensei:'Avrupa + ekler', menseiMetni:'Avrupa ve Türkiye menşeli + ekler', menseiKod:'avrupa', profil:'uzunomur', paket:true, not:'Standart kademe + ön hesapta zorunlu çıkmayan ekler (yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme). Zorunlu çıkan ek her kademeye girer.'}
 };
 const FIYAT_KADEME_SIRASI = ['ekonomik', 'kaliteli', 'uzunomur'];
 function fiyatKademesi(){ return FIYAT_KADEMELERI[S.fiyatKademe] ? S.fiyatKademe : 'kaliteli'; }
@@ -680,7 +680,7 @@ function kademeSpec(spec, urun){
 }
 function kademeNotu(kk){ return kk.uyumsuz ? ' · ' + FIYAT_KADEMELERI[fiyatKademesi()].ad + ' kademesi (' + FIYAT_KADEMELERI[fiyatKademesi()].mensei + ') için ayrı ürün fiyatı yok; bu ürünün fiyatı kullanıldı' : ''; }
 function getInvestmentProfile(){
-  // Fiyat profili yalnız fiyat kademesinden (seçilmemişse Kaliteli). Gizli öncelik sorusu fiyatı değiştirmez (12.12 toplu denetim).
+  // Fiyat profili yalnız fiyat kademesinden (seçilmemişse Standart). Gizli öncelik sorusu fiyatı değiştirmez (12.12 toplu denetim).
   if(typeof FIYAT_KADEMELERI !== 'undefined') return YATIRIM_PROFILLERI[FIYAT_KADEMELERI[fiyatKademesi()].profil];
   const hasCost = typeof isMaliyetMode === 'function' && isMaliyetMode();
   const hasLong = typeof isUzunOmurMode === 'function' && isUzunOmurMode();
