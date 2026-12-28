@@ -542,8 +542,9 @@ async function changeScene(backward=false){
  if(ticket!==sequence)return;
  const outward=backward===true||!target||target==='bolge'||target==='hero'||
   (current?.length===2&&target===serviceFamily(current).toLowerCase());
+ const previous=reduce?null:window.bircanMotion?.capture(main.firstElementChild);
  render();
- if(!reduce)window.bircanMotion?.(main.firstElementChild,outward);
+ if(previous)window.bircanMotion.play(main.firstElementChild,previous,outward);
 }
 if(canNavigate){
  // Keep relative images, scripts and links rooted at the same directory after pushState.
