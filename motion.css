@@ -1,29 +1,23 @@
-/* Sayfa açılırken hafifçe yaklaş, geri dönerken uzaklaş. */
+/* Başlık ve fotoğraf aynı karede hareket eder. Menü ve düğmeler sabit kalır. */
 @media (prefers-reduced-motion:no-preference) {
- :root {--bircan-duration:440ms;--bircan-ease:cubic-bezier(.22,.7,.24,1)}
- @media (max-width:760px) { :root {--bircan-duration:360ms} }
- ::view-transition {pointer-events:none}
- ::view-transition-group(root) {animation-duration:var(--bircan-duration);animation-timing-function:var(--bircan-ease)}
- ::view-transition-image-pair(root) {isolation:isolate;background:#10202a}
- ::view-transition-old(root),::view-transition-new(root) {
-  mix-blend-mode:normal;object-fit:cover;object-position:center top;
-  animation:bircan-leave var(--bircan-duration) var(--bircan-ease) both;
+ [data-motion-title] {
+  --title-offset:clamp(7px,1.1vw,16px);
+  animation:bircan-title 245ms cubic-bezier(.18,.78,.25,1);
  }
- ::view-transition-new(root) {animation-name:bircan-arrive}
- html.outward::view-transition-old(root) {animation-name:bircan-recede}
- html.outward::view-transition-new(root) {animation-name:bircan-return}
- @keyframes bircan-leave {to{transform:scale(1.025);opacity:.72}}
- @keyframes bircan-arrive {
-  from{opacity:0;transform:scale(1.035) translateY(.7%)}
-  to{opacity:1;transform:none}
+ [data-motion-title="back"] {--title-offset:clamp(-16px,-1.1vw,-7px)}
+ [data-motion-photo] {
+  --photo-offset:-1.1%;
+  animation:bircan-photo 390ms cubic-bezier(.16,.72,.24,1);
  }
- @keyframes bircan-recede {to{transform:scale(.975);opacity:.65}}
- @keyframes bircan-return {
-  from{opacity:0;transform:scale(1.045) translateY(-.7%)}
-  to{opacity:1;transform:none}
+ [data-motion-photo="back"] {--photo-offset:1.1%}
+ .scene .band picture:has([data-motion-photo]),.scene .room-view:has([data-motion-photo]),
+ .scene[data-id=C] .band:has([data-motion-photo]),.co-photo:has([data-motion-photo]) {overflow:clip}
+ @keyframes bircan-title {
+  from {translate:var(--title-offset) 0}
+  to {translate:0 0}
  }
- .route-intro,.route-back {animation:bircan-enter var(--bircan-duration) var(--bircan-ease) both}
- .route-back {animation-name:bircan-back}
- @keyframes bircan-enter {from{opacity:.55;translate:0 10px}to{opacity:1;translate:0 0}}
- @keyframes bircan-back {from{opacity:.55;translate:0 -10px}to{opacity:1;translate:0 0}}
+ @keyframes bircan-photo {
+  from {scale:1.035;translate:var(--photo-offset) 0}
+  to {scale:1;translate:0 0}
+ }
 }

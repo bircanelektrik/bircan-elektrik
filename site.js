@@ -533,35 +533,17 @@ function startMotion(){
  signal.addEventListener('abort',()=>io.disconnect(),{once:true});
  main.querySelectorAll('.finale,.project-notes>*,.worklist button,.review-layout,.reading h1').forEach(el=>{el.classList.add('entering');io.observe(el)});
 }
-let crossing,sequence=0;
+let sequence=0;
 async function changeScene(backward=false){
  const ticket=++sequence;
- crossing?.skipTransition();
  const target=(location.hash.slice(1)||pathId()||'').toLowerCase();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(await Valley.route(target,ticket,reduce))return;
+ if(main.firstElementChild?.valley && await Valley.route(target,ticket,reduce))return;
  if(ticket!==sequence)return;
- if(reduce||['f1','hakkimizda'].includes(target)){render();return}
  const outward=backward===true||!target||target==='bolge'||target==='hero'||
   (current?.length===2&&target===serviceFamily(current).toLowerCase());
- if(!document.startViewTransition){
-  render();
-  main.firstElementChild?.classList.add(outward?'route-back':'route-intro');
-  return;
- }
- const root=document.documentElement;
- root.classList.toggle('outward',outward);
- // The browser blends the old and new views while the new page is already interactive.
- const transition=document.startViewTransition(()=>{
-  if(ticket===sequence)render();
- });
- crossing=transition;
- transition.ready.catch(()=>{});
- const clear=()=>{
-  if(crossing===transition){crossing=null;root.classList.remove('outward','landing')}
- };
- transition.finished.then(clear,clear);
- await transition.updateCallbackDone;
+ render();
+ if(!reduce)window.bircanMotion?.(main.firstElementChild,outward);
 }
 if(canNavigate){
  // Keep relative images, scripts and links rooted at the same directory after pushState.
