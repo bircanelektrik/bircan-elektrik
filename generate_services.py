@@ -1,6 +1,6 @@
 # Run from the repository root after changing the shared page shell or asset versions.
 from pathlib import Path
-import re, json
+import re, json, html
 origin='https://bircanelektrik.com.tr'
 services={
 'A':('Elektrik tesisatı','Konut, okul ve iş yerlerinde yeni elektrik tesisatı kuruyor, mevcut hatları yeniliyoruz.','Priz ve aydınlatma noktalarını kat planı üzerinden birlikte belirliyoruz. Kablo güzergâhını, pano yerini ve cihazların güç ihtiyacını montajdan önce kontrol ediyoruz.'),
@@ -14,7 +14,16 @@ services={
 }
 js=Path('site.js').read_text(encoding='utf8')
 routes=dict(re.findall(r"(\w+):'(/[^']+/)'",re.search(r'const servicePaths=\{(.*?)\};',js)[1]))
-assert routes.keys()==services.keys()
+# Keep the static summaries aligned with the interactive service catalogue.
+catalog=json.loads(Path('icerik.js').read_text(encoding='utf8').split('=',1)[1].strip().rstrip(';'))
+assert set(routes)==set(catalog)-{'Bolge','F1'}
+assert len(set(routes.values()))==len(routes)
+summaries=json.loads(re.search(r'const desc=(.*?);',js)[1])
+for k in routes.keys()-services.keys():
+ item=catalog[k]
+ summary=summaries[k]
+ if k=='D4':summary='Kaçak akım rölesi testinde ne ölçülür? Bircan Elektrik şu anda cihazla röle testi hizmeti vermiyor.'
+ services[k]=(item['title'],summary,' '.join(item['paragraphs'][:2] if len(item['paragraphs'])==4 else item['paragraphs'][:1]))
 template=Path('index.html').read_text(encoding='utf8')
 template=re.sub(r'<script type="application/ld\+json">\s*\{"@context":"https://schema.org","@type":"FAQPage".*?</script>','',template,flags=re.S)
 links=''.join(f'<li><a href="{path}">{services[k][0]}</a></li>' for k,path in routes.items())
@@ -30,10 +39,12 @@ for key,path in routes.items():
  page=page.replace('rel="canonical" href="'+origin+'/"','rel="canonical" href="'+url+'"')
  schema=dict(serviceType=name,description=desc,url=url,provider={'@type':'ElectricalContractor','name':'Bircan Elektrik Mühendislik','url':origin+'/'})
  schema.update({'@context':'https://schema.org','@type':'Service'})
+ if key in ('D4','Konut','Isletme'):
+  schema={'@context':'https://schema.org','@type':'WebPage','name':name,'description':desc,'url':url}
  page=page.replace('</head>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False)+'</script></head>')
  body=f'''<main tabindex="-1" data-service="{key}">
 <article style="max-width:46rem;margin:auto;padding:2rem 6%;line-height:1.65;color:#182522;background:#fff">
-<a href="/">Bircan Elektrik Mühendislik</a><h1>{name}</h1><p>{desc}</p><p>{detail}</p>
+<a href="/">Bircan Elektrik Mühendislik</a><h1>{name}</h1><p>{desc}</p><p>{html.escape(detail)}</p>
 <a href="tel:+905340140949">0534 014 09 49</a><h2>Hizmetler</h2><ul>{links}</ul>
 </article></main>'''
  page=page.replace('<main tabindex="-1"></main>',body).replace('<noscript>Bircan Elektrik Mühendislik · 0534 014 09 49</noscript>','')

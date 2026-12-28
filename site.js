@@ -3,7 +3,7 @@ const base='./';
 const arrow=(dir='up')=>'<svg class="arrow '+dir+'" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>';
 const logo='<a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a>';
 const localPage=path=>path+(location.protocol==='file:'?'index.html':'');
-const servicePaths={A:'/elektrik-tesisati/',A5:'/arac-sarj-altyapisi/',C:'/elektrik-panosu/',C3:'/kompanzasyon/',D:'/ariza-ve-olcum/',F:'/tarimsal-sulama/',G:'/kamera-ve-guvenlik/',H:'/elektrik-projesi/'};
+const servicePaths={A:'/elektrik-tesisati/',A5:'/arac-sarj-altyapisi/',C:'/elektrik-panosu/',C3:'/kompanzasyon/',D:'/ariza-ve-olcum/',F:'/tarimsal-sulama/',G:'/kamera-ve-guvenlik/',H:'/elektrik-projesi/',Konut:'/binalar/',Isletme:'/isletme-ve-sanayi/',A1:'/duvar-ici-elektrik-tesisati/',A2:'/aydinlatma-sistemleri/',A3:'/kablo-tavasi/',A4:'/akilli-ev/',B:'/endustriyel-otomasyon/',B1:'/sensor-ve-proses-kontrolu/',B2:'/motor-kontrolu/',B3:'/uzaktan-pompa-izleme/',C1:'/ana-ve-tali-dagitim-panolari/',C2:'/motor-kumanda-panosu/',C4:'/pompa-panosu/',D1:'/kacak-akim-rolesi-atmasi/',D2:'/topraklama-olcumu/',D3:'/izolasyon-olcumu/',D4:'/kacak-akim-testi/',D5:'/ariza-tespiti-ve-bakim/',E:'/tarimsal-gunes-enerjisi/',E1:'/gunes-enerjili-sulama/',E2:'/sebekeden-beslenen-sulama/',F2:'/sulama-otomasyonu/',G1:'/sim-kartli-kamera/',G2:'/ev-ve-is-yeri-kameralari/',G3:'/kamera-kaydi-ve-uzaktan-izleme/',G4:'/diyafon-ve-ag-altyapisi/',G5:'/yangin-algilama-ve-ihbar/',H1:'/bina-elektrik-projesi/',H2:'/tarimsal-elektrik-projesi/',H3:'/isletme-elektrik-projesi/',H4:'/proje-revizyonu-ve-kesif/'};
 const url=id=>location.protocol!=='file:'&&Object.hasOwn(servicePaths,id)?servicePaths[id]:id==='F1'?localPage('./sulama/'):id.startsWith('/#')?id.slice(1):id.startsWith('/')?localPage(base+id.slice(1)):'#'+id;
 const a=(id,t=pages[id]?.title,d='up')=>'<a href="'+url(id)+'">'+t+(d?arrow(d):'')+'</a>';
 const btn=(t,k='request',cls='cta',d='up')=>'<button class="'+cls+'" data-action="'+k+'">'+t+(d?arrow(d):'')+'</button>';
@@ -70,7 +70,7 @@ function initHouse(){
   line.setAttribute('d','M'+x+' '+y+'L'+elbow+' '+level+'H'+end);
  };
  function set(i){
-  selected=points[entry[1][5][i]?.[0] || links[i].hash.slice(1)];
+  selected=points[entry[1][5][i]?.[0] || 'A4'];
   links.forEach((el,j)=>el.classList.toggle('selected',i===j));
   l.href=i===2?url('/aydinlatma/'):links[i].href;l.innerHTML=names[i]+' '+arrow();scene.alignHouse();
  }
@@ -262,6 +262,11 @@ let current;
 function render(){
  // D01: bozuk kodlanmış adres (ör. /#%) sahneyi bozmadan ana sayfaya düşer
  let raw;try{raw=decodeURIComponent(location.hash.slice(1))}catch(e){raw='';history.replaceState(null,'',location.pathname+location.search)}
+ // Eski yer imlerini kalıcı adrese taşı, sorgu parametrelerini koru.
+ if(raw && /^https?:$/.test(location.protocol) && !main.hasAttribute('data-company')){
+  const legacy=Object.keys(servicePaths).find(k=>k.toLowerCase()===raw.toLowerCase());
+  if(legacy){location.replace(servicePaths[legacy]+location.search);return}
+ }
  if(!raw && main.dataset.service)raw=main.dataset.service;
  const key=raw.toLowerCase();
  main.firstElementChild?.valley?.destroy();
