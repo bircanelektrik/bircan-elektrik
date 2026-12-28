@@ -209,6 +209,11 @@ function renderHariciFiyatHtml(cost){
     o[g[0]].map(x=>'<li>'+esc(x.name)+(x.unitPrice!=null?' · '+ledgerTl(x.unitPrice)+'/'+esc(x.unit||''):'')+(x.source?' · <small>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.source)+'</a>':esc(x.source))+(x.date?' ('+esc(x.date)+')':'')+'</small>':'')+'</li>').join('')+'</ul>').join('')+
     '<small>Kendi alış fiyatınızı yazdığınızda (bayi listesi CSV veya bildirerek) bu kalemler o fiyatla hesaplanır.</small>';
 }
+// Pano ile kuyu başı kablosunda satılan metraj güzergâhtan uzundur; müşteri farkın nereden geldiğini satırda görür.
+function guzergahNotu(r){
+  const m = /pano ile kuyu başı ([\d.]+) m/.exec(r.spec||''), yol = m ? Number(m[1]) : 0;
+  return yol && r.quantity > yol && r.quantity < yol * 2 + 20 ? '<small class="row-spec">'+String(yol).replace('.',',')+' m güzergâh + '+String(+(r.quantity-yol).toFixed(1)).replace('.',',')+' m bağlantı payı</small>' : '';
+}
 function renderCostLedger(cost,label,comparison){
   const esc = escapeReportHtml;
   if(!cost || !cost.available) return '<div class="inv-block cost-ledger"><p>'+esc((cost && cost.reason) || 'Maliyet hesaplanamadı.')+'</p></div>';
@@ -224,8 +229,9 @@ function renderCostLedger(cost,label,comparison){
     ['Elektrik tüketim gideri / sezon','seasonCost'],['İlk sezon genel toplamı','firstSeason']
   ].filter(([,k])=>(hasWater || k!=='water') && (!noGrid || !['dailyCost','seasonCost','firstSeason'].includes(k)) && !(partialTotal && k==='firstSeason') && !(!hasWater && k==='electric'));
   const number = n=>n.toLocaleString('tr-TR',{maximumFractionDigits:6});
-  const energy = c=>number(c.gridKwh)+' kWh/gün · '+number(c.gridKwh*c.days)+' kWh/sezon · '+c.days+' gün';
-  const amount = (c,k)=>ledgerTl(c[k]);
+  const okunur = n=>n.toLocaleString('tr-TR',{maximumFractionDigits:n>=100?0:n>=10?1:2});
+  const energy = c=>okunur(c.gridKwh)+' kWh/gün · '+okunur(c.gridKwh*c.days)+' kWh/sezon · '+c.days+' gün';
+  const amount = (c,k)=>tutarTl(c[k]);
   const firma = typeof isFirmaModu==='function' && isFirmaModu();
   // Müşteri görünümünde iç maliyet (işçilik ayrıntısı, genel gider, kâr, alış/iskonto/pay ve kaynaklar) gösterilmez.
   const viewRows = section=>firma ? cost.rows.map((r,i)=>Object.assign({rowIndex:i},r)) : musteriSatirlari(cost.rows, section);
@@ -233,7 +239,7 @@ function renderCostLedger(cost,label,comparison){
     const i = r.rowIndex;
     if(r.section!==section) return '';
     const price = n=>n==null?(r.ayriTeklif?'Ayrıca teklif alınız':(r.awaiting?'Fiyat bekleniyor':'Teklif gerekli')):ledgerTl(n);
-    return '<tr><th scope="row">'+esc(r.name)+(firma&&r.spec?'<small class="row-spec">'+esc(r.spec)+'</small>':'')+(firma&&r.source?'<small><a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">'+esc(r.source)+'</a></small>':'')+(firma&&(r.priceSource||r.priceDate)?'<small class="price-meta">Liste/kaynak: <b>'+esc(r.priceSource||'belirtilmedi')+'</b> · Tarih: <b>'+esc(fmtPriceDate(r.priceDate))+'</b>'+(r.priceBase==='USD'?(/USD/.test(r.priceSource||'')?'':' · USD bazlı')+', güncel kurla TL gösterilir':'')+'</small>':'')+'</th><td>'+number(r.quantity)+'</td><td>'+esc(r.unit)+'</td><td>'+price(r.unitPrice)+'</td><td>'+price(r.total)+'</td></tr>';
+    return '<tr><th scope="row">'+esc(r.name)+(!firma?guzergahNotu(r):'')+(firma&&r.spec?'<small class="row-spec">'+esc(r.spec)+'</small>':'')+(firma&&r.source?'<small><a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">'+esc(r.source)+'</a></small>':'')+(firma&&(r.priceSource||r.priceDate)?'<small class="price-meta">Liste/kaynak: <b>'+esc(r.priceSource||'belirtilmedi')+'</b> · Tarih: <b>'+esc(fmtPriceDate(r.priceDate))+'</b>'+(r.priceBase==='USD'?(/USD/.test(r.priceSource||'')?'':' · USD bazlı')+', güncel kurla TL gösterilir':'')+'</small>':'')+'</th><td>'+number(r.quantity)+'</td><td>'+esc(r.unit)+'</td><td>'+price(r.unitPrice)+'</td><td>'+(r.total==null||firma?price(r.total):tutarTl(r.total))+'</td></tr>';
   }).join('');
   const table = section=>'<details class="cost-lines"><summary>'+ (section==='electric'?'Elektrik altyapısı':'Sulama sistemi')+' kalemleri</summary><div class="cost-scroll"><table><thead><tr><th>Kalem</th><th>Miktar</th><th>Birim</th><th>Birim fiyat</th><th>Satır toplamı</th></tr></thead><tbody>'+detail(section)+'</tbody></table></div></details>';
   const hdr = cost.quoteHeader || {title:'Bircan Elektrik · KDV hariç ön tahmin', sub:''};
@@ -257,14 +263,15 @@ function renderCostLedger(cost,label,comparison){
     (firma&&(cost.assumedItems||[]).length?'<p><small>Kabul fiyatıyla girilen (kaynaksız) kalem: '+cost.assumedItems.map(esc).join(', ')+'. Teyit edin.</small></p>':'')+
     (firma&&(cost.priceWarnings||[]).length?'<details class="box warn price-freshness"><summary>Fiyat güncelliği: '+cost.priceWarnings.length+' kaynak eskimiş olabilir</summary><ul>'+cost.priceWarnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>':'')+
     (firma&&cost.cableListSetting?'<p class="cable-list-note"><small>Kablo: Hes-Hasçelik LİSTE FİYATI '+esc(cost.cableListSetting.column)+' sütunu teklife satış fiyatı olarak girer (KDV hariç, kâr eklenmez); alışınız liste × (1 − %'+esc(String(cost.cableListSetting.discountPct).replace('.',','))+'). Kendi alış kayıtlarınıza (EVM, bayi listesi) %'+esc(String(getMaterialMarkupPct()))+' malzeme payı eklenir. Panel, sürücü ve pompa USD bazlı, '+esc(String(cost.usdTry).replace('.',','))+' TL/USD kurla TL gösterilir.</small></p>':'')+
-    '<div class="cost-metrics">'+metrics.map(([title,key])=>'<div class="inv-row metric-'+key+'"><span>'+title+'</span><strong>'+amount(cost,key)+'</strong></div>').join('')+'</div>'+
+    '<div class="cost-metrics">'+metrics.map(([title,key])=>'<div class="inv-row metric-'+key+'"><span>'+title+'</span><strong>'+(firma?'':'≈ ')+amount(cost,key)+'</strong></div>').join('')+'</div>'+
     comparisonPanel+
     // Enerji: pompanın ihtiyacı, GES'ten karşılanan ve şebekeden alınan ayrı; yalnız güneşte tarife gösterilmez.
     '<ul class="cost-energy">'+
-      '<li>Pompanın günlük enerji hedefi: '+(noGrid&&S.gunesHedef!=='saat'?'yok, pompa güneş oldukça çalışır':(cost.demandKwh!=null?number(+cost.demandKwh.toFixed(2))+' kWh/gün':'—'))+'</li>'+
-      (cost.solarKwh>0||S.sistemTercih!=='sebeke'?'<li>GES\'ten karşılanabilen: '+number(+cost.solarKwh.toFixed(2))+' kWh/gün</li>':'')+
-      (noGrid?'<li>Şebekeden alınan: yok (şebeke bağlantısı yok, elektrik faturası çıkmaz)</li>':'<li>Şebekeden alınan: '+energy(cost)+' · birim bedel '+number(cost.tariff)+' TL/kWh</li>')+
-      (cost.unmetKwh>0.01?'<li>Karşılanamayan: '+number(+cost.unmetKwh.toFixed(2))+' kWh/gün</li>':'')+
+      (cost.enerjiDayanak?'<li>Enerji hesabı: '+esc(cost.enerjiDayanak)+'</li>':'')+
+      '<li>Pompanın günlük enerji hedefi: '+(noGrid&&S.gunesHedef!=='saat'?'yok, pompa güneş oldukça çalışır':(cost.demandKwh!=null?okunur(cost.demandKwh)+' kWh/gün':'—'))+'</li>'+
+      (cost.solarKwh>0||S.sistemTercih!=='sebeke'?'<li>GES\'ten karşılanabilen: '+okunur(cost.solarKwh)+' kWh/gün</li>':'')+
+      (noGrid?'<li>Şebekeden alınan: yok (şebeke bağlantısı yok, elektrik faturası çıkmaz)</li>':'<li>Şebekeden alınan: '+energy(cost)+' · birim bedel '+okunur(cost.tariff)+' TL/kWh</li>')+
+      (cost.unmetKwh>0.01?'<li>Karşılanamayan: '+okunur(cost.unmetKwh)+' kWh/gün</li>':'')+
     '</ul>'+
     (firma ? '<details class="box warn harici-fiyat">'+hariciHtml.replace(/^<b>(.*?)<\/b>/,'<summary>$1</summary>')+'</details>' : '')+
     (firma ? laborBox : (cost.exclusions?'<p class="cost-exclusions"><strong>'+esc(cost.exclusions)+'</strong></p>':''))+table('electric')+(hasWater?table('water'):'')+'<details class="cost-notes"><summary>Fiyat ve enerji varsayımları</summary><p>Enerji tahmini hesaplanan giriş gücü ve çalışma süresine dayanır. GES üretiminde il ortalaması ve %85 performans kabul edilir.'+
@@ -987,12 +994,12 @@ function renderSonuc(engineResult){
     'Durum: ' + (selectedScenario ? getTrafficLight(selectedScenario).status : model.tl.status),
     ...(investment && investment.available ? [
       investment.quoteHeader ? investment.quoteHeader.title : '',
-      'Elektrik altyapısı (KDV hariç): ' + ledgerTl(investment.electric),
-      'Sulama sistemi (KDV hariç): ' + ledgerTl(investment.water),
+      'Elektrik altyapısı (KDV hariç): ' + tutarTl(investment.electric),
+      'Sulama sistemi (KDV hariç): ' + tutarTl(investment.water),
       'Toplam kurulum bedeli (KDV hariç): ' + investment.totalInvestmentText,
       investment.exclusions || '',
-      'Sezonluk elektrik: ' + ledgerTl(investment.seasonCost)+' ('+investment.days+' gün)',
-      'İlk sezon genel toplamı: ' + ledgerTl(investment.firstSeason) + (investment.unpricedCore.length ? ' (kısmi; teklif bekleyen: ' + investment.unpricedCore.join(', ') + ')' : '')
+      'Sezonluk elektrik: ' + tutarTl(investment.seasonCost)+' ('+investment.days+' gün)',
+      'İlk sezon genel toplamı: ' + tutarTl(investment.firstSeason) + (investment.unpricedCore.length ? ' (kısmi; teklif bekleyen: ' + investment.unpricedCore.join(', ') + ')' : '')
     ] : ['Yatırım: keşif sonrası netleşir']),
     '',
     'Keşif tarihi için iletişime geçmek istiyorum.'

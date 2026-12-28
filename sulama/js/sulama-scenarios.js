@@ -1753,9 +1753,11 @@ function hesapElektrikTeklifi(){
     cost.breakdown.electric = Object.assign({}, cost.breakdown.electric, {laborCost, overhead, profit:k.total, laborSale});
     cost.laborCost = money(cost.laborCost + extra);
     cost.totalInvestment = money(cost.electric + cost.water);
-    cost.totalInvestmentText = ledgerTl(cost.totalInvestment) + (cost.partial ? ' (kısmi toplam)' : '');
+    cost.totalInvestmentText = tutarTl(cost.totalInvestment) + (cost.partial ? ' (kısmi toplam)' : '');
     cost.firstSeason = money(cost.totalInvestment + cost.seasonCost);
     cost.openChecks = checks.slice();
+    // Enerji hesabının kabulleri ekranda gösterilir: şebeke ve hibritte %85 ortalama yüklenme, güneşte saat hedefinde tam yük.
+    if(hasGrid || target === 'saat') cost.enerjiDayanak = 'Motor etiketi ' + fmt(kW) + ' kW ÷ verim ' + fmt(+eta.toFixed(2)) + ' × günde ' + fmt(hours) + ' saat' + (isSolar && target === 'saat' ? '' : ' × %85 ortalama yüklenme');
     cost.solarOnly = isSolar && !hasGrid;
     // Bu sistemde gerçekten bulunan isteğe bağlı ekler (kademe kartının onay kutuları yalnız bunları gösterir).
     cost.paketSecenekleri = bom.items.filter(it => it.paket).map(it => ({id:it.paket, ad:it.material})).filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
@@ -1763,7 +1765,7 @@ function hesapElektrikTeklifi(){
   };
   const aktifKademe = fiyatKademesi();
   const kademeler = FIYAT_KADEME_SIRASI.map(id => { S.fiyatKademe = id; const c = maliyetHesapla();
-    return {id, ad:FIYAT_KADEMELERI[id].ad, mensei:FIYAT_KADEMELERI[id].mensei, toplam:c.totalInvestment, metin:c.totalInvestmentText, kismi:!!c.partial,
+    return {id, ad:FIYAT_KADEMELERI[id].ad, mensei:FIYAT_KADEMELERI[id].menseiMetni, toplam:c.totalInvestment, metin:c.totalInvestmentText, kismi:!!c.partial,
       fiyatiEksik:c.unpricedCore || [], markaUyumsuz:c.rows.filter(x => x.kademeUyumsuz).map(x => x.name), paketKalemleri:c.rows.filter(x => x.paket).map(x => x.name),
       markalar:Array.from(new Set(c.rows.filter(x => !x.labor && x.marka).map(x => String(x.marka)))).sort((a, b) => a.localeCompare(b, 'tr'))}; });
   S.fiyatKademe = aktifKademe;
@@ -1919,14 +1921,14 @@ function kabloDetayi(r){
   const hat = [], ekler = [];
   const kYer = (S.hatTip === 'havai') ? 0.87 : 1;          // havai/güneş altında 40 °C için ~0,87
   if(f){
-    const Iz = Math.round(((CABLE_IZ[f.spec.type] || {})[f.spec.section] || 0) * kYer);
+    const Iz = Math.round((cableIzTablo(f.spec.type)[f.spec.section] || 0) * kYer);
     hat.push({ad:'Besleme noktası → pano', tur:'AC', kablo:f.spec.label, uzunlukM:u.trafoPanoM, akimA:+(f.I || 0).toFixed(1), izA:Iz, izYeterli:Iz >= (f.I || 0) * 1.15,
       gerilimDusumuYuzde:f.dropPct, sinirYuzde:3, uygun:f.dropPct <= 3 && Iz >= (f.I || 0) * 1.15, kaynak:'IEC 60364-5-52; İç Tesisleri Yönetmeliği'});
   }
   if(c && c.ok){
-    const IzS = Math.round(((CABLE_IZ.NYY || {})[c.surface.section] || 0) * kYer);
-    hat.push({ad:'Pano/sürücü → kuyu başı', tur:'AC', kablo:c.surface.label, uzunlukM:(u.panoKuyuM || 0) + 8, akimA:+c.I.toFixed(1), izA:IzS, izYeterli:IzS >= c.I * 1.15,
-      gerilimDusumuYuzde:c.dropSurfacePct, sinirYuzde:c.budgetPct, uygun:IzS >= c.I * 1.15 && c.dropPct <= c.budgetPct, kaynak:'IEC 60364-5-52; İç Tesisleri Yönetmeliği (motor devresi toplam %5)'});
+    const IzS = Math.round((cableIzTablo('NYY')[c.surface.section] || 0) * kYer);
+    hat.push({ad:(s.toplamP > 0 ? 'Sürücü' : 'Pano') + ' → kuyu başı', tur:'AC', kablo:c.surface.label, uzunlukM:(u.panoKuyuM || 0) + 8, akimA:+c.I.toFixed(1), izA:IzS, izYeterli:IzS >= c.I * 1.15,
+      gerilimDusumuYuzde:c.dropSurfacePct, sinirYuzde:c.budgetPct, uygun:IzS >= c.I * 1.15 && c.dropPct <= c.budgetPct, not:(u.panoKuyuM || 0) + ' m güzergâh + 8 m bağlantı payı.', kaynak:'IEC 60364-5-52; İç Tesisleri Yönetmeliği (motor devresi toplam %5)'});
     if(u.kuyu === 'mevcut'){
       const sec = Number(S.mevcutKabloKesit) || 0, tot = Number(S.motorKabloToplamM) || 0;
       const wellPart = tot > 0 ? Math.max(0, tot - (u.panoKuyuM || 0) - 8) : null;
@@ -1961,7 +1963,7 @@ function kabloDetayi(r){
     (dk.kalemler || []).forEach(k => ekler.push({ad:k.ad, adet:k.adet, yer:'Sürücü DC girişi', not:k.spec}));
     ekler.push({ad:'UV dayanımlı kablo bağı ve koruma borusu', adet:null, yer:'Panel altı ve zemin geçişleri', not:'DC kablo güneşe açık serilmez; zemin geçişinde koruge boru.'});
   }
-  return {hatlar:hat, ekler, not:'Iz tablo değeri (tek devre); toprakta 20 °C, havada ' + (kYer < 1 ? '40 °C için ×0,87' : 'düzeltmesiz') + '. Gruplama varsa ayrıca düşürülür.'};
+  return {hatlar:hat, ekler, not:'Iz tablo değeri (tek devre); toprakta 20 °C, havada ' + (kYer < 1 ? '40 °C için ×0,87' : 'düzeltmesiz') + (S.kabloGuzergah === 'boru' && S.hatTip !== 'havai' ? '; mevcut boru için boru içi (D1) değerleri' : '') + '. Gruplama varsa ayrıca düşürülür.'};
 }
 
 /* Ürün "damla zorunlu" ise sulama yöntemi kendiliğinden damlaya alınır (11.12.2026: domates seçiliyken varsayılan

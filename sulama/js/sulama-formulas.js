@@ -1003,9 +1003,18 @@ const CABLE_SECTIONS = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
 // NYY Cu ve NAYY Al: toprak içinde doğrudan gömülü (IEC 60364-5-52 B.52.3, D2 yöntemi, PVC).
 const CABLE_IZ = {
   'H07RN-F': {1.5:23,2.5:30,4:41,6:53,10:74,16:99,25:131,35:162,50:202,70:250,95:301,120:352},
-  'NYY':     {1.5:19,2.5:24,4:33,6:41,10:52,16:68,25:89,35:110,50:134,70:170,95:207,120:239,150:275,185:314,240:368},
-  'NAYY':    {16:52,25:68,35:84,50:103,70:131,95:162,120:188,150:216,185:245,240:287}
+  'NYY':     {1.5:19,2.5:24,4:33,6:41,10:54,16:70,25:92,35:110,50:130,70:162,95:193,120:220,150:246,185:278,240:320},
+  'NAYY':    {16:53,25:69,35:83,50:99,70:122,95:148,120:169,150:189,185:214,240:250}
 };
+// Toprak içinde boruda (D1 yöntemi): "Mevcut borudan çekilecek" seçilince kullanılır. Değerler mpa/material.js tablosuyla aynıdır.
+const CABLE_IZ_BORU = {
+  'NYY':     {1.5:18,2.5:24,4:30,6:38,10:50,16:64,25:82,35:98,50:116,70:143,95:169,120:192,150:217,185:243,240:280},
+  'NAYY':    {16:50,25:64,35:77,50:91,70:112,95:132,120:150,150:169,185:190,240:218}
+};
+// Hattın akım tablosu: havai hatta ve dalgıç kabloda boru seçimi etkisizdir.
+function cableIzTablo(type, havai){
+  return !havai && S.kabloGuzergah === 'boru' && S.hatTip !== 'havai' && CABLE_IZ_BORU[type] || CABLE_IZ[type] || {};
+}
 const CABLE_RHO = {Cu:0.0225, Al:0.036};   // Ω·mm²/m, ~70 °C işletme sıcaklığı
 // K-35: monofaze devrede 3 damar (L, N, PE). 3 damarın liste fiyatı yalnız NYY ≤ 16 mm² ve H07RN-F ≤ 25 mm²'de var; üstünde
 // 4 damar alınır (bir damar yedek kalır, güvenli taraf) ve fiyatsız satır oluşmaz.
@@ -1030,7 +1039,7 @@ function voltageDropPct(I, L, section, material, phase){
   return Math.sqrt(3) * I * L * rho / section / 400 * 100;
 }
 function minSectionForIz(type, I){
-  const t = CABLE_IZ[type];
+  const t = cableIzTablo(type);
   return CABLE_SECTIONS.find(s => t[s] && t[s] >= I * 1.15) || null;
 }
 // Pompa devresi: pano→kuyu ağzı (NYY) + kuyu ağzı→motor (H07RN-F). Toplam düşüm bütçesi verilir.
@@ -1066,10 +1075,10 @@ function sizeFeederCable(kW, L, isAl, budgetPct, opts){
   const o = opts || {};
   const type = isAl ? 'NAYY' : 'NYY';
   const I = motorCurrent(kW, o);
-  const havai = o.havai ? 1.15 : 1.0;
-  const sections = CABLE_SECTIONS.filter(s => CABLE_IZ[type][s] && s >= (isAl ? 16 : 6));
+  const havai = o.havai ? 1.15 : 1.0, iz = cableIzTablo(type, o.havai);
+  const sections = CABLE_SECTIONS.filter(s => iz[s] && s >= (isAl ? 16 : 6));
   const budget = budgetPct || 3;
-  const sec = sections.find(s => CABLE_IZ[type][s] * havai >= Math.ceil(I) * 1.15 && voltageDropPct(I, L, s, isAl?'Al':'Cu', o.phase) <= budget);
+  const sec = sections.find(s => iz[s] * havai >= Math.ceil(I) * 1.15 && voltageDropPct(I, L, s, isAl?'Al':'Cu', o.phase) <= budget);
   const final = sec || sections[sections.length-1];
   return {ok:!!sec, I, spec:cableSpec(type, final, o.phase === 'mono' ? monoDamar(type, final) : 4), dropPct:+voltageDropPct(I, L, final, isAl?'Al':'Cu', o.phase).toFixed(2)};
 }

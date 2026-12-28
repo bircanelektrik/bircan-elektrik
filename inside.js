@@ -1,3 +1,4 @@
+const projeAdresi=p=>'proje-'+fold(p.baslik).split(/[^a-z0-9]+/).filter(Boolean).join('-');
 const morePages={referanslar:'Projeler ve yorumlar',rehber:'Teknik rehber','hizmet-alani':'Hizmet alanı ve yol maliyeti'};
 const aliases={hero:'Bolge',maliyet:'H',ilkeler:'H',surec:'A',isletme:'Isletme'};
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -220,9 +221,9 @@ function gallery(host){
   }
  }
  filters.forEach(b=>b.onclick=()=>{filter(b);});filter(filters[0])
- // V5: hizmet sayfasındaki "Tamamlanan projeyi incele" bağlantısından gelindiyse o proje açılır
- let hedef=null;try{hedef=sessionStorage.getItem('bircanProje');sessionStorage.removeItem('bircanProje')}catch(e){}
- if(hedef!==null&&list.children[+hedef])requestAnimationFrame(()=>list.children[+hedef].click())
+ // Adres bir projeyi gösteriyorsa (#proje-…) o proje açılır; bağlantı yeni sekmede ve paylaşıldığında da çalışır
+ const hedef=projects.findIndex(p=>'#'+projeAdresi(p)===location.hash.toLowerCase());
+ if(hedef>=0)requestAnimationFrame(()=>list.children[hedef]?.click())
  return show;
 }
 let maps=[];

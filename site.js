@@ -159,9 +159,28 @@ function wordScore(t,ws,hi,lo){
  }
  return best
 }
-const dolgu=new Set('bir ve ile icin cok ne mi mu istiyorum istiyoruz lazim gerek gerekiyor geliyor benim bizim'.split(' '));
+const dolgu=new Set('bir ve ile icin cok ne mi mu istiyorum istiyoruz lazim gerek gerekiyor geliyor benim bizim eve evde evimde evime bahceme bahcede taktirma taktirmak yaptirma yaptirmak'.split(' '));
+// Hizmet adını bilmeden sorununu yazanlar için: kalıp eşleşirse bu sayfalar önce gelir. Kalıplar fold() edilmiş metne bakar.
+const sorunlar=[
+ [/reaktif|kapasitif|enduktif/,['C3','D5']],
+ [/fatura/,['D5','C3','D3']],
+ [/carpiyor|carpti|carpilma|gidiklan|kacak var/,['D2','D1','D5']],
+ [/(sigorta|sartel|salter|role).*(at|dus|ac)(iyor|ti|ar)|kacak akim/,['D1','D5','D4']],
+ [/(voltaj|gerilim).*(yuks|dus(?!um)|oynu|degis|dalga)|(lamba|isik|ampul).*(titri|yanip son|kisil)/,['D5','C1','/salt/']],
+ [/kesil|elektrik (yok|gitti|gidiyor)|yanik|kivilcim|isiniyor/,['D5','D1','D3']],
+ [/(pompa|motor|hidrofor).*(calism|durdu|yandi|ariza|su basm)|kuyudan su/,['D5','C4','B3']],
+ [/gunes|solar|\bges\b/,['E','E1','/sulama/']],
+ [/(araba|arac|otomobil|tesla|togg).*sarj|sarj/,['A5']],
+ [/akim koru|gerilim koru|koruma role|asiri gerilim|parafudr/,['/salt/','C1','D1']],
+ [/asansor/,['C2','C1']]
+];
 function searchHits(q){
  searchIndex||=buildIndex();
+ const once=(sorunlar.find(([k])=>k.test(q))?.[1]||[]).map(k=>searchIndex.find(e=>e.k===k)).filter(Boolean);
+ if(!once.length)return hizmetAra(q);
+ return [...new Set([...once,...tamEslesme(q,q.split(/\s+/).filter(Boolean))])].slice(0,6)
+}
+function hizmetAra(q){
  const tokens=q.split(/\s+/).filter(Boolean),tam=tamEslesme(q,tokens);
  return tam.length||tokens.length<2?tam:kismiEslesme(tokens.filter(t=>!dolgu.has(t)))
 }
@@ -257,6 +276,7 @@ function render(){
   bindHeader();
   return;
  }
+ if(key.startsWith('proje-')){showPage('referanslar');startMotion();return}
  if(key==='yorumlar'||Object.hasOwn(morePages,key)){showPage(key);startMotion();return}
  document.title=(id==='Bolge'?'Yahyalı':pages[id].title)+' · Bircan Elektrik Mühendislik';
  main.innerHTML='<div class="scene" data-id="'+id+'">'+({3:home,4:homeScene,40:farm}[n]||(()=>screenFor(n,id)))()+'</div>'+details(id);

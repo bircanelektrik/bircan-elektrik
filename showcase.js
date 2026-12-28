@@ -149,9 +149,8 @@ function isSatiri(id,project=isler[id],photo,title,copy){
  if(i<0)return [];
  const p=list[i];
  const description=id==='D2'?'Grobeton dökülmeden önce topraklama şeridini doğrudan toprağın üzerine serdik. Proje galerisinde temel donatısı içindeki uygulamayı da görebilirsiniz.':p.aciklama;
- return [[null,title||p.baslik,copy||description,photo||(id==='A3'?'saha-bakir-besleme':p.cover),null,'<a href="#referanslar" data-proje="'+i+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
+ return [[null,title||p.baslik,copy||description,photo||(id==='A3'?'saha-bakir-besleme':p.cover),null,'<a href="#'+projeAdresi(p)+'">Tamamlanan projeyi incele'+arrow('right')+'</a>']]
 }
-document.addEventListener('click',e=>{const l=e.target.closest?.('a[data-proje]');if(l)try{sessionStorage.setItem('bircanProje',l.dataset.proje)}catch(err){}});
 function shortTour(id){
  if(id==='A5')return evTour();
  if(id==='A1')return chapter([

@@ -8,7 +8,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   var tr1 = function(v){ return String(Math.round(v * 10) / 10).replace('.', ','); };
   var trn = function(v){ return String(Math.round(v)); };
-  function cumle(H, Q){ return 'Bu pompa ' + trn(H) + ' metreden saatte ' + tr1(Q) + ' ton su basar.'; }
+  function cumle(H, Q){ return 'Toplam ' + trn(H) + ' metre basma yüksekliğinde saatte yaklaşık ' + tr1(Q) + ' ton su basar.'; }
 
   // Elektrik teklifi (yalnız motor gücü ve pompa derinliği bilinir) için model + sistem seçimi.
   // Statik yükseklik ≈ pompa derinliği (dinamik su seviyesi bilinmiyorsa güvenli taraf); boru kaybı en verimli debide statik yüksekliğin %10'u kabul.
@@ -101,7 +101,7 @@
   }
   function ozetHtml(d){
     var m = d.model, b = d.bep;
-    var satir = [0.25, 0.5, 0.75, 1].map(function(f){ var q = m.q[m.q.length - 1] * f; var h = pumpHeadAt(m, q); return '<li>' + trn(h) + ' metreden saatte ' + tr1(q) + ' ton</li>'; }).join('');
+    var satir = [0.25, 0.5, 0.75, 1].map(function(f){ var q = m.q[m.q.length - 1] * f; var h = pumpHeadAt(m, q); return '<li>' + trn(h) + ' metre yükseklikte saatte ' + tr1(q) + ' ton</li>'; }).join('');
     var ana = d.nokta && !d.nokta.yok ? cumle(d.nokta.H, d.nokta.Q) : cumle(b.H, b.Q) + ' (en verimli nokta)';
     var uyari = d.nokta && d.nokta.yok ? '<p class="pp-warn">' + basamiyorMetni(d) + '</p>'
       : d.nokta && d.nokta.sinirda ? '<p class="pp-warn">Bu yükseklik için motor büyük: pompa eğrisinin sonunda bile kuyunun istediğinden fazla basıyor. Daha küçük motor ya da vana ile kısma gerekir.</p>' : '';

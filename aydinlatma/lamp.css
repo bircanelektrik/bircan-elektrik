@@ -46,7 +46,7 @@
 .lm-kelvinler small{display:block;font-size:.8em;font-weight:450;line-height:1.2}
 .aydinlatma details{margin:.6em 0}
 .aydinlatma summary{padding:.55em 0}
-.lm-ayar[open] summary{margin-bottom:.6em}
+.lm-ayar[open]>summary{margin-bottom:.6em}
 #lm-uf-not{display:block;margin-top:.6em}
 .aydinlatma footer{margin-top:1em}
 @media(min-width:761px){
@@ -74,6 +74,6 @@
  .lm-kelvinler button{padding:.25em .1em}
  .lm-kelvinler small{white-space:nowrap;font-size:.74em}
  .lm-ayar-grid{gap:.35em 1.3em}
- .lm-ayar[open] summary{margin-bottom:.3em}
+ .lm-ayar[open]>summary{margin-bottom:.3em}
  .aydinlatma summary{padding:.4em 0}
 }

@@ -89,6 +89,16 @@ function syncElectricForm(){
     var box = el.tagName === 'DETAILS' ? el : el.closest('.fg');
     if(box) box.style.display = st.show[id] ? '' : 'none';
   });
+  // Sürücü yalnız güneşli sistemlerde bulunur; şebekede aynı yerdeki pano pompa panosudur.
+  document.querySelectorAll('[data-pano-adi]').forEach(function(x){ x.textContent = st.sys === 'sebeke' ? 'Pompa panosu' : 'Sürücü panosu'; });
+  document.querySelectorAll('[data-pano-adindan]').forEach(function(x){ x.textContent = st.sys === 'sebeke' ? 'Pompa panosundan' : 'Sürücü panosundan'; });
+  // Monofaze motor en çok MONO_MAKS_KW; üstü seçilemez. Seçili güç sınırı aşıyorsa seçim boşalır ve neden yazılır.
+  var guc = document.getElementById('elkMotorKw'), mono = !!document.querySelector('#rb_motorFaz .sel[data-val="mono"]'), monoNot = document.getElementById('monoNot');
+  if(guc){
+    Array.prototype.forEach.call(guc.options, function(o){ o.disabled = mono && Number(o.value) > MONO_MAKS_KW; });
+    if(mono && Number(guc.value) > MONO_MAKS_KW) guc.value = '';
+    if(monoNot) monoNot.hidden = !mono;
+  }
 }
 /* İlk yüklemede ve kayıtlı girdiler geri yüklenince (girdileriYukle sınıfı doğrudan değiştirir) görünürlük yeniden uygulanır. */
 function watchElectricForm(){
@@ -138,15 +148,15 @@ function renderElectricQuote(){
   var c = r.circuit, f = r.feeder, u = r.inputsUsed;
   var keep = S.kuyuMontaj === 'mevcut';
   var td = r.gerilimDusumu;   // SL-01: kuyu içi kablo bilinmiyorsa toplam doğrulanamaz
+  var z = r.sizing;
   var kablo = c && c.ok
-    ? '<li>Pano/sürücü → kuyu başı (yeni): <b>' + esc(c.surface.label) + '</b> (ΔU %' + tr(c.dropSurfacePct) + ')</li>' +
+    ? '<li>' + (z ? 'Sürücü' : 'Pano') + ' → kuyu başı (yeni): <b>' + esc(c.surface.label) + '</b> (ΔU %' + tr(c.dropSurfacePct) + ')</li>' +
       (keep ? '<li>Kuyu başı → motor: mevcut dalgıç kablo kalıyor; yenilenmez, fiyatlanmaz.</li>' : '<li>Kuyu başı → motor (yeni): <b>' + esc(c.well.label) + '</b> (ΔU %' + tr(c.dropWellPct) + ')</li>') +
       (f ? '<li>Besleme noktası → pano: <b>' + esc(f.spec.label) + '</b> (ΔU %' + tr(f.dropPct) + ')</li>' : '') +
       '<li>Motor akımı <b>' + tr(c.I.toFixed(1)) + ' A</b> (' + (u.akimKaynak === 'etiket' ? 'etiketten' : 'tahmini') + ')</li>' +
-      (td.tamMi ? '<li>' + (f ? 'Besleme noktası' : 'Pano/sürücü') + ' → motor toplam ΔU <b>%' + tr(td.bilinenYuzde) + '</b> (sınır %5): <b>' + (td.uygun ? 'uygun' : 'uygun değil') + '</b></li>'
+      (td.tamMi ? '<li>' + (f ? 'Besleme noktası' : 'Sürücü') + ' → motor toplam ΔU <b>%' + tr(td.bilinenYuzde) + '</b> (sınır %5): <b>' + (td.uygun ? 'uygun' : 'uygun değil') + '</b></li>'
         : '<li>Bilinen hatlardaki ΔU toplamı <b>%' + tr(td.bilinenYuzde) + '</b>. ' + (td.uygun === false ? 'Kuyu içi kablo hariç %5 sınırı aşılıyor: <b>uygun değil</b>' : 'Motora kadar toplam: <b>doğrulanamadı</b>') + '</li>')
     : '<li class="box err">' + esc(c ? c.reason : 'Kesit hesaplanamadı') + '</li>';
-  var z = r.sizing;
   var ges = z ? '<div class="inv-block ges-sizing"><h3>Güneş boyutlandırması</h3><ul>' +
       '<li>Pompa giriş gücü: <b>' + tr(z.pinKw) + ' kW</b> (etiket ' + tr(u.motorKw) + ' kW mil gücü ÷ verim ' + tr(u.verim) + ')</li>' +
       '<li>Günlük enerji hedefi: <b>' + (z.target === 'saat' ? tr(z.demandKwh) + ' kWh/gün (' + z.hours + ' saat tam güç)' : 'yok, güneş oldukça çalışır') + '</b></li>' +
@@ -246,7 +256,7 @@ function renderSavedQuotes(){
   var list = listQuotes();
   var esc = escapeReportHtml;
   box.innerHTML = list.length ? '<ul>' + list.map(function(q){
-    return '<li><button type="button" class="tool-btn" data-open-quote="' + esc(q.id) + '">' + esc(q.label) + '</button> ' + esc(trDate(q.savedAt)) + ' · ' + (q.total != null ? ledgerTl(q.total) : '—') + (q.partial ? ' (kısmi)' : '') + ' <button type="button" class="tool-btn" data-download-quote="' + esc(q.id) + '">Bilgisayara indir</button> <button type="button" class="tool-btn" data-delete-quote="' + esc(q.id) + '" aria-label="' + esc(q.label) + ' kaydını sil">Sil</button></li>';
+    return '<li><button type="button" class="tool-btn" data-open-quote="' + esc(q.id) + '">' + esc(q.label) + '</button> ' + esc(trDate(q.savedAt)) + ' · ' + (q.total != null ? tutarTl(q.total) : '—') + (q.partial ? ' (kısmi)' : '') + ' <button type="button" class="tool-btn" data-download-quote="' + esc(q.id) + '">Bilgisayara indir</button> <button type="button" class="tool-btn" data-delete-quote="' + esc(q.id) + '" aria-label="' + esc(q.label) + ' kaydını sil">Sil</button></li>';
   }).join('') + '</ul>' : '<p>Henüz kayıtlı teklif yok. Sonuç ekranındaki "Teklifi kaydet" düğmesiyle kaydedilir; yalnız bu cihazda saklanır.</p>';
 }
 function openSavedQuote(id){
@@ -367,12 +377,12 @@ function pompaKapasiteHtml(kW){
   var ana = v && v.nokta && !v.nokta.yok && typeof pompaCumle === 'function' ? (v.nokta.sinirda ? 'Bu derinlik için motor büyük: pompa eğrisinin sonunda saatte ' + f(v.nokta.Q) + ' ton basar, kuyunun istediğinden fazla yükseklik verir.' : pompaCumle(v.nokta.H, v.nokta.Q)) : '';
   // K-28: bu motorun pompaları derinliğe basamıyorsa sulama aracıyla aynı dil (bir üst kademe ya da kapasite aşımı + iletişim)
   var basamaz = v && v.nokta && v.nokta.yok && typeof pompaBasamiyorMetni === 'function' ? pompaBasamiyorMetni({model:v.model, sistem:v.sistem, nokta:v.nokta}) : '';
-  var rows = k.tablo.map(function(t){ return '<li>' + t.H + ' metreden saatte ' + f(t.Q) + ' ton</li>'; }).join('');
-  return '<div class="inv-block pompa-egri"><h3>Pompa: ' + f(kW) + ' kW motor kaç metreden kaç ton su basar</h3>' +
+  var rows = k.tablo.map(function(t){ return '<li>Toplam ' + t.H + ' metre basma yüksekliğinde saatte yaklaşık ' + f(t.Q) + ' ton</li>'; }).join('');
+  return '<div class="inv-block pompa-egri"><h3>Pompa: ' + f(kW) + ' kW motorla tipik su miktarı</h3>' +
     (basamaz ? '<p class="warn"><b>' + basamaz + '</b></p>' : '') +
     (ana ? '<p><b>' + ana + '</b> <small>(pompa derinliği ' + Math.round(S.elkPompaDer) + ' m için tipik model)</small></p>' : '') +
     '<ul>' + rows + '</ul>' + (v && v.model && typeof pompaModelAdiAciklama === 'function' ? '<p><small>' + pompaModelAdiAciklama(v.model) + '</small></p>' : '') + (typeof pompaPopupDugmeHtml === 'function' ? pompaPopupDugmeHtml('elektrik') : '') +
-    '<p><small>Ortalama değerdir; kesin debi seçilen pompa modelinin eğrisinden çıkar. Kaynak: Pedrollo 4SR/6SR föyleri.</small></p></div>';
+    '<p><small>Bu güçteki tipik pompaların ortalamasıdır; kesin debi seçilen modelin eğrisinden çıkar. Basma yüksekliği kuyu derinliği değildir: çalışırken ölçülen su seviyesi, boru kaybı ve çıkışta istenen basıncın toplamıdır. Kaynak: Pedrollo 4SR/6SR föyleri.</small></p></div>';
 }
 
 // Sistem çıktısı (11.12.2026, burak: ekran görüntüsü yerine yapıştırılabilir çıktı). Gizli alanlar girmez: yalnız hesabın kullandığı girdiler.
@@ -494,7 +504,7 @@ function kademeTablosuHtml(cost){
   var fiyatli = cost.kademeler.map(function(k){ return k.toplam; }).filter(function(t){ return t > 0; });
   var enDusuk = fiyatli.length ? Math.min.apply(null, fiyatli) : 0;
   var musteriAyrinti = function(k){
-    var fark = enDusuk > 0 && k.toplam - enDusuk >= 0.5 ? '<div style="font-size:12px;opacity:.8">+' + ledgerTl(k.toplam - enDusuk) + ' (en ekonomik kademeye göre)</div>' : '';
+    var fark = enDusuk > 0 && k.toplam - enDusuk >= 0.5 ? '<div style="font-size:12px;opacity:.8">+' + tutarTl(k.toplam - enDusuk) + ' (en ekonomik kademeye göre)</div>' : '';
     var marka = (k.markalar || []).length ? '<div style="margin-top:6px;font-size:12px;opacity:.85"><b>Markalar:</b> ' + k.markalar.map(function(m){ return esc(m); }).join(', ') + '</div>' : '';
     var teyit = ((k.fiyatiEksik || []).length || (k.markaUyumsuz || []).length) ? '<div style="margin-top:6px;font-size:12px;opacity:.8">Bazı kalemlerde ürün teyidi gerekir.</div>' : '';
     return fark + marka + teyit;
@@ -506,7 +516,7 @@ function kademeTablosuHtml(cost){
     return '<div data-kademe="' + k.id + '" role="button" tabindex="0" style="flex:1 1 220px;min-width:0;cursor:pointer;border:' + (sec ? '2px solid var(--gold,#C9A227)' : '1px solid var(--bdr,#ccc)') + ';border-radius:10px;padding:10px 12px;background:' + (sec ? 'rgba(201,162,39,.08)' : 'transparent') + '">' +
       '<div style="font-size:13px;font-weight:600">' + (sec ? '● ' : '○ ') + esc(k.ad) + '</div>' +
       '<div style="font-size:12px;opacity:.75">' + esc(k.mensei) + '</div>' +
-      '<div style="font-size:20px;font-weight:700;margin:6px 0 2px;white-space:nowrap">' + esc(k.metin || ledgerTl(k.toplam)) + '</div>' +
+      '<div style="font-size:20px;font-weight:700;margin:6px 0 2px;white-space:nowrap">' + (firma ? '' : '≈ ') + esc(k.metin || tutarTl(k.toplam)) + '</div>' +
       (ayni ? '<div style="font-size:12px;opacity:.8">' + ayniMetin + '</div>' : '') +
       liste('Ekler', k.paketKalemleri, 'inherit') +
       liste('Bu fiyata dahil değil', secenek.filter(function(x){ return k.paketKalemleri.indexOf(x) < 0; }), 'inherit') +

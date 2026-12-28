@@ -142,7 +142,9 @@ function calcLumen() {
   ['area', 'lux', 'tavan-h', 'duzlem', 'en', 'boy', 'uf'].forEach(id =>
     lm(id).setAttribute('aria-invalid', zorunlu.includes(id) && !aralikta(id) ? 'true' : 'false'));
   const hatali = zorunlu.find(id => !aralikta(id));
-  lm('hint').textContent = !hatali ? '' : hatali === 'area'
+  const gelismis = document.querySelector('.lm-gelismis');
+  if (hatali && gelismis.contains(lm(hatali))) gelismis.open = true;
+  lm('hint').textContent = !hatali ? (enBoy ? 'Alan en × boy ölçüsünden hesaplandı. Alanı elle yazarsanız en ve boy silinir.' : '') : hatali === 'area'
     ? 'Tek oda için ' + lm('area').min + '–' + lm('area').max + ' m² arasında bir değer girin.'
     : document.querySelector('label[for="lm-' + hatali + '"]').textContent + ': ' + sinir(lm(hatali).min) + '–' + sinir(lm(hatali).max) + ' arasında bir değer girin.';
   lm('avize').disabled = lm('spot').disabled = !!hatali;
@@ -187,9 +189,9 @@ function calcLumen() {
     lm(id + '-deger').textContent = yaz(lumen) + ' lümen · ' + yaz(Math.round(l)) + ' lüks';
     lm(id).setAttribute('aria-valuetext', yaz(lumen) + ' lümen, ' + Math.round(l) + ' lüks');
   });
-  const durum = oran < 0.6 ? 'hedefe göre loş' : oran < 0.9 ? 'hedefin altında' : oran <= 1.15 ? 'hedefe uygun' : 'hedefin üstünde';
+  const durum = oran < 0.6 ? 'hedefe göre loş' : oran < 0.9 ? 'hedefin altında' : oran <= 1.15 ? 'hedefe yakın' : 'hedefin üstünde';
   lm('elde').textContent = yaz(Math.round(elde));
-  lm('durum').textContent = '%' + Math.round(oran * 100) + ' · ' + durum;
+  lm('durum').textContent = '≈ %' + Math.round(oran * 100) + ' · ' + durum;
   lm('sifirla').hidden = elleAvize === null;
 
   odaOnizleme.goster({ avize: avizeLux, spot: spotLux, yuzeyler: odaYuzeyleri() });

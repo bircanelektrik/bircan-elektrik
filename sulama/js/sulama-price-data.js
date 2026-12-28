@@ -658,9 +658,9 @@ function parseBomQuantity(raw){
    Kaynaklı kayıtta kademeye özel ürün `anahtar@ekonomik` / `anahtar@kaliteli` ile tutulur; yoksa ortak kayıt kullanılır ve
    menşei kademeye uymuyorsa satır "kademeUyumsuz" işaretlenir (fiyat kanıtlı ama marka kademeye ait değil). */
 const FIYAT_KADEMELERI = {
-  ekonomik:{id:'ekonomik', ad:'Ekonomik', mensei:'Çin / Tayvan', menseiKod:'cin', profil:'maliyet', not:'Çin / Tayvan menşeli, işlevsel ürünler (ör. Chint, Frecon, INVT, Mexxsun).'},
-  kaliteli:{id:'kaliteli', ad:'Kaliteli', mensei:'Avrupa', menseiKod:'avrupa', profil:'uzunomur', not:'Avrupa menşeli ürünler (ör. Lovato, Schneider, Legrand, ABB).'},
-  uzunomur:{id:'uzunomur', ad:'Uzun ömür paketi', mensei:'Avrupa + ekler', menseiKod:'avrupa', profil:'uzunomur', paket:true, not:'Kaliteli kademe + ön hesapta zorunlu çıkmayan ekler (yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme). Zorunlu çıkan ek her kademeye girer.'}
+  ekonomik:{id:'ekonomik', ad:'Ekonomik', mensei:'Çin / Tayvan', menseiMetni:'Fiyat öncelikli, karma menşe', menseiKod:'cin', profil:'maliyet', not:'Çin / Tayvan menşeli, işlevsel ürünler (ör. Chint, Frecon, INVT, Mexxsun).'},
+  kaliteli:{id:'kaliteli', ad:'Kaliteli', mensei:'Avrupa', menseiMetni:'Avrupa ve Türkiye menşeli', menseiKod:'avrupa', profil:'uzunomur', not:'Avrupa menşeli ürünler (ör. Lovato, Schneider, Legrand, ABB).'},
+  uzunomur:{id:'uzunomur', ad:'Uzun ömür paketi', mensei:'Avrupa + ekler', menseiMetni:'Avrupa ve Türkiye menşeli + ekler', menseiKod:'avrupa', profil:'uzunomur', paket:true, not:'Kaliteli kademe + ön hesapta zorunlu çıkmayan ekler (yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme). Zorunlu çıkan ek her kademeye girer.'}
 };
 const FIYAT_KADEME_SIRASI = ['ekonomik', 'kaliteli', 'uzunomur'];
 function fiyatKademesi(){ return FIYAT_KADEMELERI[S.fiyatKademe] ? S.fiyatKademe : 'kaliteli'; }
@@ -1618,6 +1618,11 @@ function ledgerTl(value){
   return value.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
 }
 
+// Müşteri ekranında ön hesap tutarı tam liraya yuvarlanır; yönetici görünümünde kuruş kalır.
+function tutarTl(value){
+  return typeof isFirmaModu === 'function' && isFirmaModu() ? ledgerTl(value) : Math.round(value).toLocaleString('tr-TR') + ' TL';
+}
+
 /* ── İŞÇİLİK (ekip-saat) ──────────────────────────────────────────────────────────────────────
    İşçilik malzeme fiyatından türetilmez; iş kalemi × ekip-saat normu × ekip saat ücreti.
    Müşteri dosyasında tek etkin saat ücreti ve etkin nakliye bedeli bulunur (genel gider ve kâr 0); ayrıntılı ayarlar
@@ -1785,7 +1790,7 @@ function buildInvestmentModel(bom, scenario){
   return {available:true,profile,rows,...totals,breakdown,laborSettings:set,laborCost:laborCostAll,days,tariff,gridKwh,solarKwh,unmetKwh:Math.max(0,demand-gridKwh-solarKwh),demandKwh:demand,solarSupplyKwh:solarSupply,
     priceWarnings, ayriTeklifKalemleri, usdTry:YATIRIM_REFERANS_2026.usdTry, cableListSetting:{column:getCableListColumn(), discountPct:getCableDiscountPct()},
     dailyCost,seasonCost,totalInvestment,firstSeason:money(totalInvestment+seasonCost), materialCenter,unpricedCore,assumedItems,partial,laborWarnings,laborReferences:LABOR_REFERENCES,
-    totalInvestmentText:ledgerTl(totalInvestment)+(partial?' (kısmi toplam)':''),
+    totalInvestmentText:tutarTl(totalInvestment)+(partial?' (kısmi toplam)':''),
     materialCenterText:ledgerTl(materialCenter), materialRangeText:'ön keşif',rangeText:'ön keşif',
     matchedText:priced+'/'+fiyatlanabilir.length+' kalem',coverageText:Math.round(100*coverage)+'% fiyat kapsamı',
     confidence:buildInvestmentConfidence({unpricedCore},coverage),

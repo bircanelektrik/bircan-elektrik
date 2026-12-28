@@ -586,6 +586,8 @@ function mlzBinaSec(tip, btn){
     mlzState.hariciPanolar=[];
     mlzHPanoRender();
     mlzDaireEkle();
+    mlzState.daireTipleri[0].adet=Math.min(mlzState.katSay,MLZ_SINIR.daireAdet.max); // başlangıç: her katta bir daire
+    mlzDaireRender();
   } else {
     mlzState.katSay=1;
     mlzState.daireTipleri=[{tip:'3+1',adet:1,odalar:mlzOdaListesi(3),cihazSec:{}}];
@@ -1182,6 +1184,12 @@ function mlzDaireSil(idx){
   mlzState.daireTipleri.splice(idx,1);
   mlzDaireRender();
   mlzOdaRender();
+}
+
+/* Oda listesi hazır geldiği gibi duruyor ve isteğe bağlı cihaz seçilmemiş mi? */
+function mlzVarsayilanMi(dt){
+  var cihaz=dt.cihazSec||{};
+  return JSON.stringify(dt.odalar)===JSON.stringify(mlzOdaListesi(parseInt(dt.tip)||3))&&!Object.keys(cihaz).some(function(k){return cihaz[k];});
 }
 
 function mlzDaireTipDegis(idx, tip){
@@ -2143,6 +2151,10 @@ function mlzHesapla(){
   if(isBina) html+='<div class="mlz-ozet-item"><div class="mlz-ozet-val">'+topDaire+'</div><div class="mlz-ozet-lbl">Toplam Daire (adet)</div></div>';
   html+='<!--OZETKABLO-->';
   html+='</div>';
+  html+='<div class="mlz-uyari"><strong>Ön hesaptır.</strong> Adet ve metrajlar girdiğiniz bilgilerden ve genel katsayılardan tahmin edilir. Sipariş vermeden önce keşifle doğrulanmalıdır.</div>';
+  var hazirDaire=S.daireTipleri.filter(function(d){return mlzKonutMu(d)&&mlzVarsayilanMi(d);});
+  if(S.binaTip!=='villa'&&hazirDaire.length) html+='<div class="mlz-uyari"><strong>Hazır değerler kullanıldı:</strong> '+hazirDaire.map(function(d){return mlzHtmlKacis(d.tip);}).join(', ')+' için oda, priz ve armatür sayılarını değiştirmediniz ve ek cihaz seçmediniz. Dairenize göre düzeltip yeniden hesaplayın.</div>';
+  if(isBina&&topDaire<katSay) html+='<div class="mlz-uyari"><strong>Daire sayısını kontrol edin:</strong> '+katSay+' katlı bina için toplam '+topDaire+' daire girdiniz.</div>';
   /* Bundan sonrası akordiyon bölümlerine ayrılır. İşaretleyici biçimi:
      @@B|<açık mı>|<başlık>@@ — başlık boşsa o parça akordiyon dışında,
      her zaman görünür olarak basılır. */
@@ -2311,11 +2323,11 @@ function mlzHesapla(){
     panoRows.push([p.malzeme+yer, p.adet+' adet']);
   });
   html+=tbl('',panoRows,{pdfBaslik:'Pano & Koruma Malzemeleri'});
-  html+='<div>ℹ️ Aynı malzeme listede yalnızca bir kez yer alır; adetler toplanmış, kullanım noktaları satır altında belirtilmiştir. Toplam sayaç: '+(topDaire+ekSayac)+' adet. ADP ve kolon hattı şalterleri '+MLZ.adp_kesme_kap+' kesme kapasitelidir; daire panosu içi 1P MCB\'ler standart konut tipidir. Daire panosundaki 25 A 30 mA röle KCETAŞ proje kabulüne göre yazılmıştır.</div>';
+  html+='<div>ℹ️ Aynı malzeme listede yalnızca bir kez yer alır; adetler toplanmış, kullanım noktaları satır altında belirtilmiştir. Toplam sayaç: '+(topDaire+ekSayac)+' adet. ADP ve kolon hattı şalterleri '+MLZ.adp_kesme_kap+' kesme kapasitelidir; daire panosu içi 1P MCB\'ler standart konut tipidir. Daire panosundaki 25 A 30 mA röle KCETAŞ proje kabulüne göre yazılmıştır. Rölenin kendisi aşırı akım koruması yapmaz; önündeki şalterle uyumu projede kontrol edilir.</div>';
 
   // Kablolar — besleme & kolon
   var kabloRows=[];
-  kabloRows.push([besleme.label+' — ana besleme', besM+' m · TMŞ '+tms+'A / taşıma '+besleme.a+'A · gerilim düşümü %'+nvir(besleme.gd)]);
+  kabloRows.push([besleme.label+' — ana besleme', besM+' m (hat boyu + 5 m bağlantı payı) · TMŞ '+tms+'A / taşıma '+besleme.a+'A · gerilim düşümü %'+nvir(besleme.gd)]);
   kolonSonuclar.forEach(function(k){
     kabloRows.push(['NYY '+k.etiket+' (iç kolon — '+k.tip+')',k.metre+' m · en uzak nokta gerilim düşümü %'+nvir(k.gd)]);
   });
@@ -2541,15 +2553,16 @@ function mlzHesapla(){
 
   html+='@@B|0|📦 Diğer Malzemeler@@';
   // Borulama
-  if(isBina) topBoru+=Math.round(ortakK15*MLZ.boru_k+ortakPrizK*MLZ.boru_k);
+  var ortakBoru=isBina?Math.round(ortakK15*MLZ.boru_k+ortakPrizK*MLZ.boru_k):0;
+  topBoru+=ortakBoru;
   /* Buat ve sıva altı kasa için hassas formül gerekmiyor (saha kararı):
      sayım değerine kaba bir yedek payı eklenip alt/üst aralık gösterilir. */
   var buatAlt=Math.round(topBuat*MLZ.buat_tolerans_alt);
   var buatUst=Math.round(topBuat*MLZ.buat_tolerans);
-  html+=tbl('🔧 Borulama & Buat',[
-    ['Boru / kanal',topBoru+' m'],
-    ['Buat',buatUst+' adet · tolerans '+buatAlt+'–'+buatUst]
-  ]);
+  var boruRows=[['Boru / kanal · toplam',topBoru+' m']];
+  if(isBina) boruRows.push(['Daire ve ortak hacim içi',(topBoru-ortakBoru)+' m'],['Merdiven ve ortak alan',ortakBoru+' m']);
+  boruRows.push(['Buat',buatUst+' adet · tolerans '+buatAlt+'–'+buatUst]);
+  html+=tbl('🔧 Borulama & Buat',boruRows);
   html+='<div>ℹ️ Boru, spiral, ek/rakor, dirsek ve kanal kalemleri şu an tek satırda toplanmıştır; ayrıştırma ayrı bir çalışma kapsamındadır.</div>';
 
   /* ── MONTAJ & BAĞLANTI SARF MALZEMELERİ ──
@@ -2585,6 +2598,7 @@ function mlzHesapla(){
   var kasaUst=Math.round(topKasa*MLZ.buat_tolerans);
   paRows.push(['Sıva altı kasa',kasaUst+' adet · tolerans '+kasaAlt+'–'+kasaUst]);
   html+=tbl('🔲 Priz & Anahtar',paRows);
+  if(topIslak>0) html+='<div>ℹ️ IP44 adedi ıslak hacim ve balkondaki prizlerin sayısıdır. Banyoda prizin küvet ve duşa uzaklığı (bölge kuralı) burada kontrol edilmez, yerleşim projede belirlenir.</div>';
   html+='<div>ℹ️ Aydınlatma sortisi = tavan/duvardaki aydınlatma çıkış noktası; armatür, tij ve rozet buna dahil değildir (proje/müteahhit tercihine bağlıdır). Piyasada 4\'lü anahtar bulunmadığından 4 devreli odalarda 3\'lü + tekli, gerekirse ikili anahtar ile ayrı kasalara bölünmüştür.</div>';
 
   // Topraklama (tA/tB fonksiyon başında, mesafeOlcek hesabı için okundu)
@@ -2602,6 +2616,7 @@ function mlzHesapla(){
   toprakRows.push(['Eşpotansiyel bara · pano başına (ıslak hacim)',espotAdet+' adet']);
   if(isBina) toprakRows.push(['Ana topraklama barası','1 adet']);
   html+=tbl('🛡️ Topraklama Sistemi',toprakRows);
+  html+='<div>ℹ️ Kazık adedi ve şerit uzunluğu topraklama direncini göstermez. Direnç zemine bağlıdır; uygulamadan sonra ölçülmeli, gerekirse kazık eklenmelidir.</div>';
 
   // Diyafon
   var tvSantral=mlzTvSantralSec(topTV);
@@ -3144,7 +3159,13 @@ document.addEventListener('DOMContentLoaded',function(){
   // Apartman kat sayısı
   var aptKat=document.getElementById('mlz-apt-kat');
   if(aptKat) aptKat.addEventListener('change',function(){
+    var eskiKat=mlzState.katSay, konut=mlzState.daireTipleri.filter(mlzKonutMu);
     mlzState.katSay=parseInt(this.value)||5;
+    /* Daire adedi hâlâ kat başına bir daireyse kat sayısını izler; elle değiştirilen adede dokunulmaz. */
+    if(mlzState.binaTip==='apartman'&&konut.length===1&&konut[0].adet===eskiKat){
+      konut[0].adet=Math.min(Math.max(1,mlzState.katSay),MLZ_SINIR.daireAdet.max);
+      mlzDaireRender();
+    }
     /* Kuyu armatürü / buton / priz kat sayısından türediği için yenilenir. */
     if(mlzState.asansor) mlzAsanVarsayilanDoldur();
   });

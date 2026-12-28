@@ -128,3 +128,7 @@
 }
 dialog.pn-dialog{margin:auto;inset:0;height:fit-content}
 .pn-dialog button.pn-link{border:0;padding:0;background:none}
+.pn-ek,.pn-diger{margin:16px 0}
+.pn-ek>summary,.pn-diger>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.pn-diger .pn-send{margin-top:8px}
+.ev-toplam:empty{display:none}

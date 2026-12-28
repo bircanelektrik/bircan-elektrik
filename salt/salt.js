@@ -5,6 +5,7 @@
 /* ── HESAP ── */
 var SL = {
   U: { mono: 230, tri: 400 },                     // anma gerilimi (TS EN 60038)
+  reaktans: 0.00008,                              // Ω/m, alçak gerilim kablosu için ortalama değer
   isinma: 1.2,                                    // 20 °C'den tam yük sıcaklığına (~70 °C) direnç artışı
   sigorta: [6, 10, 16, 20, 25, 32, 40, 50, 63],   // otomatik sigorta
   tms: [80, 100, 125, 160, 200],                  // üzeri kompakt şalter
@@ -24,10 +25,13 @@ function slKapasite(mm, faz, al) {
   return mm === 10 && faz === 'tri' ? SL.bakir10tri : SL.bakir[mm];
 }
 function slSigorta(I) { return SL.sigorta.concat(SL.tms).find(function (x) { return x > I; }) || null; }
-/* Sigortayı taşıyan en küçük bakır kesit; 2,5 mm² altı önerilmez */
-function slKablo(In, faz) { return SL.kesit.find(function (mm) { return mm >= 2.5 && slKapasite(mm, faz) >= In; }) || null; }
+/* Sigortayı taşıyan en küçük bakır kesit; 2,5 mm² altı önerilmez.
+   kf: ortam sıcaklığı × gruplama katsayısı (IEC 60364-5-52 B.52.14, B.52.17) */
+function slKablo(In, faz, kf) { return SL.kesit.find(function (mm) { return mm >= 2.5 && slKapasite(mm, faz) * (kf || 1) >= In; }) || null; }
 /* Gerilim düşümü (V): monofazede 2, trifazede √3 */
 function slDusum(I, L, mm, faz, k, pf) { return (faz === 'tri' ? Math.sqrt(3) : 2) * I * L * pf / (mm * k); }
+/* Reaktansın düşüme eklediği pay (V) */
+function slReaktansDusumu(I, L, faz, pf) { return (faz === 'tri' ? Math.sqrt(3) : 2) * I * L * SL.reaktans * Math.sqrt(1 - pf * pf); }
 function slRcd(In, yuk, yer) {
   var r = { amp: SL.rcd.find(function (x) { return x >= In; }), ma: 30, tip: 'A', not: '' };
   if (yuk === 'sarj') {
@@ -53,6 +57,12 @@ var tr = function (v, hane) { return v.toLocaleString('tr-TR', { minimumFraction
 var mmYaz = function (mm) { return tr(mm, mm % 1 ? 1 : 0) + ' mm²'; };
 var slFaz = 'mono', slSon = null;
 
+/* Döşeme koşullarının toplam katsayısı; özeti başlığa yazar */
+function dosemeKatsayisi(on) {
+  var isi = el(on + '-isi'), grup = el(on + '-grup'), kf = parseFloat(isi.value) * parseFloat(grup.value);
+  el(on + '-dos-ozet').textContent = '· ' + isi.selectedOptions[0].text + ', ' + grup.selectedOptions[0].text.toLocaleLowerCase('tr') + (kf === 1 ? '' : ', akım katsayısı ' + tr(kf, 2));
+  return kf;
+}
 function sekmeAc(id) {
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     var acik = b.dataset.tab === id;
@@ -62,7 +72,7 @@ function sekmeAc(id) {
 }
 function calcMCB() {
   var guc = parseFloat(el('mcb-power').value) * parseFloat(el('mcb-unit').value), pf = parseFloat(el('mcb-pf').value);
-  var yuk = el('mcb-yuk').value, yer = el('mcb-yer').value, gecerli = isFinite(guc) && guc > 0;
+  var yuk = el('mcb-yuk').value, yer = el('mcb-yer').value, gecerli = isFinite(guc) && guc > 0, kf = dosemeKatsayisi('mcb');
   el('mcb-pf-val').textContent = tr(pf, 2);
   el('mcb-power').setAttribute('aria-invalid', !gecerli);
   slSon = null; el('mcb-aktar').hidden = true;
@@ -78,13 +88,14 @@ function calcMCB() {
   el('mcb-kesit-not').textContent = '';
   if (!In) { bos('200 A üzeri', 'Bu akımda koruma ve röle seçimi projede hesaplanır.'); return; }
   el('mcb-rec').textContent = In > 63 ? In + ' A TMŞ' : In + ' A, ' + SL.tip[yuk] + ' tipi';
-  var mm = slKablo(In, slFaz), r = slRcd(In, yuk, yer);
+  var mm = slKablo(In, slFaz, kf), r = slRcd(In, yuk, yer);
   el('mcb-kablo').textContent = mm ? mmYaz(mm) : '50 mm² üzeri';
-  if (In <= 10 && yuk === 'priz') el('mcb-kesit-not').textContent = 'Yalnız aydınlatma devresinde 1,5 mm² yeterlidir.';
+  if (kf < 1) el('mcb-kesit-not').textContent = 'Kesit, döşeme koşullarındaki ' + tr(kf, 2) + ' katsayısıyla seçildi.';
+  else if (In <= 10 && yuk === 'priz') el('mcb-kesit-not').textContent = 'Yalnız aydınlatma devresinde 1,5 mm² yeterlidir.';
   el('rcd-ma').textContent = r.ma + ' mA'; el('rcd-amp').textContent = r.amp + ' A';
   el('rcd-tip').textContent = r.toroid ? 'TMŞ + toroid' : 'Tip ' + r.tip;
   el('rcd-aciklama').textContent = r.not;
-  if (mm) { slSon = { I: I, mm: mm, pf: pf, motor: yuk === 'motor' }; el('mcb-aktar').hidden = false; }
+  if (mm) { slSon = { I: I, mm: mm, pf: pf, devre: yuk === 'motor' ? '3' : yuk === 'sarj' ? '1.5-sarj' : '1.5' }; el('mcb-aktar').hidden = false; }
 }
 function calcGD() {
   var I = parseFloat(el('gd-I').value), L = parseFloat(el('gd-L').value), mm = parseFloat(el('gd-S').value), faz = el('gd-faz').value;
@@ -92,22 +103,23 @@ function calcGD() {
   var iOk = isFinite(I) && I > 0, lOk = isFinite(L) && L > 0, st = el('gd-status');
   el('gd-pf-val').textContent = tr(pf, 2);
   el('gd-I').setAttribute('aria-invalid', !iOk); el('gd-L').setAttribute('aria-invalid', !lOk);
-  var Iz = slKapasite(mm, faz, al);
-  el('gd-iz').textContent = Iz ? Iz + ' A' : '—';
+  var kf = dosemeKatsayisi('gd'), Iz = slKapasite(mm, faz, al) * kf, akimYaz = function (v) { return tr(v, v % 1 ? 1 : 0) + ' A'; };
+  el('gd-iz').textContent = Iz ? akimYaz(Iz) : '—';
   el('gd-formula').textContent = 'ΔU = ' + (faz === 'tri' ? '√3' : '2') + ' × I × L × cosφ ÷ (S × k)';
   if (!iOk || !lOk) {
     el('gd-pct').textContent = el('gd-volt').textContent = '—';
     st.dataset.durum = 'bos'; st.textContent = 'Doğrulanamadı. Akım ve uzunluk için sıfırdan büyük değer girin.';
     return;
   }
-  var yuzde = function (s) { return slDusum(I, L, s, faz, k, pf) / SL.U[faz] * 100; }, dp = yuzde(mm), sicak = dp * SL.isinma, sinirYaz = '%' + tr(sinir, sinir % 1 ? 1 : 0);
+  var yuzde = function (s) { return slDusum(I, L, s, faz, k, pf) / SL.U[faz] * 100; }, dp = yuzde(mm);
+  var xPay = slReaktansDusumu(I, L, faz, pf) / SL.U[faz] * 100, karar = function (s) { return yuzde(s) * SL.isinma + xPay; }, sicak = karar(mm), sinirYaz = '%' + tr(sinir, sinir % 1 ? 1 : 0);
   el('gd-pct').textContent = '%' + tr(dp, 2); el('gd-volt').textContent = tr(slDusum(I, L, mm, faz, k, pf), 2) + ' V';
   var sorun = [];
   if (!Iz) sorun.push('Alüminyumda 16 mm² altı kullanılmaz.');
-  else if (I > Iz) sorun.push('Kablo bu akımı taşımaz, sınırı ' + Iz + ' A.');
+  else if (I > Iz) sorun.push('Kablo bu akımı taşımaz, sınırı ' + akimYaz(Iz) + '.');
   if (dp > sinir) sorun.push('Gerilim düşümü ' + sinirYaz + ' sınırını aşıyor.');
   if (!sorun.length && sicak <= sinir) { st.dataset.durum = 'uygun'; st.textContent = '✓ Bu hat için uygun. Kablo ısındığında da gerilim düşümü yaklaşık %' + tr(sicak, 2) + ', ' + sinirYaz + ' sınırının içinde.'; return; }
-  var uygun = SL.kesit.find(function (s) { return slKapasite(s, faz, al) >= I && yuzde(s) * SL.isinma <= sinir; });   // öneri sıcak kabloda da sınırda kalır
+  var uygun = SL.kesit.find(function (s) { return slKapasite(s, faz, al) * kf >= I && karar(s) <= sinir; });   // öneri sıcak kabloda da sınırda kalır
   if (!sorun.length) {
     st.dataset.durum = 'kosullu';
     st.textContent = 'Koşullu uygun. Soğuk kabloda sınırın içinde, tam yükte ısınınca düşüm yaklaşık %' + tr(sicak, 2) + ' olur ve ' + sinirYaz + ' sınırını aşar.' + (uygun ? ' Güvenli tarafta kalmak için ' + mmYaz(uygun) + ' seçin.' : ' Hat projede ayrıca hesaplanır.');
@@ -132,12 +144,13 @@ document.addEventListener('DOMContentLoaded', function () {
       calcMCB();
     });
   });
-  ['mcb-power', 'mcb-unit', 'mcb-yuk', 'mcb-yer', 'mcb-pf'].forEach(function (id) { el(id).addEventListener('input', calcMCB); });
-  ['gd-devre', 'gd-faz', 'gd-I', 'gd-L', 'gd-S', 'gd-mat', 'gd-pf'].forEach(function (id) { el(id).addEventListener('input', calcGD); });
+  ['mcb-power', 'mcb-unit', 'mcb-yuk', 'mcb-yer', 'mcb-pf', 'mcb-isi', 'mcb-grup'].forEach(function (id) { el(id).addEventListener('input', calcMCB); });
+  ['gd-devre', 'gd-faz', 'gd-I', 'gd-L', 'gd-S', 'gd-mat', 'gd-pf', 'gd-isi', 'gd-grup'].forEach(function (id) { el(id).addEventListener('input', calcGD); });
   el('mcb-aktar').addEventListener('click', function () {
     if (!slSon) return;
     el('gd-I').value = Math.round(slSon.I * 10) / 10; el('gd-S').value = slSon.mm; el('gd-faz').value = slFaz;
-    el('gd-pf').value = slSon.pf; el('gd-mat').value = '56'; el('gd-devre').value = slSon.motor ? '3' : '1.5';
+    el('gd-pf').value = slSon.pf; el('gd-mat').value = '56'; el('gd-devre').value = slSon.devre;
+    el('gd-isi').value = el('mcb-isi').value; el('gd-grup').value = el('mcb-grup').value;
     calcGD(); sekmeAc('tesisat'); el('gd-L').focus();
   });
   var kullanim = { 1.5: 'Aydınlatma', 2.5: 'Priz devreleri', 4: 'Fırın, klima, kombi', 6: 'Klima, ana hat', 10: 'Ana hat, motor', 16: 'Ana hat', 25: 'Kolon', 35: 'Kolon', 50: 'Kolon' };
