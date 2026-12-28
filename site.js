@@ -3,10 +3,11 @@ const base='./';
 const arrow=(dir='up')=>'<svg class="arrow '+dir+'" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>';
 const logo='<a class="wordmark" aria-label="Bircan Elektrik Mühendislik" href="#Bolge"><svg aria-hidden="true" viewBox="0 0 254 63" fill="currentColor"><path fill-rule="evenodd" d="M1 7H28Q42 7 37 20L34 23Q44 26 38 36Q36 40 26 40H1ZM12 14v6h12q7-3 0-6ZM12 27v6h14q7-3 0-6ZM45 7h11v33H45zM45 1h11v4H45ZM63 7h27q16 0 10 17l-6 5 10 11H90L81 30h-7v10H63ZM74 15v8h12q8-4 0-8ZM144 8l-2 9q-24-6-24 7t24 6l3 9q-38 8-38-15t37-16ZM147 40L164 7h14l17 33h-13l-3-6h-17l-3 6ZM166 26h10l-5-11ZM198 7h11l18 18V7h11v33h-11l-18-18v18h-11Z"/><text x="0" y="61" textLength="253" lengthAdjust="spacing" font-size="14" font-weight="750">ELEKTRİK MÜHENDİSLİK</text></svg></a>';
 const localPage=path=>path+(location.protocol==='file:'?'index.html':'');
-const url=id=>id==='F1'?localPage('./sulama/'):id.startsWith('/#')?id.slice(1):id.startsWith('/')?localPage(base+id.slice(1)):'#'+id;
+const servicePaths={A:'/elektrik-tesisati/',A5:'/arac-sarj-altyapisi/',C:'/elektrik-panosu/',C3:'/kompanzasyon/',D:'/ariza-ve-olcum/',F:'/tarimsal-sulama/',G:'/kamera-ve-guvenlik/',H:'/elektrik-projesi/'};
+const url=id=>location.protocol!=='file:'&&Object.hasOwn(servicePaths,id)?servicePaths[id]:id==='F1'?localPage('./sulama/'):id.startsWith('/#')?id.slice(1):id.startsWith('/')?localPage(base+id.slice(1)):'#'+id;
 const a=(id,t=pages[id]?.title,d='up')=>'<a href="'+url(id)+'">'+t+(d?arrow(d):'')+'</a>';
 const btn=(t,k='request',cls='cta',d='up')=>'<button class="'+cls+'" data-action="'+k+'">'+t+(d?arrow(d):'')+'</button>';
-const back=(id,t)=>'<a class="back" href="#'+id+'">'+arrow('left')+t+'</a>';
+const back=(id,t)=>'<a class="back" href="'+url(id)+'">'+arrow('left')+t+'</a>';
 const photo=(n,m=false)=>'<picture>'+(m?'<source media="(max-aspect-ratio: 1/1)" srcset="img/'+n+'m.webp">':'')+'<img fetchpriority="high" alt="" src="img/'+n+'.webp"></picture>';
 const services=btn('Hizmetler','all','',false), tools=a('rehber','Teknik rehber',false);
 function head(n){
@@ -69,7 +70,7 @@ function initHouse(){
   line.setAttribute('d','M'+x+' '+y+'L'+elbow+' '+level+'H'+end);
  };
  function set(i){
-  selected=points[links[i].hash.slice(1)];
+  selected=points[entry[1][5][i]?.[0] || links[i].hash.slice(1)];
   links.forEach((el,j)=>el.classList.toggle('selected',i===j));
   l.href=i===2?url('/aydinlatma/'):links[i].href;l.innerHTML=names[i]+' '+arrow();scene.alignHouse();
  }
@@ -215,7 +216,7 @@ function mark(e,tokens){
 function setupDirectory(root){
  setupGroups(root);
  const field=root.querySelector('input'),results=root.querySelector('.matches'),list=root.querySelector('.browse');
- root.querySelectorAll('a[href="#'+current+'"]').forEach(link=>link.setAttribute('aria-current','page'));
+ root.querySelectorAll('a[href="'+url(current)+'"]').forEach(link=>link.setAttribute('aria-current','page'));
  field.oninput=()=>{
   const q=fold(field.value);
   results.hidden=!q;list.hidden=!!q;
@@ -261,6 +262,7 @@ let current;
 function render(){
  // D01: bozuk kodlanmış adres (ör. /#%) sahneyi bozmadan ana sayfaya düşer
  let raw;try{raw=decodeURIComponent(location.hash.slice(1))}catch(e){raw='';history.replaceState(null,'',location.pathname+location.search)}
+ if(!raw && main.dataset.service)raw=main.dataset.service;
  const key=raw.toLowerCase();
  main.firstElementChild?.valley?.destroy();
  motion?.abort();
@@ -282,7 +284,7 @@ function render(){
  }
  if(key.startsWith('proje-')){showPage('referanslar');startMotion();return}
  if(key==='yorumlar'||Object.hasOwn(morePages,key)){showPage(key);startMotion();return}
- document.title=(id==='Bolge'?'Yahyalı':pages[id].title)+' · Bircan Elektrik Mühendislik';
+ if(main.dataset.service!==id)document.title=(id==='Bolge'?'Yahyalı':pages[id].title)+' · Bircan Elektrik Mühendislik';
  main.innerHTML='<div class="scene" data-id="'+id+'">'+({3:home,4:homeScene,40:farm}[n]||(()=>screenFor(n,id)))()+'</div>'+details(id);
  bindHeader();if(n!==3)orient(id);
  if(n===3)initHome();if(n===4)initHouse();

@@ -125,7 +125,7 @@ function evTour(){
  [null,'Koruma panosu','Şarj noktasının korumasını cihazın özelliklerine, bina panosuna ve aynı anda çalışan yüklere göre belirleriz.','v5-charge-pano',null,fields],
  ['H1','Besleme hattı','Pano ile park yeri arasındaki mesafe, geçişler ve montaj yüzeyi kablo güzergâhını ve uygulama maliyetini etkiler.','charge:2'],
  ...isSatiri('A5'),
- ...isSatiri('A5','Sayaç Panoları','saha-sayac-panosu','Şarj hattını daire sayacından almak','Fotoğrafta dairenin sayaç panosu görülüyor. Araç şarj hattını bu sayaçtan besledik, ayrı bir sayaç kullanmadık. Şarjda harcanan elektrik dairenin kendi faturasına yansıyor.'),
+ ...isSatiri('A5','Sayaç Panoları','saha-sayac-panosu','Şarj hattını daire sayacından almak','Fotoğrafta dairenin sayaç panosu görülüyor. Araç şarj hattını bu sayaçtan besledik, ayrı bir sayaç kullanmadık. Şarjda harcanan elektrik dairenin kendi faturasına yansıyor. Bu çözüm her binada uygulanamaz. Abonelik gücünü, mevcut hattı ve ortak alandan geçişi yerinde inceler, gereken izinleri kurulumdan önce netleştiririz.'),
  [null,'Montaj kapsamı','Park yerinizin konumunu ve nasıl kullanacağınızı yazın. Cihazın ve seçeneklerin uyumu, sahayı gördükten sonra netleşir.','charge:3',null,fields]
  ],'Araç şarj altyapısı')
 }

@@ -2640,7 +2640,8 @@ function mlzHesapla(){
   html+='@@B|0|@@';
   html+='<div class="mlz-uyari">🖼️ <strong>Çerçeveler:</strong> Montaj için gerekli tekli, ikili, üçlü ve dörtlü çerçeveler son aşamada priz/anahtar yerleşimine göre listeye eklenecektir.</div>';
   html+='<div class="mlz-uyari">⚠️ <strong>Bu malzeme listesi tahminidir</strong> ve genel mühendislik katsayılarına dayanır. Kesin malzeme listesi için sahada keşif gereklidir.<br>📞 Detaylı planlama: <a href="tel:+905340140949">0534 014 09 49</a></div>';
-  html+='<div class="mlz-yasal"><strong>⚖️ Yasal Bilgilendirme</strong><br>Bu hesaplama aracı, Enerji ve Tabii Kaynaklar Bakanlığı\'nın Elektrik İç Tesisleri Yönetmeliği ve KCETAŞ bölgesel kabul kriterleri esas alınarak hazırlanmıştır. Araç yalnızca bilgilendirme amaçlıdır; kesin proje ve uygulama için yetkili elektrik mühendisi onayı gereklidir. Hesaplama sonuçlarının kullanımından doğabilecek her türlü sorumluluk kullanıcıya aittir. <strong>Bircan Elektrik Mühendislik</strong> bu aracın çıktılarına dayalı olarak gerçekleştirilen uygulamalardan hukuki sorumluluk kabul etmez.</div>';
+  html+='<div class="mlz-uyari"><strong>Sonuç ön hesaptır.</strong> Elektrik tesisatında çalışmak hayati tehlike taşır. Bağlantı ve değişiklikleri yetkili kişilere yaptırın.</div>';
+  html+='<div class="mlz-yasal"><strong>Yasal bilgilendirme</strong><br>Bu araç, Elektrik İç Tesisleri Yönetmeliği ve KCETAŞ kabul kriterleri dikkate alınarak hazırlanmış bir ön hesaptır. Sonuçlar girdiğiniz bilgilere ve genel katsayılara dayanır, proje veya uygulama talimatı yerine geçmez. Malzeme almadan ve uygulamaya başlamadan önce yetkili bir elektrik mühendisinin yerinde kontrolü gerekir. Kanundan doğan sorumluluklar saklıdır.</div>';
 
   // WhatsApp mesajı — girdi + çıktı
   var waMsg='🏗️ *Malzeme Planlama — Detaylı Liste*\n';
