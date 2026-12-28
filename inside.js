@@ -11,7 +11,7 @@ function enrich(id){
  if(item){
   const existing=pages[id].links.map(k=>fold(pages[k].title))
   const features=item.features.filter(t=>!existing.includes(fold(t))&&!/Ticari GES/.test(t));
-  content='<details><summary>Hizmet kapsamı</summary><p>'+(id==='E'?'Sulama pompasını güneş enerjisiyle çalıştıran sistemlerin kurulumu ve entegrasyonu.':esc(item.full))+'</p><ul>'+features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(item.note?'<h3>'+esc(item.noteTitle)+'</h3><p>'+esc(item.note)+'</p>':'')+('ABCEFG'.includes(id)?'<h3>Garanti</h3><p>Yaptığımız iş garantilidir. Garanti belgesi talebinizi, işe başlamadan önce fiyat teklifi aşamasında lütfen bize iletin.</p>':'')+'</details>'
+  content='<details><summary>Hizmet kapsamı</summary><p>'+(id==='E'?'Sulama pompasını güneş enerjisiyle çalıştıran sistemlerin kurulumu ve entegrasyonu.':esc(item.full))+'</p><ul>'+features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(item.note?'<h3>'+esc(item.noteTitle)+'</h3><p>'+esc(item.note)+'</p>':'')+('ABCEFG'.includes(id)?'<h3>Garanti</h3><p>İşinize özel garanti belgesi istiyorsanız fiyat teklifi aşamasında bize iletin. Belgede kapsamı, süreyi ve geçerli olduğu koşulları yazarız. Belge istememiş olmanız kanundan doğan haklarınızı ortadan kaldırmaz.</p>':'')+'</details>'
  }
  if(id==='H'){
   const [intro,...points]=sourceText.maliyet[2].split(' ↓ ');

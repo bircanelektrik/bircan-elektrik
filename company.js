@@ -7,7 +7,7 @@
   ['Bakım','Yeni bir makine eklendiğinde ne olacak?','Genişleme planınızı baştan konuşuyoruz. Panoda yedek alan bırakmayı, bağlantılara erişimi ve devre etiketlerini buna göre planlıyoruz.']
  ];
  const warranty=[
-  ['Garanti belgesini ne zaman talep etmeliyim?','Garanti belgesi talebinizi, işe başlamadan önce fiyat teklifi aşamasında lütfen bize iletin. İşinize özel hazırladığımız belgede garanti kapsamını, süresini ve geçerli olduğu koşulları belirtiyoruz.'],
+  ['Garanti belgesini ne zaman talep etmeliyim?','İşinize özel garanti belgesi istiyorsanız fiyat teklifi aşamasında bize iletin. Belgede kapsamı, süreyi ve geçerli olduğu koşulları yazarız. Belge istememiş olmanız kanundan doğan haklarınızı ortadan kaldırmaz.'],
   ['Bir sorun yaşarsam ne yapmalıyım?','Bizi arayın veya WhatsApp üzerinden ulaşın. Yapılan işi, konumu ve sorunu ne zaman fark ettiğinizi paylaşmanız ilk değerlendirme için yeterli.'],
   ['Sorun kapsam dışında kalırsa ne olur?','Hangi koşulun neden geçerli olmadığını açıklıyor, değerlendirmemizi sahadaki bulgularla veya bir raporla paylaşıyoruz.']
  ];
@@ -33,7 +33,7 @@
    <nav class="co-links" aria-label="Çalışma biçimimiz">${['ilkeler','surec','rehber'].map(link).join('')}</nav>
    <div class="co-next">${link('garanti')}<a href="/gizlilik/">Gizlilik ve KVKK <span aria-hidden="true">→</span></a></div>`;
   if(key==='garanti')body=`
-   <p class="co-lead">Yaptığımız işler garantilidir. Süre ve kapsam, uygulamaya, kullanılan malzemeye ve çalışma koşullarına göre değişir.</p>
+   <p class="co-lead">Yaptığımız işler garantilidir. İş garantisinin süresini ve kapsamını, yapılacak uygulamaya göre fiyat teklifinde yazılı olarak belirtiriz. Bu garanti, tüketici olarak kanundan doğan haklarınıza ek olarak verilir ve onları sınırlamaz.</p>
    <div class="co-answers">${list(warranty)}</div>
    <div class="co-next"><a href="tel:+905340140949">Bizi arayın ↗</a><a href="https://wa.me/905340140949">WhatsApp ↗</a></div>`;
   if(key==='ilkeler')body=`
