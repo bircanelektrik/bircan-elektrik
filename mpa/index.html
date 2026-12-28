@@ -551,6 +551,15 @@ function fullListPdf(){
  doc.save('Bircan-Malzeme-Listesi.pdf')
 }
 
+// WhatsApp mesajı bina bilgilerini ve özet kutusundaki kablo metrajlarını taşır; tam liste PDF'te kalır
+function ozetMesaji(kutu){
+ const d=window._mlzPdfData,sayi=n=>(n/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})
+ const bina=d&&[({apartman:'Apartman',villa:'Villa',mustakil:'Müstakil ev'})[d.S.binaTip],d.S.katSay+' kat',d.isBina?d.topDaire+' daire':'',d.tA+' × '+d.tB+' m'].filter(Boolean).join(', ')
+ return ['Merhaba, malzeme listem için teklif almak istiyorum.','',bina&&'Bina: '+bina,
+  d&&'Kurulu güç '+sayi(d.topKuruluGuc)+' kW, eş zamanlı güç '+sayi(d.topEszGuc)+' kW, '+(d.trifaze?'trifaze':'monofaze')+', ana şalter '+d.tms+' A',
+  ...all('.mlz-ozet-item',kutu).filter(e=>/\(m\)/.test(q('.mlz-ozet-lbl',e).textContent)).map(e=>'• '+q('.mlz-ozet-lbl',e).textContent.replace('(m)','').trim()+': '+q('.mlz-ozet-val',e).textContent.trim()+' m'),
+  '','Miktarlar sitedeki araçla tahmin edildi.'].filter(x=>x||x==='').join('\n')
+}
 function enhance(){
  const summary=q('.mlz-ozet-kutu',res)
  if(!summary||summary.dataset.ready)return
@@ -558,8 +567,8 @@ function enhance(){
  const bar=node('div','bar'),pdf=q('.mlz-teklif-btn',res)
  bar.append(node('h2','','Malzeme listesi'));if(pdf){pdf.textContent='Tam listeyi indir (PDF)';pdf.removeAttribute('onclick');pdf.onclick=fullListPdf
  const actions=node('div','listActions'),wa=node('a','','WhatsApp ↗')
- wa.href='https://wa.me/905340140949?text='+encodeURIComponent('Merhaba, malzeme listem için teklif almak istiyorum. PDF dosyasını ayrıca ekleyeceğim.')
- wa.target='_blank';wa.rel='noopener';wa.title='İndirdiğiniz PDF dosyasını sohbete ayrıca ekleyin'
+ wa.href='https://wa.me/905340140949?text='+encodeURIComponent(ozetMesaji(summary))
+ wa.target='_blank';wa.rel='noopener';wa.title='Bina bilgileri ve ana sonuçlar mesaja yazılır. Tam liste için PDF dosyasını sohbete ekleyebilirsiniz.'
  actions.append(pdf,wa);bar.append(actions)}
  summary.before(bar)
  const more=node('details',''),cap=node('summary','','Kablo metrajları')

@@ -200,7 +200,24 @@ function calcLumen() {
   document.documentElement.style.setProperty('--table-zoom', 1 + 0.35 * closeUp ** 1.35);
 }
 
+// Hesap yapıldıysa WhatsApp bağlantısı oda bilgilerini ve sonucu taşır; yapılmadıysa genel mesaj kalır
+function hesapMesaji() {
+  const y = id => lm(id).textContent.trim(), d = id => lm(id).value.replace('.', ','), secili = id => lm(id).selectedOptions[0].text;
+  if (y('result') === '—') return '';
+  const enBoy = lm('en').value !== '' && lm('boy').value !== '';
+  return ['Merhaba, sitenizde aydınlatma hesabı yaptım. Bilgi almak istiyorum.', '',
+    'Oda: ' + (enBoy ? d('en') + ' × ' + d('boy') + ' m, ' : '') + d('area') + ' m², tavan ' + d('tavan-h') + ' m',
+    'Yüzeyler: tavan ' + secili('r-tavan') + ', duvar ' + secili('r-duvar') + ', zemin ' + secili('r-zemin') + ', eşya ' + secili('r-mobilya'),
+    'Hedef: ' + d('lux') + ' lüks', 'Gereken ışık: ' + y('result') + ' lümen (' + y('pay') + ')',
+    'Seçtiğim avize: ' + y('avize-deger'), 'Seçtiğim spot: ' + y('spot-deger'),
+    'Ortalama: ' + y('elde') + ' lüks, ' + y('durum'), 'Işık rengi: ' + document.getElementById('kv-val').textContent].join('\n');
+}
+
 function initLumen() {
+  const wa = document.querySelector('footer a[href*="wa.me"]'), genel = wa.href;
+  let hesapladi = false;
+  ['input', 'change', 'click'].forEach(t => document.querySelector('main').addEventListener(t, e => { if (e.target.closest('input,select,button')) hesapladi = true; }));
+  wa.addEventListener('click', () => { const m = hesapladi && hesapMesaji(); wa.href = m ? 'https://wa.me/905340140949?text=' + encodeURIComponent(m) : genel; });
   ['lux', 'en', 'boy', 'tavan-h', 'duzlem', 'uf', 'spot'].forEach(id => lm(id).addEventListener('input', calcLumen));
   ['eff', 'r-tavan', 'r-duvar', 'r-zemin', 'r-mobilya', 'mf'].forEach(id => lm(id).addEventListener('change', calcLumen));
   lm('area').addEventListener('input', () => { lm('en').value = lm('boy').value = ''; calcLumen(); });

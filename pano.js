@@ -17,12 +17,13 @@ const Pano=(()=>{
  // ---- durum: cevaplar oturum boyunca saklanır, dosyalar yalnız bellekte tutulur ----
  const bos=()=>({adim:0,v:{},no:'',metin:null,oto:''});
  let kind=2,durum=turler.map(bos),kisi={},dosyalar=turler.map(()=>({})),kutu=null,okuma=0,gonderiliyor=false;
- // Sayfayı yenilemek formu temizler. Telefon belleği için sekmeyi kapatıp geri yüklediyse cevaplar korunur.
- try{if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&!document.wasDiscarded)sessionStorage.removeItem('bircan-pano-v2')}catch(e){}
- try{const k=JSON.parse(sessionStorage.getItem('bircan-pano-v2'));if(k?.durum?.length===turler.length){durum=k.durum;kisi=k.kisi||{};
+ // Yenilemede cevaplar korunur, sekme kapanınca silinir. Dosyalar saklanamaz, eksik kalan alanlar "kayip" ile hatırlatılır.
+ let kayip=turler.map(()=>[]);
+ try{const k=JSON.parse(sessionStorage.getItem('bircan-pano-v2'));if(k?.durum?.length===turler.length){durum=k.durum;kisi=k.kisi||{};if(k.kayip?.length===turler.length)kayip=k.kayip;
   // sayfa yenilendiyse dosyalar yoktur; okunan fatura kartları kalır, dosya bağı silinir
   durum.forEach(d=>(d.v.fat||[]).forEach(f=>{f.dosya=null}))}}catch(e){}
- const sakla=()=>{try{sessionStorage.setItem('bircan-pano-v2',JSON.stringify({durum:durum.map(d=>d.bitti?bos():d),kisi}))}catch(e){}};
+ const turKayip=i=>kayip[i].filter(s=>!dosyalar[i][s]?.length);
+ const sakla=()=>{try{sessionStorage.setItem('bircan-pano-v2',JSON.stringify({durum:durum.map(d=>d.bitti?bos():d),kisi,kayip:durum.map((d,i)=>d.bitti?[]:turKayip(i).concat(Object.keys(dosyalar[i]).filter(s=>dosyalar[i][s].length)))}))}catch(e){}};
  const D=()=>durum[kind],V=()=>D().v,F=slot=>dosyalar[kind][slot]||(dosyalar[kind][slot]=[]),tumDosyalar=()=>Object.values(dosyalar[kind]).flat();
  // ---- form parçaları ----
  let sira=0;
@@ -52,6 +53,7 @@ const Pano=(()=>{
   const kabul=tipler[tur].map(x=>'.'+x).join(','),liste=F(slot);
   return '<div class="pn-upload" data-slot="'+slot+'" data-tur="'+tur+'"><b>'+etiket+'</b>'+(aciklama?'<small>'+aciklama+'</small>':'')+
    '<div class="pn-files">'+liste.map(d=>'<figure>'+(d.url?'<img src="'+d.url+'" alt="">':'<em>'+esc(uzanti(d.file.name).toUpperCase())+'</em>')+'<figcaption>'+esc(d.file.name)+'<small>'+boyut(d.file.size)+'</small></figcaption><label class="pn-link">Değiştir<input type="file" data-degistir="'+d.id+'" accept="'+kabul+'"></label><button type="button" class="pn-link" data-sil="'+d.id+'" aria-label="'+esc(d.file.name)+' dosyasını sil">Sil</button></figure>').join('')+'</div>'+
+   (!liste.length&&kayip[kind].includes(slot)?'<p class="pn-read warn">Sayfa yenilendiği için dosya kaldırıldı. Lütfen yeniden ekleyin.</p>':'')+
    '<div class="pn-pick"><label class="pn-btn">'+(liste.length?'Bir dosya daha ekle':'Dosya seç')+'<input type="file" multiple data-ekle accept="'+kabul+'"></label><label class="pn-btn pn-cam">Fotoğraf çek<input type="file" data-ekle accept="image/*" capture="environment"></label></div><p class="pn-err" role="alert"></p></div>'
  }
  const boyut=b=>b<MB?Math.max(1,Math.round(b/1024))+' KB':tr(b/MB,1)+' MB';
@@ -390,9 +392,10 @@ const Pano=(()=>{
   const paylas=n&&navigator.canShare?.({files:tumDosyalar().map(x=>x.file)});
   return (evHizli()?evUyari(V())+evTablo(true):'')+'<div class="pn-field"><label for="pn-metin">Talep metni. İsterseniz düzenleyin.</label><textarea id="pn-metin" rows="14" maxlength="3000">'+esc(d.metin)+'</textarea></div>'+
    (degisti?'<p class="pn-read warn">Cevaplarınız değişti, metin eski hâliyle duruyor. <button type="button" class="pn-link" data-is="yenile">Metni yenile</button></p>':tasindi?'<p class="pn-read" role="status">Metin yeni cevaplarınıza göre güncellendi, eklediğiniz satırlar korundu.</p>':'')+
+   (turKayip(kind).length?'<p class="pn-read warn">Sayfa yenilendiği için eklediğiniz bazı dosyalar kaldırıldı. Göndermeden önce ilgili adımda yeniden ekleyin.</p>':'')+
    (n?'<div class="pn-check"><b>'+n+' dosya eklediniz</b><p>'+(PANO_API?'Dosyalar talebinizle birlikte gönderilir.':'WhatsApp bağlantısı dosyaları kendiliğinden taşıyamaz. Mesajı gönderdikten sonra dosyaları aynı sohbete ekleyin. Talep numaranız: <strong>'+talepNo()+'</strong>')+'</p>'+(!PANO_API&&paylas?'<button type="button" class="pn-btn" data-is="paylas">Metni dosyalarla birlikte paylaş</button><p>Açılan ekranda WhatsApp’ı ve Bircan Elektrik sohbetini (0534 014 09 49) seçin.</p>':'')+'</div>':'')+
-   '<div class="pn-send"><button type="button" class="cta" data-is="gonder">'+turler[kind].gonder+(PANO_API?'':' '+arrow())+'</button></div><details class="pn-diger"><summary>Diğer gönderme seçenekleri</summary><div class="pn-send">'+(PANO_API?'<button type="button" class="pn-btn" data-is="whatsapp">WhatsApp üzerinden ilet</button>':'')+'<button type="button" class="pn-btn" data-is="posta">E-posta ile ilet</button><button type="button" class="pn-btn" data-is="kopya">Metni kopyala</button>'+(kind===5?'<button type="button" class="pn-btn" data-is="yazdir">Yazdır veya PDF kaydet</button>':'')+'</div></details>'+(kind===5?not('Teklif istemeniz satın alma veya ödeme zorunluluğu doğurmaz.'):'')+
-   '<p class="pn-status pn-gonderim" role="status">'+(PANO_API?'Talebiniz bize kaydedilir, ardından WhatsApp açılır.':'Düğme WhatsApp’ı açar. Mesajı orada siz gönderirsiniz.')+'</p>'
+   '<div class="pn-send"><button type="button" class="cta" data-is="gonder">'+turler[kind].gonder+(PANO_API?'':' '+arrow())+'</button></div><details class="pn-diger"><summary>Diğer gönderme seçenekleri</summary><div class="pn-send">'+(PANO_API?'<button type="button" class="pn-btn" data-is="whatsapp">WhatsApp üzerinden ilet</button>'+(paylas?'<button type="button" class="pn-btn" data-is="paylas">Metni dosyalarla birlikte paylaş</button>':''):'')+'<button type="button" class="pn-btn" data-is="posta">E-posta ile ilet</button><button type="button" class="pn-btn" data-is="kopya">Metni kopyala</button>'+(kind===5?'<button type="button" class="pn-btn" data-is="yazdir">Yazdır veya PDF kaydet</button>':'')+'</div>'+(PANO_API&&n?not('WhatsApp ve e-posta seçenekleri dosyalarınızı kendiliğinden taşımaz. Dosyaları sohbete veya e-postaya siz eklersiniz.'):'')+'</details>'+(kind===5?not('Teklif istemeniz satın alma veya ödeme zorunluluğu doğurmaz.'):'')+
+   '<p class="pn-status pn-gonderim" role="status">'+(PANO_API?'Talebiniz'+(n?' ve dosyalarınız':'')+' bize kaydedilir, ardından WhatsApp açılır.':'Düğme WhatsApp’ı açar. Mesajı orada siz gönderirsiniz.')+'</p>'
  }
  // ---- çizim ----
  function section(id){
@@ -404,7 +407,7 @@ const Pano=(()=>{
  function ciz(odak){
   if(!kutu?.isConnected)return;
   const d=D(),l=adimlar();d.adim=Math.max(0,Math.min(d.adim,l.length-1));
-  const a=l[d.adim],host=kutu.querySelector('.pn-form'),t=turler[kind],toplam=secilmedi()?0:l.length;
+  const a=l[d.adim],icerik=a.html(),host=kutu.querySelector('.pn-form'),t=turler[kind],toplam=secilmedi()?0:l.length;
   const img=kutu.querySelector('.plan-visual img'),src='img/'+t.foto+'.webp';
   if(img.getAttribute('src')!==src)img.src=src;
   const cizimli=evHizli()&&d.adim>0,gorsel=kutu.querySelector('.plan-visual');gorsel.classList.toggle('ciz',cizimli);let c=gorsel.querySelector('.pn-draw');if(cizimli){if(!c){c=document.createElement('div');c.className='pn-draw';gorsel.append(c)}c.innerHTML=evCizim()}else c?.remove();
@@ -412,14 +415,14 @@ const Pano=(()=>{
   kutu.querySelectorAll('.pn-types button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tur===kind)));
   // yeniden çizimde yazılan alan ve seçim odağı korunur
   const ak=document.activeElement,iz=host.contains(ak)&&(ak.dataset.k?'[data-k="'+CSS.escape(ak.dataset.k)+'"]'+(/radio|checkbox/.test(ak.type)?'[value="'+CSS.escape(ak.value)+'"]':''):ak.dataset.is?'[data-is="'+ak.dataset.is+'"]':'');
-  host.innerHTML='<div class="pn-progress"><span>Adım '+(d.adim+1)+(toplam?' / '+toplam:'')+'</span>'+(toplam?'<progress max="'+toplam+'" value="'+(d.adim+1)+'" aria-label="İlerleme"></progress>':'')+(d.adim?'<button type="button" class="pn-link" data-is="bastan">Baştan başla</button>':'')+'</div><h3 tabindex="-1">'+a.baslik+'</h3>'+a.html()+(evHizli()&&!a.son&&d.adim?'<button type="button" class="pn-btn pn-sticky" data-is="ozet">Pano özetim</button>':'')+'<p class="pn-err pn-step-err" role="alert"></p><div class="pn-nav">'+(d.adim?'<button type="button" class="pn-btn" data-is="geri">Geri</button>':'')+(a.son?'':'<button type="button" class="cta" data-is="ileri">'+(d.donus?'Özete dön':a.ileri||'Devam')+'</button>')+'</div>';
+  host.innerHTML='<div class="pn-progress"><span>Adım '+(d.adim+1)+(toplam?' / '+toplam:'')+'</span>'+(toplam?'<progress max="'+toplam+'" value="'+(d.adim+1)+'" aria-label="İlerleme"></progress>':'')+(d.adim?'<button type="button" class="pn-link" data-is="bastan">Baştan başla</button>':'')+'</div><h3 tabindex="-1">'+a.baslik+'</h3>'+icerik+(icerik.includes('class="pn-upload"')?not('Fotoğraf ve belgelerde ad, adres, abone veya kimlik numarası gibi gerekmeyen bilgileri kapatabilirsiniz. Başka kişilerin bilgilerini eklemeyin.'):'')+(evHizli()&&!a.son&&d.adim?'<button type="button" class="pn-btn pn-sticky" data-is="ozet">Pano özetim</button>':'')+'<p class="pn-err pn-step-err" role="alert"></p><div class="pn-nav">'+(d.adim?'<button type="button" class="pn-btn" data-is="geri">Geri</button>':'')+(a.son?'':'<button type="button" class="cta" data-is="ileri">'+(d.donus?'Özete dön':a.ileri||'Devam')+'</button>')+'</div>';
   sakla();
   if(odak){host.querySelector('h3').focus({preventScroll:true});const y=kutu.querySelector('.plan-body');const top=y.getBoundingClientRect().top;if(top<0||top>innerHeight*.5)y.scrollIntoView({behavior:azalt()?'instant':'smooth'})}
   else if(iz){const y=host.querySelector(iz);y?.focus({preventScroll:true});if(y?.type==='text')y.setSelectionRange(y.value.length,y.value.length)}
  }
  const azalt=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  function choose(i){kind=i;if(D().bitti)sifirla();ciz()}
- function sifirla(){Object.values(dosyalar[kind]).flat().forEach(d=>{if(d.url)URL.revokeObjectURL(d.url)});dosyalar[kind]={};durum[kind]=bos();sakla()}
+ function sifirla(){Object.values(dosyalar[kind]).flat().forEach(d=>{if(d.url)URL.revokeObjectURL(d.url)});dosyalar[kind]={};kayip[kind]=[];durum[kind]=bos();sakla()}
  function git(adim){D().bitti=false;D().adim=adim;ciz(true)}
  // ---- dosya ve fatura okuma ----
  function dosyaEkle(slot,tur,secilen,yerine){
@@ -431,7 +434,7 @@ const Pano=(()=>{
    if(!yerine&&tumDosyalar().length>=12){hatalar.push('En fazla 12 dosya eklenebilir.');break}
    const d={id:'d'+(++sira)+Date.now(),file:f,url:/^(jpe?g|png|webp)$/.test(uzanti(f.name))?URL.createObjectURL(f):''};
    if(yerine){const i=l.findIndex(x=>x.id===yerine);if(i>=0){birak(l[i]);l[i]=d}}else l.push(d);
-   yeni.push(d)
+   kayip[kind]=kayip[kind].filter(x=>x!==slot);yeni.push(d)
   }
   ciz();
   if(hatalar.length){const e=kutu.querySelector('[data-slot="'+slot+'"] .pn-err');if(e)e.textContent=hatalar.join(' ')}
@@ -495,7 +498,7 @@ const Pano=(()=>{
  const metin=()=>D().metin.trim();
  function whatsapp(){
   window.bircanContact?.('quote_whatsapp');window.open('https://wa.me/'+TEL+'?text='+encodeURIComponent(metin()),'_blank','noopener');
-  durumYaz('WhatsApp yeni sekmede açıldı. Talebiniz, mesajı gönderdiğinizde bize ulaşır.'+(tumDosyalar().length&&!PANO_API?' Dosyaları da aynı sohbete eklemeyi unutmayın.':'')+' Açılmadıysa <a href="tel:+905340140949">0534 014 09 49</a>.')
+  durumYaz('WhatsApp yeni sekmede açıldı. Talebiniz, mesajı gönderdiğinizde bize ulaşır.'+(tumDosyalar().length?' Dosyalarınız bu yolla gitmez, aynı sohbete siz ekleyin.':'')+' Açılmadıysa <a href="tel:+905340140949">0534 014 09 49</a>.')
  }
  async function sunucuyaGonder(dugme){
   if(gonderiliyor)return;gonderiliyor=true;dugme.disabled=true;
@@ -559,7 +562,7 @@ const Pano=(()=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.is)isler[b.dataset.is](b);
    else if(b.dataset.tur){if(id==='C')main.querySelectorAll('.switch button')[+b.dataset.tur].click();else choose(+b.dataset.tur)}
-   else if(b.dataset.sil){const s=b.closest('[data-slot]').dataset.slot,l=F(s),i=l.findIndex(x=>x.id===b.dataset.sil);if(i>=0){birak(l[i]);l.splice(i,1)}ciz()}
+   else if(b.dataset.sil){const s=b.closest('[data-slot]').dataset.slot,l=F(s),i=l.findIndex(x=>x.id===b.dataset.sil);if(i>=0){birak(l[i]);l.splice(i,1);kayip[kind]=kayip[kind].filter(x=>x!==s)}ciz()}
    else if(b.classList.contains('pn-tip')){const s=b.nextElementSibling;s.hidden=!s.hidden;b.setAttribute('aria-expanded',String(!s.hidden))}
   };
   kutu.oninput=e=>{

@@ -24,7 +24,7 @@ function contactInfo(){
  return '<p>Gazibeyli, Yahya Efendi Sk. No:2/C, Yahyalı/Kayseri</p><a href="mailto:bircannelektrik@gmail.com">bircannelektrik@gmail.com</a><a href="https://maps.app.goo.gl/YwRZJt1DQknako1u6">Yol tarifi ↗</a><a href="https://www.instagram.com/bircanelektrik/">Instagram ↗</a>'+a('hizmet-alani','Yol maliyeti')+a('/hakkimizda/','Hakkımızda')
 }
 function requestForm(id){
- return '<form class="inquiry">'+(id==='Bolge'?'':'<strong>'+esc(nameOf(id))+'</strong>')+'<p>Yahyalı ve yakın çevrede keşif ücretsizdir.</p><label>Ad soyad *<input required name="person" autocomplete="name" maxlength="90"></label><label>Telefon *<input required name="phone" type="tel" autocomplete="tel" maxlength="30"></label><label>E-posta<input name="email" type="email" maxlength="150"></label><label>Konum *<input name="place" required maxlength="120"></label><label>Hizmet *'+sourceText.options.replace('<select','<select name="service" required').replace('Güneş Enerji Sistemleri','Tarımsal güneş enerjisi')+'</label><label>'+(id==='H2'?'Varsa kuyu ve pompa bilgileri':'Ayrıntılar')+'<textarea name="note" maxlength="650"></textarea></label><p>Mesajı WhatsApp’ta inceleyip siz gönderirsiniz.</p><button class="cta">WhatsApp’ta aç ↗</button></form>'
+ return '<form class="inquiry">'+(id==='Bolge'?'':'<strong>'+esc(nameOf(id))+'</strong>')+'<p>Yahyalı ve yakın çevrede keşif ücretsizdir. Yalnız soru soracaksanız adınız, telefonunuz ve sorunuz yeterlidir.</p><label>Ad soyad *<input required name="person" autocomplete="name" maxlength="90"></label><label>Telefon *<input required name="phone" type="tel" autocomplete="tel" maxlength="30"></label><label>E-posta<input name="email" type="email" maxlength="150"></label><label>Konum<input name="place" maxlength="120"></label><label>Hizmet'+sourceText.options.replace('<select','<select name="service"').replace('Güneş Enerji Sistemleri','Tarımsal güneş enerjisi')+'</label><label>'+(id==='H2'?'Varsa kuyu ve pompa bilgileri':'Sorunuz veya ayrıntılar')+'<textarea name="note" maxlength="650"></textarea></label><p>Bilgileriniz sitede kaydedilmez. Mesajı WhatsApp’ta inceleyip siz gönderirsiniz. <a href="/gizlilik/">Gizlilik ve KVKK metni</a></p><button class="cta">WhatsApp’ta aç ↗</button></form>'
 }
 function bindRequest(f,id){
  const scope=typeof Pano==='undefined'?'':Pano.summary();
@@ -36,16 +36,17 @@ function bindRequest(f,id){
  }
  const i='ABCDEFGH'.indexOf(serviceFamily(id));
  f.elements.service.selectedIndex=id==='Konut'?1:!/^[A-H][0-9]?$/.test(id)||i<0?0:i+1; // B01: yalnız gerçek hizmet kimliklerinden ön seçim
+ if(id==='A5')f.elements.service.value='sarj';
  const tel=f.elements.phone;tel.oninput=()=>tel.setCustomValidity('');
  let sonGonderim=0;
  f.onsubmit=e=>{
   e.preventDefault();const v=Object.fromEntries(new FormData(f));
-  if(![v.person,v.phone,v.place].every(t=>t.trim())){alert('Yıldızlı alanları doldurun.');return}
+  if(![v.person,v.phone].every(t=>t.trim())){alert('Yıldızlı alanları doldurun.');return}
   // B02: telefon yalnız rakam, boşluk, + ( ) - . içerebilir ve en az 7 rakam taşımalı
   const t=v.phone.trim();if(!/^[0-9+()\-.\s]+$/.test(t)||t.replace(/\D/g,'').length<7){tel.setCustomValidity('Geçerli bir telefon numarası yazın.');tel.reportValidity();tel.focus();return}
   // B03: çift tıklamada tek çağrı; 1,5 sn sonra yeniden denemeye izin verilir
   const simdi=Date.now();if(simdi-sonGonderim<1500)return;sonGonderim=simdi;
-  const msg=['Yeni teklif talebi',nameOf(id),v.person.trim(),v.phone.trim(),v.email,v.place.trim(),f.elements.service.selectedOptions[0].text,scope,v.note,'bircanelektrik.com.tr'].filter(Boolean).join('\n');
+  const msg=['Yeni teklif talebi',nameOf(id),v.person.trim(),v.phone.trim(),v.email,v.place.trim(),v.service&&f.elements.service.selectedOptions[0].text,scope,v.note,'bircanelektrik.com.tr'].filter(Boolean).join('\n');
   window.bircanContact?.('quote_whatsapp'); window.open('https://wa.me/905340140949?text='+encodeURIComponent(msg),'_blank','noopener')
  }
 }

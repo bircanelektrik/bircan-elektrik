@@ -9,6 +9,7 @@ dialog#nav-panel.request .inquiry>label:nth-of-type(-n+4){grid-column:auto}
 dialog#nav-panel.request .inquiry>strong{order:-1;margin:0 0 4px;color:var(--gold);font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
 dialog#nav-panel.request .inquiry>p{margin:0 0 18px;color:var(--muted);font-size:15px}
 dialog#nav-panel.request .inquiry>p:last-of-type{margin:20px 0 14px;font-size:13px}
+dialog#nav-panel.request .inquiry>p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 dialog#nav-panel.request .inquiry label{display:block;margin:14px 0 0;color:var(--muted);font-size:13px;font-weight:600}
 dialog#nav-panel.request .inquiry :is(input,textarea,select){display:block;width:100%;margin:4px 0 0;padding:.5em 0;background:transparent;color:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:16px;font-weight:450;outline:none;transition:border-color .2s}
 dialog#nav-panel.request .inquiry :is(input,textarea,select):focus{border-bottom-color:#fff}

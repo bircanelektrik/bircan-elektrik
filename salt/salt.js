@@ -128,7 +128,30 @@ function calcGD() {
   st.dataset.durum = 'asim';
   st.textContent = '✗ ' + sorun.join(' ') + (uygun ? ' En az ' + mmYaz(uygun) + ' gerekir.' : ' 50 mm² de yetmiyor, hat projede ayrıca hesaplanır.');
 }
+// Hesap yapıldıysa WhatsApp bağlantısı açık sekmenin girdi ve sonucunu taşır; yapılmadıysa genel mesaj kalır
+function hesapMesaji() {
+  var y = function (id) { return el(id).textContent.trim(); }, s = function (id) { return el(id).selectedOptions[0].text; }, d = function (id) { return el(id).value.replace('.', ','); };
+  var doseme = function (on) { return 'Döşeme: boru içinde, ' + s(on + '-isi') + ', ' + s(on + '-grup').toLocaleLowerCase('tr-TR'); };
+  if (el('tab-mcb').classList.contains('active') && el('mcb-power').getAttribute('aria-invalid') !== 'true') return [
+    'Merhaba, sitenizde sigorta ön seçimi yaptım. Bilgi almak istiyorum.', '',
+    'Güç: ' + d('mcb-power') + ' ' + s('mcb-unit') + ', ' + (slFaz === 'tri' ? 'trifaze' : 'monofaze') + ', cosφ ' + y('mcb-pf-val'),
+    'Yük: ' + s('mcb-yuk') + ', ' + s('mcb-yer').toLocaleLowerCase('tr-TR'), doseme('mcb'),
+    'Çekilen akım: ' + y('mcb-amp'), 'Sigorta ön seçimi: ' + y('mcb-rec'), 'En küçük bakır kesit: ' + y('mcb-kablo'),
+    'Kaçak akım rölesi: ' + [y('rcd-amp'), y('rcd-ma'), y('rcd-tip')].join(', ')].join('\n');
+  if (el('tab-tesisat').classList.contains('active') && el('gd-status').dataset.durum !== 'bos') return [
+    'Merhaba, sitenizde gerilim düşümü hesabı yaptım. Bilgi almak istiyorum.', '',
+    'Devre: ' + s('gd-devre') + ', ' + s('gd-faz'),
+    'Hat: ' + d('gd-I') + ' A, ' + d('gd-L') + ' m, ' + s('gd-S') + ' ' + s('gd-mat') + ', cosφ ' + y('gd-pf-val'), doseme('gd'),
+    'Gerilim düşümü: ' + y('gd-pct') + ' (' + y('gd-volt') + ')', 'Kablonun taşıyacağı akım: ' + y('gd-iz'),
+    'Sonuç: ' + y('gd-status').replace(/^[✓✗] /, '')].join('\n');
+  return '';
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+  var wa = document.querySelector('footer a[href*="wa.me"]'), genel = wa.href, hesapladi = false;
+  ['input', 'click'].forEach(function (t) { document.querySelector('main').addEventListener(t, function (e) { if (e.target.closest('.tab-panel')) hesapladi = true; }); });
+  wa.addEventListener('click', function () { var m = hesapladi && hesapMesaji(); wa.href = m ? 'https://wa.me/905340140949?text=' + encodeURIComponent(m) : genel; });
+
   var sekmeler = [].slice.call(document.querySelectorAll('[data-tab]'));
   sekmeler.forEach(function (b, i) {
     b.addEventListener('click', function () { sekmeAc(b.dataset.tab); });
