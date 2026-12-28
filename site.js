@@ -534,17 +534,14 @@ function startMotion(){
  main.querySelectorAll('.finale,.project-notes>*,.worklist button,.review-layout,.reading h1').forEach(el=>{el.classList.add('entering');io.observe(el)});
 }
 let sequence=0;
-async function changeScene(backward=false){
+async function changeScene(){
  const ticket=++sequence;
  const target=(location.hash.slice(1)||pathId()||'').toLowerCase();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(main.firstElementChild?.valley && await Valley.route(target,ticket,reduce))return;
  if(ticket!==sequence)return;
- const outward=backward===true||!target||target==='bolge'||target==='hero'||
-  (current?.length===2&&target===serviceFamily(current).toLowerCase());
- const previous=reduce?null:window.bircanMotion?.capture(main.firstElementChild);
- render();
- if(previous)window.bircanMotion.play(main.firstElementChild,previous,outward);
+ if(reduce||!window.bircanFade||['f1','hakkimizda'].includes(target)){render();return}
+ await window.bircanFade(()=>{if(ticket===sequence)render()});
 }
 if(canNavigate){
  // Keep relative images, scripts and links rooted at the same directory after pushState.
@@ -584,15 +581,12 @@ if(canNavigate){
  document.addEventListener('pointerout',()=>clearTimeout(hover));
  document.addEventListener('focusin',warm);
  document.addEventListener('pointerdown',warm,{passive:true});
- let pendingURL,entryIndex=window.navigation?.currentEntry?.index;
+ let pendingURL;
  function navigate(){
   const requested=location.href;
   if(pendingURL===requested||(!pendingURL && requested===renderedURL))return;
   pendingURL=requested;
-  const nextIndex=window.navigation?.currentEntry?.index;
-  const backward=nextIndex<entryIndex;
-  entryIndex=nextIndex;
-  changeScene(backward).then(()=>{
+  changeScene().then(()=>{
    if(pendingURL!==requested)return;
    renderedURL=location.href;pendingURL=null;
    window.dispatchEvent(new Event('bircan:navigate'));

@@ -1,25 +1,14 @@
-/* Hareket, fotoğrafın sınırlarında kalır. */
-.be-wipe,.be-previous,.be-wire {
- position:absolute;inset:0;pointer-events:none;
+/* Yeni sayfa görünürken üstündeki eski görüntü yumuşakça silinir. */
+@media (prefers-reduced-motion:no-preference) {
+ ::view-transition {pointer-events:none}
+ ::view-transition-group(root) {animation-duration:600ms}
+ ::view-transition-old(root),::view-transition-new(root) {
+  mix-blend-mode:normal;object-fit:cover;object-position:center top;
+ }
+ ::view-transition-new(root) {animation:none;z-index:0}
+ ::view-transition-old(root) {
+  z-index:1;
+  animation:bircan-fade 600ms cubic-bezier(.33,0,.25,1) both;
+ }
+ @keyframes bircan-fade {from{opacity:1}to{opacity:0}}
 }
-.be-wipe {overflow:hidden;contain:strict;isolation:isolate}
-.scene>.be-wipe {z-index:-2}
-.model>.be-wipe {z-index:-1}
-.scene[data-id=C] .band>.be-wipe {z-index:3}
-.pk>.be-wipe {z-index:0}
-.be-previous {background-size:cover;background-repeat:no-repeat}
-.room-view>.be-wipe {z-index:1}
-.be-previous::after {content:"";position:absolute;inset:0;background:var(--veil,transparent)}
-.be-wipe-back {scale:-1 1}
-
-.be-wipe-back .be-previous::before {
- content:"";position:absolute;inset:0;background:inherit;scale:-1 1;
-}
-.be-wire {color:#ffcf90;filter:drop-shadow(0 0 2px #603108)}
-.be-wire::before,.be-wire::after {
- content:"";position:absolute;width:2px;background:currentColor;
-}
-.be-wire::before {left:35px;top:0;bottom:calc(50% + 26px)}
-.be-wire::after {left:-1px;top:calc(50% + 26px);bottom:0}
-.be-wire>svg {position:absolute;left:-8px;top:calc(50% - 26px);width:52px;height:52px}
-@media(prefers-reduced-motion:reduce){.be-wipe{display:none}}
