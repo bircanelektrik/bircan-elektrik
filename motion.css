@@ -1,17 +1,29 @@
-/* Sahne ve belge geçişlerinde aynı hareket eğrisi */
+/* Sayfa açılırken hafifçe yaklaş, geri dönerken uzaklaş. */
 @media (prefers-reduced-motion:no-preference) {
-
- ::view-transition-group(root){animation-duration:520ms;animation-timing-function:cubic-bezier(.22,.7,.23,1)}
- ::view-transition-image-pair(root){isolation:isolate;background:#10202a}
- ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;object-fit:cover;object-position:center top}
- ::view-transition-old(root){animation:bircan-leave 520ms cubic-bezier(.4,0,.4,1) both}
- ::view-transition-new(root){animation:bircan-arrive 520ms ease-in-out both}
- html.outward::view-transition-old(root){animation-name:bircan-recede}
- html.outward::view-transition-new(root){animation-name:bircan-return}
- @keyframes bircan-leave{100%{transform:scale(1.02);opacity:.65}}
- @keyframes bircan-arrive{0%{opacity:0;transform:translateY(5px) scale(1.015)}to{opacity:1;transform:none}}
- @keyframes bircan-recede{100%{transform:scale(.985);opacity:.65}}
- @keyframes bircan-return{0%{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
- .route-intro{animation:bircan-enter .5s ease-in-out both}
- @keyframes bircan-enter{from{opacity:.32;translate:0 9px}to{opacity:1;translate:0 0}}
+ :root {--bircan-duration:440ms;--bircan-ease:cubic-bezier(.22,.7,.24,1)}
+ @media (max-width:760px) { :root {--bircan-duration:360ms} }
+ ::view-transition {pointer-events:none}
+ ::view-transition-group(root) {animation-duration:var(--bircan-duration);animation-timing-function:var(--bircan-ease)}
+ ::view-transition-image-pair(root) {isolation:isolate;background:#10202a}
+ ::view-transition-old(root),::view-transition-new(root) {
+  mix-blend-mode:normal;object-fit:cover;object-position:center top;
+  animation:bircan-leave var(--bircan-duration) var(--bircan-ease) both;
+ }
+ ::view-transition-new(root) {animation-name:bircan-arrive}
+ html.outward::view-transition-old(root) {animation-name:bircan-recede}
+ html.outward::view-transition-new(root) {animation-name:bircan-return}
+ @keyframes bircan-leave {to{transform:scale(1.025);opacity:.72}}
+ @keyframes bircan-arrive {
+  from{opacity:0;transform:scale(1.035) translateY(.7%)}
+  to{opacity:1;transform:none}
+ }
+ @keyframes bircan-recede {to{transform:scale(.975);opacity:.65}}
+ @keyframes bircan-return {
+  from{opacity:0;transform:scale(1.045) translateY(-.7%)}
+  to{opacity:1;transform:none}
+ }
+ .route-intro,.route-back {animation:bircan-enter var(--bircan-duration) var(--bircan-ease) both}
+ .route-back {animation-name:bircan-back}
+ @keyframes bircan-enter {from{opacity:.55;translate:0 10px}to{opacity:1;translate:0 0}}
+ @keyframes bircan-back {from{opacity:.55;translate:0 -10px}to{opacity:1;translate:0 0}}
 }

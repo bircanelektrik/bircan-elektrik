@@ -534,37 +534,34 @@ function startMotion(){
  main.querySelectorAll('.finale,.project-notes>*,.worklist button,.review-layout,.reading h1').forEach(el=>{el.classList.add('entering');io.observe(el)});
 }
 let crossing,sequence=0;
-async function changeScene(){
+async function changeScene(backward=false){
  const ticket=++sequence;
  crossing?.skipTransition();
  const target=(location.hash.slice(1)||pathId()||'').toLowerCase();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(await Valley.route(target,ticket,reduce))return;
  if(ticket!==sequence)return;
- if(canNavigate && (pathId()||!target||target==='bolge')){
-  render();
-  if(!reduce)main.querySelector('.scene')?.animate([{opacity:.91},{opacity:1}],{duration:130,easing:'ease-out'});
-  return;
- }
  if(reduce||['f1','hakkimizda'].includes(target)){render();return}
+ const outward=backward===true||!target||target==='bolge'||target==='hero'||
+  (current?.length===2&&target===serviceFamily(current).toLowerCase());
  if(!document.startViewTransition){
   render();
-  main.firstElementChild?.classList.add('route-intro');
+  main.firstElementChild?.classList.add(outward?'route-back':'route-intro');
   return;
  }
  const root=document.documentElement;
- root.classList.toggle('outward',!target||target==='bolge'||target==='hero'||(current?.length===2&&target===serviceFamily(current).toLowerCase()));
- const transition=document.startViewTransition(async()=>{
-  if(ticket!==sequence)return;
-  render();
-  const image=main.querySelector('.scene picture img');
-  if(image&&!image.complete)await Promise.race([image.decode().catch(()=>{}),new Promise(done=>setTimeout(done,230))]);
+ root.classList.toggle('outward',outward);
+ // The browser blends the old and new views while the new page is already interactive.
+ const transition=document.startViewTransition(()=>{
+  if(ticket===sequence)render();
  });
  crossing=transition;
  transition.ready.catch(()=>{});
- transition.finished.finally(()=>{
+ const clear=()=>{
   if(crossing===transition){crossing=null;root.classList.remove('outward','landing')}
- });
+ };
+ transition.finished.then(clear,clear);
+ await transition.updateCallbackDone;
 }
 if(canNavigate){
  // Keep relative images, scripts and links rooted at the same directory after pushState.
@@ -604,12 +601,15 @@ if(canNavigate){
  document.addEventListener('pointerout',()=>clearTimeout(hover));
  document.addEventListener('focusin',warm);
  document.addEventListener('pointerdown',warm,{passive:true});
- let pendingURL;
+ let pendingURL,entryIndex=window.navigation?.currentEntry?.index;
  function navigate(){
   const requested=location.href;
   if(pendingURL===requested||(!pendingURL && requested===renderedURL))return;
   pendingURL=requested;
-  changeScene().then(()=>{
+  const nextIndex=window.navigation?.currentEntry?.index;
+  const backward=nextIndex<entryIndex;
+  entryIndex=nextIndex;
+  changeScene(backward).then(()=>{
    if(pendingURL!==requested)return;
    renderedURL=location.href;pendingURL=null;
    window.dispatchEvent(new Event('bircan:navigate'));
