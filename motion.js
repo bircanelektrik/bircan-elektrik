@@ -1,10 +1,14 @@
 (()=>{
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  let leaving;
- const enter=()=>{
+ let initialScene=document.querySelector("main")?.firstElementChild;
+ const enter=event=>{
   leaving?.cancel();leaving=null;
+  const original=initialScene;initialScene=null;
   if(reduced.matches)return;
   const el=document.querySelector('main');
+  // İlk yükleme sürerken kullanıcı başka bir sahneye geçtiyse açılışı tekrarlama.
+  if(!event.persisted && el?.firstElementChild!==original)return;
   const target=document.body.classList.length?el:el?.firstElementChild;
   if(!target||target.dataset.id==='Bolge')return;
   target.classList.add('route-intro');
