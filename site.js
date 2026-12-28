@@ -259,15 +259,55 @@ function details(id){
  return servicePage(id)
 }
 let current;
+const pathIds=new Map(Object.entries(servicePaths).map(([id,path])=>[path,id]));
+const routeMeta=JSON.parse(document.getElementById('route-meta')?.textContent||'null');
+const canNavigate=routeMeta && /^https?:$/.test(location.protocol) && !main.hasAttribute('data-company');
+const pathId=()=>pathIds.get(location.pathname.replace(/index\.html$/,''));
+const faqNode=[...document.querySelectorAll('script[type="application/ld+json"]')].find(s=>s.textContent.includes('"FAQPage"'));
+function syncPage(){
+ if(!canNavigate)return;
+ const service=pathId();
+ if(service)main.dataset.service=service;
+ else delete main.dataset.service;
+ const [name,description]=routeMeta[service||'Bolge'];
+ const title=service?name+' · Yahyalı, Kayseri | Bircan Elektrik Mühendislik':'Bircan Elektrik Mühendislik · Yahyalı';
+ const origin='https://bircanelektrik.com.tr';
+ const url=origin+(servicePaths[service]||'/');
+ document.title=title;
+ document.querySelector('link[rel=canonical]').href=url;
+ document.querySelector('meta[name=description]').content=description;
+ for(const [key,value] of Object.entries({title,description,url})){
+  document.querySelectorAll('meta[property="og:'+key+'"],meta[name="twitter:'+key+'"]').forEach(m=>m.content=value);
+ }
+ if(faqNode){
+  if(service)faqNode.remove();
+  else if(!faqNode.isConnected)document.head.append(faqNode);
+ }
+ let tag=document.getElementById('service-schema');
+ if(!service){tag?.remove();return}
+ if(!tag){
+  tag=document.createElement('script');tag.id='service-schema';tag.type='application/ld+json';document.head.append(tag);
+ }
+ const common={'@context':'https://schema.org',description,url};
+ tag.textContent=JSON.stringify(['D4','Konut','Isletme'].includes(service)?
+  {...common,'@type':'WebPage',name}:
+  {...common,'@type':'Service',serviceType:name,provider:{'@type':'ElectricalContractor',name:'Bircan Elektrik Mühendislik',url:origin+'/'}});
+}
+let renderedURL;
+
 function render(){
  // D01: bozuk kodlanmış adres (ör. /#%) sahneyi bozmadan ana sayfaya düşer
  let raw;try{raw=decodeURIComponent(location.hash.slice(1))}catch(e){raw='';history.replaceState(null,'',location.pathname+location.search)}
  // Eski yer imlerini kalıcı adrese taşı, sorgu parametrelerini koru.
  if(raw && /^https?:$/.test(location.protocol) && !main.hasAttribute('data-company')){
   const legacy=Object.keys(servicePaths).find(k=>k.toLowerCase()===raw.toLowerCase());
-  if(legacy){location.replace(servicePaths[legacy]+location.search);return}
+  if(legacy){
+   if(!canNavigate){location.replace(servicePaths[legacy]+location.search);return}
+   history.replaceState(history.state,'',servicePaths[legacy]+location.search);
+   raw=legacy;
+  }
  }
- if(!raw && main.dataset.service)raw=main.dataset.service;
+ if(!raw)raw=pathId()||(!canNavigate && main.dataset.service)||'';
  const key=raw.toLowerCase();
  main.firstElementChild?.valley?.destroy();
  motion?.abort();
@@ -275,9 +315,11 @@ function render(){
  // Tanınmayan adres ana sayfayı ve hizmet listesini açar, ziyaretçi yanlış bağlantıyı fark eder
  const taninmadi=raw&&id==='Bolge'&&!['bolge','hero','hizmetler','teknik','teklif','hakkimizda','garanti'].includes(key)&&!/^(teklif|proje)-/.test(key)&&key!=='yorumlar'&&!Object.hasOwn(morePages,key)&&!main.hasAttribute('data-company');
  // Ana sayfanın tek adresi /
- if(key==='bolge'&&/^http/.test(location.protocol)&&!main.hasAttribute('data-company'))history.replaceState(history.state,'',location.pathname.replace(/index\.html$/,'')+location.search);
+ if(key==='bolge'&&/^http/.test(location.protocol)&&!main.hasAttribute('data-company'))history.replaceState(history.state,'','/'+location.search);
  if(id==='F1'){location.replace(localPage('./sulama/'));return}
  if(key==='hakkimizda'){location.replace(localPage('./hakkimizda/'));return}
+ syncPage();
+ renderedURL=location.href;
  removeMaps();
  current=id;const n=ids.indexOf(id)+3;
  document.onkeydown=null;main.onclick=null;dismissMenu();
@@ -289,7 +331,7 @@ function render(){
  }
  if(key.startsWith('proje-')){showPage('referanslar');startMotion();return}
  if(key==='yorumlar'||Object.hasOwn(morePages,key)){showPage(key);startMotion();return}
- if(main.dataset.service!==id)document.title=(id==='Bolge'?'Yahyalı':pages[id].title)+' · Bircan Elektrik Mühendislik';
+ if(main.dataset.service!==id && (id!=='Bolge'||!canNavigate))document.title=(id==='Bolge'?'Yahyalı':pages[id].title)+' · Bircan Elektrik Mühendislik';
  main.innerHTML='<div class="scene" data-id="'+id+'">'+({3:home,4:homeScene,40:farm}[n]||(()=>screenFor(n,id)))()+'</div>'+details(id);
  bindHeader();if(n!==3)orient(id);
  if(n===3)initHome();if(n===4)initHouse();
@@ -495,10 +537,15 @@ let crossing,sequence=0;
 async function changeScene(){
  const ticket=++sequence;
  crossing?.skipTransition();
- const target=location.hash.slice(1).toLowerCase();
+ const target=(location.hash.slice(1)||pathId()||'').toLowerCase();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(await Valley.route(target,ticket,reduce))return;
  if(ticket!==sequence)return;
+ if(canNavigate && (pathId()||!target||target==='bolge')){
+  render();
+  if(!reduce)main.querySelector('.scene')?.animate([{opacity:.91},{opacity:1}],{duration:130,easing:'ease-out'});
+  return;
+ }
  if(reduce||['f1','hakkimizda'].includes(target)){render();return}
  if(!document.startViewTransition){
   render();
@@ -519,6 +566,69 @@ async function changeScene(){
   if(crossing===transition){crossing=null;root.classList.remove('outward','landing')}
  });
 }
-window.addEventListener('hashchange',main.hasAttribute('data-company')?render:changeScene);
+if(canNavigate){
+ // Keep relative images, scripts and links rooted at the same directory after pushState.
+ if(!document.querySelector('base')){
+  const baseTag=document.createElement('base');baseTag.href='/';document.head.prepend(baseTag);
+ }
+ const destination=e=>{
+  const link=e.target.closest('a[href]');
+  if(!link||link.target||link.hasAttribute('download'))return;
+  const dest=new URL(link.href);
+  if(dest.origin!==location.origin)return;
+  if(pathIds.has(dest.pathname)&&!dest.hash)return dest;
+  if(dest.pathname==='/'&&(!dest.hash||dest.hash==='#Bolge')){
+   dest.hash='';return dest;
+  }
+ };
+ const warmed=new Map();
+ function warm(e){
+  if(navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g'))return;
+  const id=pathIds.get(destination(e)?.pathname);
+  if(!id||id===current)return;
+  const n=ids.indexOf(id)+3;
+  const mobile=portraitScenes.has(n)&&matchMedia('(max-aspect-ratio:1/1)').matches;
+  const code=({Konut:'konut-avlu-v2',A2:'isik-0',C:'18'})[id]||String(n).padStart(2,'0')+(mobile?'m':'');
+  if(warmed.has(code))return;
+  const img=new Image();img.decoding='async';img.fetchPriority='low';
+  img.src='img/'+code+'.webp';
+  warmed.set(code,img);
+  if(warmed.size>3)warmed.delete(warmed.keys().next().value);
+  img.decode().catch(()=>warmed.delete(code));
+ }
+ let hover;
+ document.addEventListener('pointerover',e=>{
+  clearTimeout(hover);
+  if(e.pointerType==='mouse'&&e.target.closest('a[href]'))hover=setTimeout(()=>warm(e),75);
+ });
+ document.addEventListener('pointerout',()=>clearTimeout(hover));
+ document.addEventListener('focusin',warm);
+ document.addEventListener('pointerdown',warm,{passive:true});
+ let pendingURL;
+ function navigate(){
+  const requested=location.href;
+  if(pendingURL===requested||(!pendingURL && requested===renderedURL))return;
+  pendingURL=requested;
+  changeScene().then(()=>{
+   if(pendingURL!==requested)return;
+   renderedURL=location.href;pendingURL=null;
+   window.dispatchEvent(new Event('bircan:navigate'));
+  }).catch(error=>{
+   console.error(error);
+   if(pendingURL===requested)location.reload();
+  });
+ }
+ document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const dest=destination(e);
+  if(!dest)return;
+  e.preventDefault();
+  if(dest.href===location.href){window.scrollTo(0,0);return}
+  history.pushState(null,'',dest.href);
+  navigate();
+ });
+ window.addEventListener('popstate',navigate);
+ window.addEventListener('hashchange',navigate);
+}else window.addEventListener('hashchange',main.hasAttribute('data-company')?render:changeScene);
 render();
 

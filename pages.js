@@ -33,8 +33,9 @@ const scenes={
 const backTitles={A:'Anahtar teslim elektrik',B:'Endüstriyel otomasyon ve kontrol',C:'Kumanda ve pano sistemleri',D:'Test ve ölçüm',E:'Tarımsal sulama için güneş enerjisi',F:'Tarımsal sulama ve enerji',G:'Kamera, güvenlik ve yangın algılama',H:'Elektrik projesi ve danışmanlık'};
 const row=(links,cls='bar',dir='up')=>'<div class="'+cls+'">'+links.map(([id,title])=>a(id,title,dir)).join('')+'</div>';
 const selector=(labels,active=0)=>'<div class="switch">'+labels.map((l,i)=>'<button aria-pressed="'+(i===active)+'">'+l+'</button>').join('')+'</div>';
+const portraitScenes=new Set([5,7,11,15,20,28,29,30,33,34,35,36,37,38,40]);
 function screenFor(n,id){
- const code=String(n).padStart(2,'0'),pic=photo(code,[5,7,11,15,20,28,29,30,33,34,35,36,37,38].includes(n)),header=head(n),baseScene=pic+header;
+ const code=String(n).padStart(2,'0'),pic=photo(code,portraitScenes.has(n)),header=head(n),baseScene=pic+header;
  const image='<div class="band">'+pic+'</div>';
  const quote=btn('Keşif talep et');
  const top=t=>header+'<div class="headline"><h1>'+t+'</h1>'+quote+'</div>';
@@ -92,8 +93,9 @@ function activate(id){
    s.querySelector('.story p').textContent=[scenes[7][1],'Priz ve anahtar çerçevelerini su terazisiyle hizalıyor, montajdan kalan kalem izlerini ve alçı tozunu temizliyoruz.','Teslimden önce her devreyi ve koruma elemanını tek tek denetleriz.'][active]
   }
  };
- if(id==="C")set(active);
- const kayit=history.state?.secim?.[id];if(Number.isInteger(kayit)&&kayit!==active&&kayit<buttons.length)set(kayit); // B04: geri dönüşte son seçim
+ const kayit=history.state?.secim?.[id];
+ if(Number.isInteger(kayit)&&kayit>=0&&kayit<buttons.length)set(kayit); // B04: geri dönüşte son seçim
+ else if(id==="C")set(active);
  buttons.forEach((b,i)=>b.onclick=()=>set(i));
  const arrows=s.querySelectorAll('.stage>button');if(arrows.length){arrows[0].onclick=()=>set(active-1);arrows[1].onclick=()=>set(active+1)}
 }

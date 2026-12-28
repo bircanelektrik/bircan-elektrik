@@ -24,7 +24,15 @@ for k in routes.keys()-services.keys():
  summary=summaries[k]
  if k=='D4':summary='Kaçak akım rölesi testinde ne ölçülür? Bircan Elektrik şu anda cihazla röle testi hizmeti vermiyor.'
  services[k]=(item['title'],summary,' '.join(item['paragraphs'][:2] if len(item['paragraphs'])==4 else item['paragraphs'][:1]))
-template=Path('index.html').read_text(encoding='utf8')
+# Keep navigation metadata in sync with the standalone HTML without a fetch on click.
+home=Path('index.html')
+template=home.read_text(encoding='utf8')
+metadata={key:services[key][:2] for key in routes}
+metadata['Bolge']=['Yahyalı',re.search(r'<meta name="description" content="([^"]+)"',template)[1]]
+payload=json.dumps(metadata,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+template=re.sub(r'<script id="route-meta" type="application/json">.*?</script>','',template)
+template=template.replace('</head>','<script id="route-meta" type="application/json">'+payload+'</script></head>')
+home.write_text(template,encoding='utf8',newline='\n')
 template=re.sub(r'<script type="application/ld\+json">\s*\{"@context":"https://schema.org","@type":"FAQPage".*?</script>','',template,flags=re.S)
 links=''.join(f'<li><a href="{path}">{services[k][0]}</a></li>' for k,path in routes.items())
 for key,path in routes.items():
@@ -41,7 +49,7 @@ for key,path in routes.items():
  schema.update({'@context':'https://schema.org','@type':'Service'})
  if key in ('D4','Konut','Isletme'):
   schema={'@context':'https://schema.org','@type':'WebPage','name':name,'description':desc,'url':url}
- page=page.replace('</head>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False)+'</script></head>')
+ page=page.replace('</head>','<script id="service-schema" type="application/ld+json">'+json.dumps(schema,ensure_ascii=False)+'</script></head>')
  body=f'''<main tabindex="-1" data-service="{key}">
 <article style="max-width:46rem;margin:auto;padding:2rem 6%;line-height:1.65;color:#182522;background:#fff">
 <a href="/">Bircan Elektrik Mühendislik</a><h1>{name}</h1><p>{desc}</p><p>{html.escape(detail)}</p>

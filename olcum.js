@@ -67,6 +67,7 @@
   try{saved=localStorage.getItem(key)}catch{}
   show(!saved);
   if(saved==='yes') start();
+  window.addEventListener('bircan:navigate',view);
   window.addEventListener('hashchange',()=>setTimeout(view,100));
   window.bircanContact=method=>{
     if(enabled) tag('event',method+'_click',{page_location:last,page_title:document.title});
