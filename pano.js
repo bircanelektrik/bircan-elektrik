@@ -17,7 +17,9 @@ const Pano=(()=>{
  // ---- durum: cevaplar oturum boyunca saklanır, dosyalar yalnız bellekte tutulur ----
  const bos=()=>({adim:0,v:{},no:'',metin:null,oto:''});
  let kind=2,durum=turler.map(bos),kisi={},dosyalar=turler.map(()=>({})),kutu=null,okuma=0,gonderiliyor=false;
- // Yenilemede cevaplar korunur, sekme kapanınca silinir. Dosyalar saklanamaz, eksik kalan alanlar "kayip" ile hatırlatılır.
+ // Sayfayı yenilemek formu temizler; gizlilik metni de böyle yazar, ikisi birlikte değişmeli. Telefon belleği için sekmeyi
+ // kapatıp geri yüklediyse cevaplar korunur. Dosyalar saklanamaz, eksik kalan alanlar "kayip" ile hatırlatılır.
+ try{if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&!document.wasDiscarded)sessionStorage.removeItem('bircan-pano-v2')}catch(e){}
  let kayip=turler.map(()=>[]);
  try{const k=JSON.parse(sessionStorage.getItem('bircan-pano-v2'));if(k?.durum?.length===turler.length){durum=k.durum;kisi=k.kisi||{};if(k.kayip?.length===turler.length)kayip=k.kayip;
   // sayfa yenilendiyse dosyalar yoktur; okunan fatura kartları kalır, dosya bağı silinir

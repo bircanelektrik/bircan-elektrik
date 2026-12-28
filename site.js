@@ -8,25 +8,25 @@ const a=(id,t=pages[id]?.title,d='up')=>'<a href="'+url(id)+'">'+t+(d?arrow(d):'
 const btn=(t,k='request',cls='cta',d='up')=>'<button class="'+cls+'" data-action="'+k+'">'+t+(d?arrow(d):'')+'</button>';
 const back=(id,t)=>'<a class="back" href="#'+id+'">'+arrow('left')+t+'</a>';
 const photo=(n,m=false)=>'<picture>'+(m?'<source media="(max-aspect-ratio: 1/1)" srcset="img/'+n+'m.webp">':'')+'<img fetchpriority="high" alt="" src="img/'+n+'.webp"></picture>';
-const services=btn('Hizmetler','all','',false), tools=a('rehber','Teknik rehber',false),call='<a href="tel:+905340140949">Bizi arayın '+arrow()+'</a>';
+const services=btn('Hizmetler','all','',false), tools=a('rehber','Teknik rehber',false);
 function head(n){
  const pro=a('referanslar','Projeler ve yorumlar',false),contact=btn('İletişim','contact','',false);
- const links=n===3?services+pro+'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti</a>'+contact:services+pro+call;
+ const links=services+pro+'<a href="'+localPage('./hakkimizda/')+'#garanti">Garanti</a>'+contact;
  return '<header>'+logo+'<nav>'+links+'</nav>'+([3,8].includes(n)?btn('Teklif al','request','offer'):'')+btn('Hizmetler','all','hamb',false)+'</header>'
 }
 const entry=[
  ['F','Tarımsal sulama ve güneş enerjisi',443,645,109,[['H2','Elektrik projesi'],['/sulama/','Sulama maliyetini hesapla'],['E2','Şebekeli sulama'],['C4','Pompa panosu'],['G1','SIM kartlı kamera'],['E','Güneş enerjisi'],['F2','Sulama otomasyonu']]],
- ['Konut','Binalar',868,462,109,[['H1','Elektrik projesi'],['A','Anahtar teslim tesisat'],['A2','Aydınlatma'],['G2','Kamera ve güvenlik'],['A5','Araç şarj altyapısı'],['G5','Yangın algılama']]],
+ ['Konut','Binalar',868,462,109,[['H1','Elektrik projesi'],['A','Anahtar teslim elektrik'],['A2','Aydınlatma'],['G2','Kamera ve güvenlik'],['A5','Araç şarj altyapısı'],['G5','Yangın algılama']]],
  ['Isletme','İşletme ve sanayi',1151,598,121,[['C','Atölye · Pano imalatı'],['B','Otomasyon'],['H3','Elektrik projesi'],['A5','Araç şarj altyapısı'],['G5','Yangın algılama'],['D','Test, ölçüm ve arıza']]]
 ];
 const places=['Tarla, bahçe, kuyu','Daire, apartman, site, okul','Ofis, mağaza, atölye, fabrika'];
 const heads=[null,'Konut&nbsp;· Okul&nbsp;· Hastane&nbsp;· Ticari','Sanayi&nbsp;· İş yeri&nbsp;· Tesis'];
 function home(){
- return head(3)+'<h1 class="sr">Bircan Elektrik Mühendislik</h1><div class="picks">'+entry.map(([id,t,,,,rels],i)=>'<section class="pk" data-panel="'+id+'"><img alt="" src="img/panel-'+id+'.webp"'+(i?'':' fetchpriority="high"')+'><div class="pk-txt"><p class="pk-where">'+places[i]+'</p><h2><a class="pk-link" href="'+url(id)+'">'+(heads[i]||t)+'</a></h2><div class="pk-more"><div><ul>'+rels.map(([k,l])=>'<li>'+a(k,l,false)+'</li>').join('')+'</ul></div></div></div></section>').join('')+'</div><footer><strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Kayseri ve çevresi</strong><span>Yahyalı merkezli elektrik mühendisliği</span><a class="ft-map" href="https://maps.app.goo.gl/YwRZJt1DQknako1u6" target="_blank" rel="noopener" aria-label="Google Maps’te ofise yol tarifi al (yeni sekmede açılır)"><span><i>Google Maps’te </i>yol tarifi</span>'+arrow()+'</a>'+a('/#hizmet-alani','<span>Yol maliyeti<i>ni hesapla</i></span>','right')+'</footer>';
+ return head(3)+'<h1 class="sr">Bircan Elektrik Mühendislik</h1><div class="picks">'+entry.map(([id,t,,,,rels],i)=>'<section class="pk" data-panel="'+id+'"><img alt="" src="img/panel-'+id+'.webp"'+(i?'':' fetchpriority="high"')+'><div class="pk-txt"><p class="pk-where">'+places[i]+'</p><h2><a class="pk-link" href="'+url(id)+'">'+(heads[i]||t)+'</a></h2><div class="pk-more"><div><ul>'+rels.map(([k,l])=>'<li>'+a(k,l,false)+'</li>').join('')+'</ul></div></div></div></section>').join('')+'</div><footer><strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Kayseri ve çevresi</strong><span>Yahyalı merkezli elektrik mühendisliği</span><button type="button" class="ft-cerez" data-cerez>Çerezler</button><a class="ft-map" href="https://maps.app.goo.gl/YwRZJt1DQknako1u6" target="_blank" rel="noopener" aria-label="Google Maps’te ofise yol tarifi al (yeni sekmede açılır)"><span><i>Google Maps’te </i>yol tarifi</span>'+arrow()+'</a>'+a('/#hizmet-alani','<span>Yol maliyeti<i>ni hesapla</i></span>','right')+'</footer>';
 }
 function initHome(){
  const scene=main.firstElementChild,stage=scene.querySelector('.picks'),ps=[...stage.children];
- const set=i=>{stage.classList.toggle('pk-has',i>=0);ps.forEach((p,j)=>{const on=i===j;p.classList.toggle('pk-on',on);p.querySelectorAll('li a').forEach(l=>l.tabIndex=on?0:-1)})};
+ const set=i=>{stage.classList.toggle('pk-has',i>=0);ps.forEach((p,j)=>{const on=i===j;p.classList.toggle('pk-on',on);p.querySelector('.pk-more').inert=!on})};
  ps.forEach((p,i)=>{
   p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(i)});
   p.addEventListener('focusin',()=>set(i));
@@ -47,7 +47,7 @@ function homeScene(){
  return '<div class="model">'+photo('konut-avlu-v2')+'<svg aria-hidden="true"><path/><circle/></svg><a class="leader" href="'+base+'aydinlatma/">Aydınlatma hesabı '+arrow()+'</a></div>'+head(4)+'<div class="housing">'+back('Bolge','Ana sayfa')+'<h1>Binalar</h1><p class="example">Daire, apartman, site ve okul</p><div class="choices">'+entry[1][5].concat([['A4','Akıllı ev']]).map(([id,t])=>a(id,t,'right')).join('')+'</div>'+btn('Projemi paylaş')+'</div><strong class="region">Kayseri ve çevresi</strong>'
 }
 function initHouse(){
- const names=['Elektrik projesi','Anahtar teslim tesisat','Aydınlatma hesabı','Kamera ve güvenlik','Araç şarj altyapısı','Yangın algılama','Akıllı ev'];
+ const names=['Elektrik projesi','Anahtar teslim elektrik','Aydınlatma hesabı','Kamera ve güvenlik','Araç şarj altyapısı','Yangın algılama','Akıllı ev'];
  const links=[...main.querySelectorAll('.choices a')];
  // Coordinates on the original courtyard photo, in image pixels.
  const points={H1:[854,579],A:[1071,513],A2:[988,448],G2:[599,225],A5:[1493,534],G5:[707,324],A4:[861,499]};
@@ -87,9 +87,9 @@ const synonyms={C:'atölye pano siparişi pano imalatı kumanda',G:'kamera guven
 const fold=t=>t.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const nameOf=k=>morePages[k]||pages[k]?.title||toolList.find(([key])=>key===k)?.[1];
 Object.assign(synonyms,{B1:'sensor proses plc olcum otomasyon',B2:'motor surucu invertor vfd kontaktor hiz kontrol',B:'plc otomasyon endustriyel kontrol',C1:'dagitim panosu sigorta ana pano tali pano',C2:'motor kumanda koruma role kontaktor',C3:'kompanzasyon reaktif guc faktoru kondansator',C4:'pompa hidrofor kuyu pano',D2:'topraklama direnci olcum rapor',D4:'kacak akim test rcd',D:'olcum test ariza analiz',H:'proje kesif danismanlik',H2:'tarla bahce kuyu tarim proje',H3:'fabrika atolye ofis isletme proje',H4:'revizyon kesif metraj proje duzeltme',A3:'kablo tava kanal tesisat',A4:'akilli ev uzaktan isik perde priz',F2:'sulama otomasyon zamanlayici vana',G3:'nvr dvr kayit goruntu telefon uzaktan izleme',G:'kamera alarm guvenlik yangin diyafon','/salt/':'salt sigorta koruma gerilim dusumu hesap','/mpa/':'malzeme listesi metraj hesap planlama','/hakkimizda/':'firma bircan elektrik ilkeler garanti',rehber:'rehber ipucu bilgi nasil','hizmet-alani':'kayseri yahyali yol maliyeti bolge ilce'});
-const desc={"A": "Kapsam, malzeme ve montajı baştan netleştiriyoruz", "A1": "Daire, apartman ve işyeri için yeni ve yenileme tesisat", "A3": "İşyeri ve atölyede düzenli kablo yolu", "A4": "Işık, perde ve prizleri telefondan yönetin", "A5": "Otopark ve konut için şarj istasyonu altyapısı", "A2": "Mekânınıza göre aplik, spot ve led aydınlatma", "G": "Kamera, yangın algılama ve güvenlik sistemleri", "G1": "İnternetsiz bahçe ve tarla için 4G kamera", "G2": "Ev, apartman, okul ve işyeri kameraları", "G3": "Görüntüleri kaydedin, telefondan izleyin", "G4": "Kapı zili, diyafon ve ağ kablolaması", "G5": "Duman algılama, siren ve ihbar", "H": "Proje, keşif ve danışmanlık", "H1": "Daire, apartman ve okul elektrik projesi", "H2": "Kuyu, pompa ve enerji bağlantı projesi", "H3": "Ofis, atölye ve fabrika elektrik projesi", "H4": "Mevcut projenin revizyonu ve keşif", "D": "Test, ölçüm ve arıza analizi", "D1": "Sigorta atması ve elektrik kesintisinin nedeni", "D2": "Topraklama direnci ölçümü ve raporu", "D3": "Kablo ve tesisat izolasyon ölçümü", "D4": "Rölenin doğru çalıştığını test edin", "D5": "Arıza bulma, bakım ve onarım", "C": "Dağıtım, kumanda ve kompanzasyon panoları", "C1": "Bina ve tesis için ana pano ve alt panolar", "C2": "Motorları çalıştıran ve koruyan pano", "C3": "Reaktif güç cezasını önlemek için", "C4": "Kuyu ve hidrofor pompaları için", "B": "Sensör, motor ve proses kontrolü", "B1": "Ölçüm verisiyle otomatik kontrol", "B2": "Motor hızı ve çalışma kontrolü", "B3": "Pompanın durumunu telefondan görün", "F": "Kuyu, pompa ve enerji bir arada", "F2": "Zamanlayıcı ve otomatik sulama", "E": "Güneş enerjisiyle çalışan sulama", "E1": "GES ile çalışan pompa ve sulama", "E2": "Şebeke elektriğiyle beslenen sulama", "/sulama/": "Kuyu ve pompaya göre tahmini maliyet", "/aydinlatma/": "Mekâna göre aydınlatma hesabı", "/salt/": "Sigorta, şalt ve koruma seçimi", "/mpa/": "Metraj ve malzeme listesi çıkarın", "Konut": "Daire, apartman, site ve okul", "Isletme": "Ofis, mağaza, atölye ve fabrika", "hizmet-alani": "Kayseri ve çevresi, yol maliyeti", "/hakkimizda/": "Firma, ilkeler ve çalışma şekli", "referanslar": "Biten işler ve müşteri yorumları", "rehber": "Teknik rehber ve ipuçları"};
+const desc={"A": "Kapsam, malzeme ve montajı baştan netleştiriyoruz", "A1": "Daire, apartman ve iş yeri için yeni ve yenileme tesisat", "A3": "İş yeri ve atölyede düzenli kablo yolu", "A4": "Işık, perde ve prizleri telefondan yönetin", "A5": "Otopark ve konut için şarj istasyonu altyapısı", "A2": "Mekânınıza göre aplik, spot ve led aydınlatma", "G": "Kamera, yangın algılama ve güvenlik sistemleri", "G1": "İnternetsiz bahçe ve tarla için 4G kamera", "G2": "Ev, apartman, okul ve iş yeri kameraları", "G3": "Görüntüleri kaydedin, telefondan izleyin", "G4": "Kapı zili, diyafon ve ağ kablolaması", "G5": "Duman algılama, siren ve ihbar", "H": "Proje, keşif ve danışmanlık", "H1": "Daire, apartman ve okul elektrik projesi", "H2": "Kuyu, pompa ve enerji bağlantı projesi", "H3": "Ofis, atölye ve fabrika elektrik projesi", "H4": "Mevcut projenin revizyonu ve keşif", "D": "Test, ölçüm ve arıza analizi", "D1": "Sigorta atması ve elektrik kesintisinin nedeni", "D2": "Topraklama direnci ölçümü ve raporu", "D3": "Kablo ve tesisat izolasyon ölçümü", "D4": "Rölenin doğru çalıştığını test edin", "D5": "Arıza bulma, bakım ve onarım", "C": "Dağıtım, kumanda ve kompanzasyon panoları", "C1": "Bina ve tesis için ana pano ve alt panolar", "C2": "Motorları çalıştıran ve koruyan pano", "C3": "Reaktif güç cezasını önlemek için", "C4": "Kuyu ve hidrofor pompaları için", "B": "Sensör, motor ve proses kontrolü", "B1": "Ölçüm verisiyle otomatik kontrol", "B2": "Motor hızı ve çalışma kontrolü", "B3": "Pompanın durumunu telefondan görün", "F": "Kuyu, pompa ve enerji bir arada", "F2": "Zamanlayıcı ve otomatik sulama", "E": "Güneş enerjisiyle çalışan sulama", "E1": "GES ile çalışan pompa ve sulama", "E2": "Şebeke elektriğiyle beslenen sulama", "/sulama/": "Kuyu ve pompaya göre tahmini maliyet", "/aydinlatma/": "Mekâna göre aydınlatma hesabı", "/salt/": "Sigorta, şalt ve koruma seçimi", "/mpa/": "Metraj ve malzeme listesi çıkarın", "Konut": "Daire, apartman, site ve okul", "Isletme": "Ofis, mağaza, atölye ve fabrika", "hizmet-alani": "Kayseri ve çevresi, yol maliyeti", "/hakkimizda/": "Firma, ilkeler ve çalışma şekli", "referanslar": "Biten işler ve müşteri yorumları", "rehber": "Teknik rehber ve ipuçları"};
 const menu=[
- {id:'A',label:'Hizmetler',title:'Elektrik tesisatı',hint:'Ev, apartman ve işyeri',members:'A',lead:['A'],items:['A1','A3','A4','A5']},
+ {id:'A',label:'Hizmetler',title:'Elektrik tesisatı',hint:'Ev, apartman ve iş yeri',members:'A',lead:['A'],items:['A1','A3','A4','A5']},
  {id:'A2',title:'Aydınlatma',hint:'Işık planı ve hesabı',members:'A2',lead:['A2'],items:['/aydinlatma/']},
  {id:'G',title:'Kamera, güvenlik ve yangın',hint:'Kamera, alarm, diyafon',members:'G',lead:['G'],items:['G1','G2','G3','G4','G5']},
  {id:'H',title:'Elektrik projeleri',hint:'Proje, keşif ve revizyon',members:'H',lead:['H'],items:['H1','H2','H3','H4']},
@@ -102,12 +102,12 @@ const menu=[
 ];
 function directory(){
  const item=(k,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' href="'+url(k)+'"><span><b>'+nameOf(k)+'</b>'+(desc[k]?'<small>'+desc[k]+'</small>':'')+'</span>'+arrow('right')+'</a>';
- const sections=menu.map(g=>'<section data-family="'+g.id+'" data-members="'+g.members+'"'+(g.label?' data-label="'+g.label+'"':'')+(g.tone?' data-tone="'+g.tone+'"':'')+'><button aria-controls="items-'+g.id+'" aria-expanded="false"><span><b>'+g.title+'</b><small>'+g.hint+'</small></span>'+arrow('right')+'</button><div id="items-'+g.id+'" hidden><button class="menu-return">'+arrow('left')+' Hizmetler</button>'+(g.lead||[]).map(k=>item(k,'lead')).join('')+g.items.map(k=>item(k)).join('')+(g.id==='about'?'<a href="'+localPage('./hakkimizda/')+'#garanti"><span><b>Garanti</b></span>'+arrow('right')+'</a>'+btn('İletişim','contact','')+btn('Teklif al','request',''):'')+'</div></section>').join('');
+ const sections=menu.map(g=>'<section data-family="'+g.id+'" data-members="'+g.members+'"'+(g.label?' data-label="'+g.label+'"':'')+(g.tone?' data-tone="'+g.tone+'"':'')+'><button aria-controls="items-'+g.id+'" aria-expanded="false"><span><b>'+g.title+'</b><small>'+g.hint+'</small></span>'+arrow('right')+'</button><div id="items-'+g.id+'" hidden><button class="menu-return">'+arrow('left')+' Hizmetler</button>'+(g.lead||[]).map(k=>item(k,'lead')).join('')+g.items.map(k=>item(k)).join('')+(g.id==='about'?'<a href="'+localPage('./hakkimizda/')+'#garanti"><span><b>Garanti</b></span>'+arrow('right')+'</a>'+btn('İletişim','contact','')+btn('Teklif al','request','')+'<button type="button" data-cerez>Çerez tercihleri</button>':'')+'</div></section>').join('');
  const quick=[['Kamera','kamera'],['Pano','pano'],['Arıza','ariza'],['Şarj istasyonu','sarj'],['Sulama','sulama'],['Aydınlatma','aydinlatma'],['Proje','proje']].map(([t,q])=>'<button type="button" data-q="'+q+'">'+t+'</button>').join('');
  return '<div class="directory"><form role="search"><input type="search" class="finder" autocomplete="off" aria-label="Hizmet veya araç ara" placeholder="Hizmet veya araç ara: kamera, pano, arıza, sulama"><button aria-label="Ara">'+arrow('right')+'</button></form><div class="matches" aria-live="polite" hidden></div><div class="browse"><div class="quick"><span>Sık aranan</span>'+quick+'</div><div class="groups">'+sections+'</div></div></div>';
 }
 function setupGroups(root){
- const groups=root.querySelector('.groups'),all=[...groups.children],mobile=matchMedia('(max-width:760px)');
+ const groups=root.querySelector('.groups'),all=[...groups.children],mobile=matchMedia(document.querySelector('link[href^="phone.css"]')?.media||'(max-width:760px)'); // tek sütunlu menü phone.css ile gelir
  let timer;
  const toggle=(s,focus=false)=>{
   clearTimeout(timer);
@@ -265,6 +265,10 @@ function render(){
  main.firstElementChild?.valley?.destroy();
  motion?.abort();
  const id=ids.find(k=>k.toLowerCase()===(key.startsWith('teklif-')?key.slice(7):key))||aliases[key]||'Bolge';
+ // Tanınmayan adres ana sayfayı ve hizmet listesini açar, ziyaretçi yanlış bağlantıyı fark eder
+ const taninmadi=raw&&id==='Bolge'&&!['bolge','hero','hizmetler','teknik','teklif','hakkimizda','garanti'].includes(key)&&!/^(teklif|proje)-/.test(key)&&key!=='yorumlar'&&!Object.hasOwn(morePages,key)&&!main.hasAttribute('data-company');
+ // Ana sayfanın tek adresi /
+ if(key==='bolge'&&/^http/.test(location.protocol)&&!main.hasAttribute('data-company'))history.replaceState(history.state,'',location.pathname.replace(/index\.html$/,'')+location.search);
  if(id==='F1'){location.replace(localPage('./sulama/'));return}
  if(key==='hakkimizda'){location.replace(localPage('./hakkimizda/'));return}
  removeMaps();
@@ -290,6 +294,7 @@ function render(){
  if(key==='hizmetler'||key==='teknik')openPanel('all',main.querySelector('header [data-action=all]'));
  if(raw!=='Isletme'&&['maliyet','isletme'].includes(key))document.getElementById(key)?.scrollIntoView();
  if(key==='teklif'||key.startsWith('teklif-')){openPanel('request')}
+ if(taninmadi){openPanel('all');panel.querySelector('#panel-title').textContent='Aradığınız sayfa bulunamadı'}
 }
 const observer=new ResizeObserver(align);
 function align(){
@@ -374,7 +379,7 @@ function openPanel(kind,trigger,hover=false){
   panel.style.setProperty('--edge',Math.round(rect.bottom+6)+'px');
   panel.style.setProperty('--center',Math.round(rect.x+rect.width/2)+'px');
  }
- const title=({all:'Tüm hizmetler',tools:'Teknik araçlar',request:'Talep oluştur',contact:'İletişim'})[kind];
+ const title=({all:'Tüm hizmetler',tools:'Hesaplama araçları',request:'Talep oluştur',contact:'İletişim'})[kind];
  const contact='<a href="tel:+905340140949">Burak Bircan (SMM) · 0534 014 09 49</a><a href="tel:+905378754414">İkinci telefon · 0537 875 44 14</a>';
  const body={all:directory(),tools:toolList.map(([k,t])=>a(k,t)).join(''),contact:contact+contactInfo()+btn('Teklif al'),request:requestForm(current)}[kind];
  panel.innerHTML='<button class="close" aria-label="Kapat">×</button><h2 id="panel-title">'+title+'</h2>'+body+(backToMenu?btn('Hizmetlere dön','all','back-menu','left'):'');
@@ -388,7 +393,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('a,button');
  if(e.target===panel){const bounds=panel.getBoundingClientRect();if(e.clientX<bounds.left||e.clientY<bounds.top||e.clientX>bounds.right||e.clientY>bounds.bottom)dismissMenu(true)}
  if(el?.dataset.action)openPanel(el.dataset.action,el);
- else if(el?.classList.contains('close')||el?.matches('dialog a'))dismissMenu(el.classList.contains('close'));
+ else if(el?.classList.contains('close')||el?.matches('dialog a,dialog [data-cerez]'))dismissMenu(el.classList.contains('close'));
  if(el?.matches('a[href^="#"]')&&el.hash===location.hash){if(['#teklif','#hizmetler'].includes(el.hash)){render();return}window.scrollTo(0,0);main.focus({preventScroll:true})}
 });
 let motion;

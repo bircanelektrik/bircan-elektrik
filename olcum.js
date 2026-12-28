@@ -12,6 +12,7 @@
     #bircan-privacy div{display:flex;gap:8px}
     #bircan-privacy button{cursor:pointer;text-align:center;flex:1;background:#15574e;color:white;border:0;border-radius:7px;min-height:44px;padding:6px 10px;font:600 14px system-ui}
     #bircan-privacy button[aria-label]{min-height:32px;padding:4px 8px;font:12px system-ui;background:#152623dc}
+    body:has(.ft-cerez) #bircan-privacy>button{display:none}
   </style><button type="button" aria-label="Çerez tercihleri" hidden>Çerezler</button>
   <section hidden><strong>Çerez tercihleri</strong>
   <p>İzin verirseniz ziyaretleri ve iletişim düğmelerine tıklamaları Google Analytics ile ölçeriz. Tercihinizi Çerezler düğmesinden değiştirebilirsiniz. <a href="/gizlilik/" style="color:inherit;text-decoration:underline">Gizlilik ve KVKK metni</a></p>
@@ -57,6 +58,8 @@
     }
   }
   edit.onclick=()=>{show(true);no.focus()};
+  // Ana sayfada bölge metninin üstüne gelmemesi için düğme alt şeritte durur
+  document.addEventListener('click',e=>{if(e.target.closest('[data-cerez]'))edit.onclick()});
   no.onclick=()=>choose(false);
   yes.onclick=()=>{window['ga-disable-'+id]=false;choose(true)};
   document.body.append(box);
