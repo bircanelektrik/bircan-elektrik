@@ -159,9 +159,19 @@ function wordScore(t,ws,hi,lo){
  }
  return best
 }
+const dolgu=new Set('bir ve ile icin cok ne mi mu istiyorum istiyoruz lazim gerek gerekiyor geliyor benim bizim'.split(' '));
 function searchHits(q){
  searchIndex||=buildIndex();
- const tokens=q.split(/\s+/).filter(Boolean);
+ const tokens=q.split(/\s+/).filter(Boolean),tam=tamEslesme(q,tokens);
+ return tam.length||tokens.length<2?tam:kismiEslesme(tokens.filter(t=>!dolgu.has(t)))
+}
+// Bütün kelimeleri taşıyan hizmet yoksa: eşleşen kelimeler toplanır, az hizmette geçen (ayırt edici) kelime daha ağır basar.
+function kismiEslesme(tokens){
+ const puan=tokens.map(t=>searchIndex.map(e=>Math.max(wordScore(t,e.tw,10,6),wordScore(t,e.ow,4,3))));
+ const agirlik=puan.map(p=>1/Math.max(1,p.filter(Boolean).length));
+ return searchIndex.map((e,n)=>({e,n,sum:puan.reduce((s,p,i)=>s+p[n]*agirlik[i],0)})).filter(h=>h.sum).sort((x,y)=>y.sum-x.sum||x.n-y.n).slice(0,5).map(h=>h.e)
+}
+function tamEslesme(q,tokens){
  return searchIndex.map((e,n)=>{
   let sum=0;
   for(const t of tokens){

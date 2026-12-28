@@ -4,7 +4,8 @@
 
 /* ── HESAP ── */
 var SL = {
-  U: { mono: 220, tri: 380 },
+  U: { mono: 230, tri: 400 },                     // anma gerilimi (TS EN 60038)
+  isinma: 1.2,                                    // 20 °C'den tam yük sıcaklığına (~70 °C) direnç artışı
   sigorta: [6, 10, 16, 20, 25, 32, 40, 50, 63],   // otomatik sigorta
   tms: [80, 100, 125, 160, 200],                  // üzeri kompakt şalter
   rcd: [25, 40, 63, 80, 100, 125, 160, 200],
@@ -96,17 +97,22 @@ function calcGD() {
   el('gd-formula').textContent = 'ΔU = ' + (faz === 'tri' ? '√3' : '2') + ' × I × L × cosφ ÷ (S × k)';
   if (!iOk || !lOk) {
     el('gd-pct').textContent = el('gd-volt').textContent = '—';
-    st.dataset.durum = 'bos'; st.textContent = 'Akım ve uzunluk için sıfırdan büyük değer girin.';
+    st.dataset.durum = 'bos'; st.textContent = 'Doğrulanamadı. Akım ve uzunluk için sıfırdan büyük değer girin.';
     return;
   }
-  var yuzde = function (s) { return slDusum(I, L, s, faz, k, pf) / SL.U[faz] * 100; }, dp = yuzde(mm);
+  var yuzde = function (s) { return slDusum(I, L, s, faz, k, pf) / SL.U[faz] * 100; }, dp = yuzde(mm), sicak = dp * SL.isinma, sinirYaz = '%' + tr(sinir, sinir % 1 ? 1 : 0);
   el('gd-pct').textContent = '%' + tr(dp, 2); el('gd-volt').textContent = tr(slDusum(I, L, mm, faz, k, pf), 2) + ' V';
   var sorun = [];
   if (!Iz) sorun.push('Alüminyumda 16 mm² altı kullanılmaz.');
   else if (I > Iz) sorun.push('Kablo bu akımı taşımaz, sınırı ' + Iz + ' A.');
-  if (dp > sinir) sorun.push('Gerilim düşümü %' + tr(sinir, sinir % 1 ? 1 : 0) + ' sınırını aşıyor.');
-  if (!sorun.length) { st.dataset.durum = 'uygun'; st.textContent = '✓ Uygun. Hem akım hem gerilim düşümü sınırın içinde.'; return; }
-  var uygun = SL.kesit.find(function (s) { return slKapasite(s, faz, al) >= I && yuzde(s) <= sinir; });
+  if (dp > sinir) sorun.push('Gerilim düşümü ' + sinirYaz + ' sınırını aşıyor.');
+  if (!sorun.length && sicak <= sinir) { st.dataset.durum = 'uygun'; st.textContent = '✓ Bu hat için uygun. Kablo ısındığında da gerilim düşümü yaklaşık %' + tr(sicak, 2) + ', ' + sinirYaz + ' sınırının içinde.'; return; }
+  var uygun = SL.kesit.find(function (s) { return slKapasite(s, faz, al) >= I && yuzde(s) * SL.isinma <= sinir; });   // öneri sıcak kabloda da sınırda kalır
+  if (!sorun.length) {
+    st.dataset.durum = 'kosullu';
+    st.textContent = 'Koşullu uygun. Soğuk kabloda sınırın içinde, tam yükte ısınınca düşüm yaklaşık %' + tr(sicak, 2) + ' olur ve ' + sinirYaz + ' sınırını aşar.' + (uygun ? ' Güvenli tarafta kalmak için ' + mmYaz(uygun) + ' seçin.' : ' Hat projede ayrıca hesaplanır.');
+    return;
+  }
   st.dataset.durum = 'asim';
   st.textContent = '✗ ' + sorun.join(' ') + (uygun ? ' En az ' + mmYaz(uygun) + ' gerekir.' : ' 50 mm² de yetmiyor, hat projede ayrıca hesaplanır.');
 }

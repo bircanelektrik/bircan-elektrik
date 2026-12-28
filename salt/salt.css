@@ -17,6 +17,7 @@
 .sl-sonuc p:empty{display:none}
 .salt #gd-result .sl-durum{padding:.65em .8em;font-size:1em;font-weight:620;background:#ffffff1f}
 .salt #gd-result .sl-durum[data-durum=uygun]{background:#e3f4e6;color:#14532d!important}
+.salt #gd-result .sl-durum[data-durum=kosullu]{background:#fdf1d3;color:#6b4500!important}
 .salt #gd-result .sl-durum[data-durum=asim]{background:#fdeae5;color:#8c2413!important}
 .sl-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em 1.4em;margin:0 0 .8em}
 .sl-liste dt{font-size:.9em;color:#4e605c}.sl-liste dd{margin:0;font-weight:680;font-size:1.12em}

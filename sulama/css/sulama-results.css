@@ -783,6 +783,7 @@
 .sulama-detay .sd-group {background:#e7ede4;color:#2f5239;}
 .sulama-detay .sd-warning {background:#fff0ea;color:#802e26;}
 .sulama-detay .sd-pass {color:#296339;font-weight:650;}
+.sulama-detay .sd-unknown {color:#7a4b00;font-weight:650;}
 .sulama-detay .sd-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;margin:12px 0;}
 .sulama-detay .sd-facts div {border-top:1px solid #bdc9bd;padding-top:6px;}
 .sulama-detay dt {color:#48564c;}

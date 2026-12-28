@@ -660,7 +660,7 @@ function parseBomQuantity(raw){
 const FIYAT_KADEMELERI = {
   ekonomik:{id:'ekonomik', ad:'Ekonomik', mensei:'Çin / Tayvan', menseiKod:'cin', profil:'maliyet', not:'Çin / Tayvan menşeli, işlevsel ürünler (ör. Chint, Frecon, INVT, Mexxsun).'},
   kaliteli:{id:'kaliteli', ad:'Kaliteli', mensei:'Avrupa', menseiKod:'avrupa', profil:'uzunomur', not:'Avrupa menşeli ürünler (ör. Lovato, Schneider, Legrand, ABB).'},
-  uzunomur:{id:'uzunomur', ad:'Uzun ömür paketi', mensei:'Avrupa + ekler', menseiKod:'avrupa', profil:'uzunomur', paket:true, not:'Kaliteli kademe + elzem olmayan ama ömrü uzatan ekler (yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme).'}
+  uzunomur:{id:'uzunomur', ad:'Uzun ömür paketi', mensei:'Avrupa + ekler', menseiKod:'avrupa', profil:'uzunomur', paket:true, not:'Kaliteli kademe + ön hesapta zorunlu çıkmayan ekler (yumuşak yol verici, AC parafudr, dV/dt filtresi, enerji izleme). Zorunlu çıkan ek her kademeye girer.'}
 };
 const FIYAT_KADEME_SIRASI = ['ekonomik', 'kaliteli', 'uzunomur'];
 function fiyatKademesi(){ return FIYAT_KADEMELERI[S.fiyatKademe] ? S.fiyatKademe : 'kaliteli'; }

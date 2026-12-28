@@ -94,8 +94,8 @@
           for (const [key] of fields) {
             const cell = row.insertCell();
             if (key === 'uygun') {
-              cell.textContent = line.uygun === true ? '✓ Uygun' : line.uygun === false ? '⚠ Uygun değil' : 'Belirtilmedi';
-              if (line.uygun === true) cell.className = 'sd-pass';
+              cell.textContent = line.uygun === true ? '✓ Uygun' : line.uygun === false ? '⚠ Uygun değil' : 'Doğrulanamadı';
+              cell.className = line.uygun === true ? 'sd-pass' : line.uygun === false ? '' : 'sd-unknown';
             } else cell.textContent = display(line[key]);
           }
         }

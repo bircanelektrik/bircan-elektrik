@@ -184,7 +184,10 @@ const Pano=(()=>{
  let evMarka=['Tesla','Vestel','Schneider Electric','ABB','Siemens','Wallbox','Easee'],saltMarka=['Schneider Electric','ABB','Siemens','Legrand','Eaton'];
  const ONER='Siz tavsiye edin',MESAFE=['0–5 m','5–10 m','10–20 m','20–30 m','30–50 m','50 m üzeri','Elle yazacağım',BILMIYORUM];
  const evGucYaz=v=>v.guc==='Diğer'?(v.gucNot?v.gucNot+' kW':''):biliniyor(v.guc)?v.guc:'';
- const evFaz=v=>evGuc.find(g=>g[0]===v.guc&&/faze/.test(g[1]))?.[1]||(/^(Mono|Tri)faze/.exec(v.altyapi||'')?.[0]??'');
+ // EV-01: 11 kW ve üzeri cihaz ile monofaze altyapı birlikte seçilmişse talep ilerler ama özet, çıktı ve mesajda açıkça uyarılır.
+ const evUyumsuz=v=>/^Monofaze/.test(v.altyapi||'')&&(/^(11|22) kW/.test(v.guc||'')||v.guc==='Diğer'&&K.sayi(v.gucNot)>7.4);
+ const evUyari=v=>evUyumsuz(v)?'<p class="pn-read warn pn-uyumsuz" role="note"><strong>Faz uyumsuzluğu:</strong> '+esc(evGucYaz(v))+' şarj cihazı trifaze besleme ister, seçtiğiniz altyapı monofaze. Bu hâliyle kurulamaz. Trifazeye geçiş (güç artışı ve proje gerekebilir) veya en fazla 7,4 kW monofaze cihaz seçeneğini teklifte değerlendiririz.</p>':'';
+ const evFaz=v=>evUyumsuz(v)&&v.guc==='Diğer'?'':evGuc.find(g=>g[0]===v.guc&&/faze/.test(g[1]))?.[1]||(/^(Mono|Tri)faze/.exec(v.altyapi||'')?.[0]??'');
  const evMesafe=v=>v.mesafe==='Elle yazacağım'?(v.mesafeNot?v.mesafeNot+' m':''):biliniyor(v.mesafe)?v.mesafe:'';
  const evSalt=v=>v.salt==='Diğer'?v.saltNot||'Diğer':v.salt;
  const mesafeSor=()=>secim('mesafe','Yaklaşık kablo mesafesi',MESAFE,{ipucu:'Elektriğin alınacağı yerle şarj cihazı arasında kablonun izleyeceği yol. Kuş uçuşu değil, duvar ve tavan boyunca düşünün.'})+(V().mesafe==='Elle yazacağım'?giris('mesafeNot','Mesafe',{birim:'m',mod:'decimal',max:6}):'');
@@ -195,7 +198,6 @@ const Pano=(()=>{
    {baslik:'Bilgileri gönderin, biz planlayalım',html:()=>giris('model','Şarj cihazının markası ve modeli',{ornek:'Bilmiyorsanız fotoğrafını ekleyin'})+yukle('cihaz','Şarj cihazı veya etiketi','foto','Cihazı henüz almadıysanız boş bırakın.')+panoFoto()+yukle('kurulumYeri','Kurulum yapılacak alan','foto','Park yerini ve cihazın takılacağı duvarı gösterin.')+mesafeSor()+alan('ek','İhtiyacınız ve beklentileriniz','Örn. Evimin önündeki park yerinde gece şarj etmek istiyorum.'),
     kontrol:()=>tumDosyalar().length||v.model?.trim()||(v.ek||'').trim().length>=10?'':'Bir fotoğraf ekleyin veya ihtiyacınızı kısaca yazın.'}];
   if(!v.basla)return [ilk];
-  const ucFaz=/^(11|22) kW/.test(v.guc||'')&&/^Monofaze/.test(v.altyapi||'');
   return [ilk,
    {baslik:'Şarj cihazınız',html:()=>secim('guc','Şarj gücü',evGuc,{ipucu:'Cihazın etiketinde veya ürün sayfasında kW olarak yazar.'})+(v.guc==='Diğer'?giris('gucNot','Şarj gücü',{birim:'kW',mod:'decimal',max:6}):'')+
      secim('cihazMarka','Şarj cihazının markası',[...evMarka,'Diğer','Henüz satın almadım'])+(v.cihazMarka==='Diğer'?giris('cihazMarkaNot','Marka'):'')+
@@ -205,7 +207,7 @@ const Pano=(()=>{
    {baslik:'Kurulum yeri ve elektrik',html:()=>secim('yer','Nerede kullanılacak?',['Müstakil ev veya villa','Apartman','Site','Kapalı otopark','Açık otopark','Fabrika','İş yeri','Diğer'])+(v.yer==='Diğer'?giris('yerNot','Kullanım yerini yazın'):'')+
      secim('besleme','Elektrik nereden alınacak?',['Dairemin sayacından','Mevcut elektrik panosundan','Apartman veya site ortak hattından','Ayrı elektrik aboneliğinden','Yeni bir besleme hattı çekilecek','Bilmiyorum, siz değerlendirin'])+
      secim('altyapi','Elektrik altyapınız',['Monofaze 230 V','Trifaze 400 V',BILMIYORUM],{ipucu:'Panonuzdaki ana sigorta tek veya iki kutupluysa genellikle monofaze, üç veya dört kutupluysa trifazedir.'})+
-     (ucFaz?not('11 ve 22 kW cihazlar üç fazlı besleme ister. Trifazeye geçiş için güç artışı ve proje gerekebilir. Bunu teklifte ayrıca belirtiriz.'):'')+
+     evUyari(v)+
      mesafeSor()+panoFoto(),kontrol:()=>v.yer?v.besleme?'':'Elektriğin nereden alınacağını seçin.':'Kullanım yerini seçin.'},
    {baslik:'Pano kutusu',html:()=>secim('ortam','Pano nerede duracak?',['İç ortam','Kapalı fakat nemli ortam','Dış ortam, üstü kapalı','Doğrudan yağmur alan yer'])+
      secim('govde','Gövde',[['Plastik','Hafif, paslanmaz.'],['Metal','Darbeye karşı daha dayanıklı.'],[ONER]])+
@@ -259,6 +261,7 @@ const Pano=(()=>{
   const yer={'Müstakil ev veya villa':'Evimde','Apartman':'Apartmanımızda','Site':'Sitemizde','Kapalı otopark':'Kapalı otoparkta','Açık otopark':'Açık otoparkta','Fabrika':'Fabrikamızda','İş yeri':'İş yerimde'}[v.yer],oz=[evGucYaz(v),evFaz(v).toLocaleLowerCase('tr')].filter(Boolean).join(' ');
   const cog=K.sayi(v.adet)>1;
   s.push([yer?yer+' kullanacağım':'Kullanacağım',oz,'elektrikli araç şarj '+(cog?'cihazlarım':'cihazım')+' için koruma panosu hazırlamanızı istiyorum.'].filter(Boolean).join(' '));
+  if(evUyumsuz(v))s.push('DİKKAT, faz uyumsuzluğu: '+evGucYaz(v)+' şarj cihazı trifaze besleme ister, mevcut altyapım monofaze. Trifazeye geçişin veya daha düşük güçlü monofaze cihazın değerlendirilmesini rica ediyorum.');
   const bes={'Dairemin sayacından':'Elektrik dairemin sayacından alınacak.','Mevcut elektrik panosundan':'Elektrik mevcut panomdan alınacak.','Apartman veya site ortak hattından':'Elektrik ortak kullanım hattından alınacak.','Ayrı elektrik aboneliğinden':'Elektrik ayrı bir abonelikten alınacak.','Yeni bir besleme hattı çekilecek':'Yeni bir besleme hattı çekilecek.'}[v.besleme]||'Beslemenin nereden yapılacağını sizin değerlendirmenizi istiyorum.';
   s.push(bes+(evMesafe(v)?' Yaklaşık kablo mesafesi '+evMesafe(v)+'.':''));
   const k=[{'İç ortam':'iç ortama uygun','Kapalı fakat nemli ortam':'nemli ortama uygun','Dış ortam, üstü kapalı':'dış ortama uygun','Doğrudan yağmur alan yer':'yağmur alan dış ortama uygun'}[v.ortam],{Plastik:'plastik gövdeli',Metal:'metal gövdeli'}[v.govde],{'Sıva üstü':'sıva üstü','Sıva altı':'sıva altı','Ayaklı':'ayaklı'}[v.montaj],{'Şeffaf':'şeffaf kapaklı','Opak':'opak kapaklı','Kilitli':'kilitli kapaklı'}[v.kapak]].filter(Boolean);
@@ -271,7 +274,7 @@ const Pano=(()=>{
  }
  function yazdir(){
   const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.append(f);
-  const d=f.contentDocument;d.open();d.write('<!doctype html><html lang="tr"><title>Araç şarj panosu '+talepNo()+'</title><style>body{font:12pt/1.5 Inter,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0}small{color:#555}dl{margin:18pt 0}dl div{display:flex;justify-content:space-between;gap:20pt;border-top:1px solid #ccc;padding:5pt 0}dt{color:#555}dd{margin:0;text-align:right}pre{white-space:pre-wrap;font:inherit;border-top:1px solid #ccc;padding-top:12pt}</style><h1>Araç şarj panosu talebi</h1><small>Bircan Elektrik Mühendislik · 0534 014 09 49 · '+talepNo()+' · '+new Date().toLocaleDateString('tr-TR')+'</small>'+(evHizli()?evTablo(false):'')+'<pre>'+esc(metin())+'</pre><small>Fiyat teklifi talebidir. Malzeme ve değerler teknik değerlendirmeden sonra kesinleşir.</small></html>');d.close();
+  const d=f.contentDocument;d.open();d.write('<!doctype html><html lang="tr"><title>Araç şarj panosu '+talepNo()+'</title><style>body{font:12pt/1.5 Inter,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0}small{color:#555}dl{margin:18pt 0}dl div{display:flex;justify-content:space-between;gap:20pt;border-top:1px solid #ccc;padding:5pt 0}dt{color:#555}dd{margin:0;text-align:right}pre{white-space:pre-wrap;font:inherit;border-top:1px solid #ccc;padding-top:12pt}</style><h1>Araç şarj panosu talebi</h1><small>Bircan Elektrik Mühendislik · 0534 014 09 49 · '+talepNo()+' · '+new Date().toLocaleDateString('tr-TR')+'</small>'+(evHizli()?evUyari(V())+evTablo(false):'')+'<pre>'+esc(metin())+'</pre><small>Fiyat teklifi talebidir. Malzeme ve değerler teknik değerlendirmeden sonra kesinleşir.</small></html>');d.close();
   f.contentWindow.onafterprint=()=>setTimeout(()=>f.remove(),500);f.contentWindow.focus();f.contentWindow.print()
  }
  // ---- adımlar ----
@@ -356,7 +359,7 @@ const Pano=(()=>{
   if(d.metin==null||d.metin===d.oto)d.metin=oto;else if(d.oto!==oto)degisti=true;
   if(!degisti)d.oto=oto;sakla();
   const paylas=n&&navigator.canShare?.({files:tumDosyalar().map(x=>x.file)});
-  return (evHizli()?evTablo(true):'')+'<div class="pn-field"><label for="pn-metin">Talep metni. İsterseniz düzenleyin.</label><textarea id="pn-metin" rows="14" maxlength="3000">'+esc(d.metin)+'</textarea></div>'+
+  return (evHizli()?evUyari(V())+evTablo(true):'')+'<div class="pn-field"><label for="pn-metin">Talep metni. İsterseniz düzenleyin.</label><textarea id="pn-metin" rows="14" maxlength="3000">'+esc(d.metin)+'</textarea></div>'+
    (degisti?'<p class="pn-read warn">Cevaplarınız değişti, metin eski hâliyle duruyor. <button type="button" class="pn-link" data-is="yenile">Metni yenile</button></p>':'')+
    (n?'<div class="pn-check"><b>'+n+' dosya eklediniz</b><p>'+(PANO_API?'Dosyalar talebinizle birlikte gönderilir.':'WhatsApp bağlantısı dosyaları kendiliğinden taşıyamaz. Mesajı gönderdikten sonra dosyaları aynı sohbete ekleyin. Talep numaranız: <strong>'+talepNo()+'</strong>')+'</p>'+(!PANO_API&&paylas?'<button type="button" class="pn-btn" data-is="paylas">Metni dosyalarla birlikte paylaş</button><p>Açılan ekranda WhatsApp’ı ve Bircan Elektrik sohbetini (0534 014 09 49) seçin.</p>':'')+'</div>':'')+
    '<div class="pn-send"><button type="button" class="cta" data-is="gonder">'+turler[kind].gonder+(PANO_API?'':' '+arrow())+'</button>'+(PANO_API?'<button type="button" class="pn-btn" data-is="whatsapp">WhatsApp üzerinden ilet</button>':'')+'<button type="button" class="pn-btn" data-is="posta">E-posta ile ilet</button><button type="button" class="pn-btn" data-is="kopya">Metni kopyala</button>'+(kind===5?'<button type="button" class="pn-btn" data-is="yazdir">Yazdır veya PDF kaydet</button>':'')+'</div>'+(kind===5?not('Teklif istemeniz satın alma veya ödeme zorunluluğu doğurmaz.'):'')+

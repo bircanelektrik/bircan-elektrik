@@ -314,8 +314,8 @@ function panoCihazSec(I, kW, mono, vfd){
 // Dış denetim #15: akım verilirse (pano cihaz akımı) o kullanılır; yoksa güçten tahmin.
 function nhSigortaA(kW, akim){ const I = (akim > 0 ? akim : motorCurrentEstimate(kW)) * 1.6; return [6,10,16,20,25,32,40,50,63,80,100,125,160].find(a => a >= I) || 160; }
 function motorCurrentEstimate(kW){
-  // Ön keşif varsayımı: 380 V trifaze, motor verimi 0,88 ve cosφ 0,85.
-  return kW * 1000 / (Math.sqrt(3) * 380 * 0.88 * 0.85);
+  // SL-13 (28.12.2026): tek gerilim kabulü 400 V. Verim motorAkimTahmini ile aynı tablodan; akım eski 380 V / η 0,88 kabulünün altına düşmez.
+  return kW * 1000 / (Math.sqrt(3) * 400 * Math.min(0.836, subMotorEta(kW)) * 0.85);
 }
 function estimateNozzleDiameter(flowM3h){
   if(flowM3h<=0.9) return '4.0 mm';
@@ -1022,7 +1022,7 @@ function motorCurrent(kW, opts){
   // Etiket cosφ girildiyse (isteğe bağlı) aynı verim kabulüyle onu kullan; yoksa tipik 0,85.
   const cf = o.cosfi > 0.5 && o.cosfi <= 1 ? o.cosfi : 0.85;
   if(o.phase === 'mono') return kW * 1000 / (230 * 0.75 * cf);
-  return cf === 0.85 ? motorCurrentEstimate(kW) : kW * 1000 / (Math.sqrt(3) * 380 * 0.88 * cf);
+  return motorCurrentEstimate(kW) * 0.85 / cf;
 }
 function voltageDropPct(I, L, section, material, phase){
   const rho = CABLE_RHO[material] || CABLE_RHO.Cu;
@@ -1078,7 +1078,7 @@ function chooseCableSection(kW, lengthM, dropLimitPct){
   const I = motorCurrentEstimate(kW);
   const minIz = minSectionForIz('H07RN-F', I) || 2.5;
   const limit = Math.max(0.01, (dropLimitPct || 3) / 100);
-  const required = Math.sqrt(3) * I * lengthM * 0.0225 / (380 * limit);
+  const required = Math.sqrt(3) * I * lengthM * 0.0225 / (400 * limit);
   const size = CABLE_SECTIONS.find(a => a >= Math.max(2.5, minIz, required));
   return size && size <= 120 ? '4 x '+size+' mm²' : 'Kesit için özel projelendirme gerekli';
 }
@@ -1272,13 +1272,13 @@ function addElectricalBom(items, s, o){
 
   // 2) Pompa devresi: pano → kuyu ağzı (NYY) + kuyu ağzı → motor (H07RN-F). Trafo→motor toplam ≤ %5.
   const budget = Math.min(o.budgetPct > 0 ? o.budgetPct : 3, 5 - (feeder ? feeder.dropPct : 0));
-  const pc = sizePumpCircuit(s.secPompGuc, o.surfaceEachM, o.wellEachM, budget, {...mo, upstreamPct: feeder ? feeder.dropPct : 0});
+  const pc = sizePumpCircuit(s.secPompGuc, o.surfaceEachM, o.wellEachM, budget, {...mo, upstreamPct:(feeder ? feeder.dropPct : 0) + (o.existingWellPct || 0)});
   let surfaceSpec = pc.ok ? pc.surface : null;
   if(pc.ok && o.uzunOmur){
     const i = CABLE_SECTIONS.indexOf(surfaceSpec.section);
     if(i >= 0 && i < CABLE_SECTIONS.length-1) surfaceSpec = cableSpec('NYY', CABLE_SECTIONS[i+1], surfaceSpec.cores === 3 ? monoDamar('NYY', CABLE_SECTIONS[i+1]) : 4);
   }
-  const akimNot = 'I≈' + (pc.I||0).toFixed(1) + ' A' + (mo.estimatedText ? ' (tahmini: ' + mo.estimatedText + ')' : mo.nominalA > 0 ? ' (motor etiketi)' : ' (tahmini; η 0,88, cosφ ' + String(mo.cosfi > 0 ? mo.cosfi : 0.85).replace('.', ',') + ')');
+  const akimNot = 'I≈' + (pc.I||0).toFixed(1) + ' A' + (mo.estimatedText ? ' (tahmini: ' + mo.estimatedText + ')' : mo.nominalA > 0 ? ' (motor etiketi)' : ' (tahmini; 400 V, cosφ ' + String(mo.cosfi > 0 ? mo.cosfi : 0.85).replace('.', ',') + ')');
   const wellExisting = !!o.wellCableExisting;
   if(pc.ok){
     const wellNote = pc.well.label + ' · kuyu ağzı → motor ' + fmt(o.wellEachM) + ' m (askı + ek payı). ΔU kuyu içi %' + fmt(pc.dropWellPct) +

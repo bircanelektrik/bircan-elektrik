@@ -137,11 +137,14 @@ function renderElectricQuote(){
   }
   var c = r.circuit, f = r.feeder, u = r.inputsUsed;
   var keep = S.kuyuMontaj === 'mevcut';
+  var td = r.gerilimDusumu;   // SL-01: kuyu içi kablo bilinmiyorsa toplam doğrulanamaz
   var kablo = c && c.ok
     ? '<li>Pano/sürücü → kuyu başı (yeni): <b>' + esc(c.surface.label) + '</b> (ΔU %' + tr(c.dropSurfacePct) + ')</li>' +
       (keep ? '<li>Kuyu başı → motor: mevcut dalgıç kablo kalıyor; yenilenmez, fiyatlanmaz.</li>' : '<li>Kuyu başı → motor (yeni): <b>' + esc(c.well.label) + '</b> (ΔU %' + tr(c.dropWellPct) + ')</li>') +
       (f ? '<li>Besleme noktası → pano: <b>' + esc(f.spec.label) + '</b> (ΔU %' + tr(f.dropPct) + ')</li>' : '') +
-      '<li>Motor akımı <b>' + tr(c.I.toFixed(1)) + ' A</b> (' + (u.akimKaynak === 'etiket' ? 'etiketten' : 'tahmini') + ')' + (f ? ' · besleme → ' + (keep ? 'kuyu başı' : 'motor') + ' toplam ΔU %' + tr(((f ? f.dropPct : 0) + c.dropPct).toFixed(2)) + ' (sınır %5)' : '') + '</li>'
+      '<li>Motor akımı <b>' + tr(c.I.toFixed(1)) + ' A</b> (' + (u.akimKaynak === 'etiket' ? 'etiketten' : 'tahmini') + ')</li>' +
+      (td.tamMi ? '<li>' + (f ? 'Besleme noktası' : 'Pano/sürücü') + ' → motor toplam ΔU <b>%' + tr(td.bilinenYuzde) + '</b> (sınır %5): <b>' + (td.uygun ? 'uygun' : 'uygun değil') + '</b></li>'
+        : '<li>Bilinen hatlardaki ΔU toplamı <b>%' + tr(td.bilinenYuzde) + '</b>. ' + (td.uygun === false ? 'Kuyu içi kablo hariç %5 sınırı aşılıyor: <b>uygun değil</b>' : 'Motora kadar toplam: <b>doğrulanamadı</b>') + '</li>')
     : '<li class="box err">' + esc(c ? c.reason : 'Kesit hesaplanamadı') + '</li>';
   var z = r.sizing;
   var ges = z ? '<div class="inv-block ges-sizing"><h3>Güneş boyutlandırması</h3><ul>' +
@@ -161,7 +164,9 @@ function renderElectricQuote(){
   var checks = (r.checks || []).length ? '<div class="box warn open-checks"><span><b>Sahada / üründe doğrulanacaklar</b><br>' + r.checks.map(esc).join('<br>') + '</span></div>' : '';
   const dc = r.scenario?.dcCheck;
   const uyumsuz = dc && [dc.vocOk,dc.mpptOk,dc.iOk,dc.mpptMaxOk].includes(false);
-  const ozetUyari = uyumsuz || !c?.ok ? '<p class="box err">Seçilen sistemde teknik uyumsuzluk var. Teklif kesinleşmeden önce teknik kontrolleri inceleyin.</p>' : '';
+  const ozetUyari = (uyumsuz || !c?.ok ? '<p class="box err">Seçilen sistemde teknik uyumsuzluk var. Teklif kesinleşmeden önce teknik kontrolleri inceleyin.</p>' : '') +
+    (td && td.uygun === false ? '<p class="box err">Gerilim düşümü %' + tr(td.bilinenYuzde) + (td.tamMi ? '' : ' (kuyu içi kablo hariç)') + ', %5 sınırını aşıyor. Kablo kesiti veya güzergâh yeniden belirlenmeli.</p>'
+      : td && !td.tamMi ? '<p class="box warn">Bilinen hatlardaki gerilim düşümü %' + tr(td.bilinenYuzde) + '. Kuyu içi kablonun kesiti ve boyu eksik olduğu için toplam gerilim düşümü doğrulanamadı.</p>' : '');
   window._elkSonuc = r;
   // K-31: sistem çıktısı iç maliyet (işçilik, genel gider, kâr, alış) içerir; düğmeler yalnız yönetici girişinden sonra (firma modu).
   var ciktiBtn = typeof isFirmaModu === 'function' && isFirmaModu() ? '<div class="sistem-ciktisi-btns"><button type="button" class="btn btn-sm" data-sistem-ciktisi="kopyala">Sistem çıktısını kopyala</button> <button type="button" class="btn btn-sm" data-sistem-ciktisi="indir">Sistem çıktısını indir (.json)</button> <button type="button" class="btn btn-sm" data-toplu-cikti>Tüm motorlar: 39 teklif (JSON indir)</button><span class="toplu-not"></span></div>' : '';
@@ -383,7 +388,7 @@ function sistemCiktisi(r){
       dizi:s.strings ? s.strings + ' × ' + s.ns : null, dcKoruma:s.dcKoruma ? s.dcKoruma.kalemler.map(function(k){ return k.ad + ' × ' + k.adet + ' (' + (k.spec || '') + ')'; }) : []},
     araHesaplar:{ges:r.sizing ? {pinKw:r.sizing.pinKw, hedefKwp:r.sizing.kwpTarget, tepeKw:r.sizing.peakKw, tepeYuzde:r.sizing.peakPct, prYuzde:r.sizing.prPct, gunlukKwh:r.sizing.supplyKwh, tamGucSaat:r.sizing.fullHours, belirleyici:r.sizing.reason} : null,
       dc:s.dcCheck ? {sogukVoc:s.dcCheck.vocStr, sicakVmp:s.dcCheck.vmpHotStr, azamiDc:s.dcCheck.vdcMax, mpptMin:s.dcCheck.mpptMin, mpptMax:s.dcCheck.mpptMax, iscToplam:s.dcCheck.iscTot, kontroller:{voc:s.dcCheck.vocOk, mppt:s.dcCheck.mpptOk, mpptMax:s.dcCheck.mpptMaxOk, akim:s.dcCheck.iOk, tamGerilim:s.dcCheck.fullOk}} : null,
-      motorDevresi:r.circuit ? {akimA:yuv(r.circuit.I), yuzey:r.circuit.surface && r.circuit.surface.label, kuyuIci:r.circuit.well && r.circuit.well.label, gerilimDusumuYuzde:r.circuit.dropPct, butceYuzde:r.circuit.budgetPct} : null,
+      motorDevresi:r.circuit ? {akimA:yuv(r.circuit.I), yuzey:r.circuit.surface && r.circuit.surface.label, kuyuIci:r.circuit.well && r.circuit.well.label, gerilimDusumuYuzde:r.circuit.dropPct, butceYuzde:r.circuit.budgetPct, toplam:r.gerilimDusumu || null} : null,
       besleme:r.feeder && r.feeder.spec ? {kablo:r.feeder.spec.label, akimA:yuv(r.feeder.I), gerilimDusumuYuzde:r.feeder.dropPct} : null},
     malzeme:(c.rows || []).map(function(x){ return {kalem:x.name, tur:x.labor ? 'işçilik' : 'malzeme', miktar:x.quantity, birim:x.unit, birimFiyat:x.unitPrice, tutar:x.total, kaynak:x.priceSource || x.source || '', tarih:x.priceDate || '', ozellik:x.spec || '', durum:x.unitPrice == null ? 'FİYAT YOK' : ''}; }),
     toplamlar:{yatirimKdvHaric:c.totalInvestment, metin:c.totalInvestmentText, elektrik:c.electric, iscilik:c.laborCost, fiyatiEksik:c.unpricedCore || [], ayriTeklif:c.ayriTeklifKalemleri || []},
@@ -494,6 +499,7 @@ function kademeTablosuHtml(cost){
     var teyit = ((k.fiyatiEksik || []).length || (k.markaUyumsuz || []).length) ? '<div style="margin-top:6px;font-size:12px;opacity:.8">Bazı kalemlerde ürün teyidi gerekir.</div>' : '';
     return fark + marka + teyit;
   };
+  var secenek = (cost.paketSecenekleri || []).map(function(p){ return p.ad; });
   var kart = cost.kademeler.map(function(k){
     var sec = k.id === aktif, ayni = k.id === 'uzunomur' && !k.paketKalemleri.length && kal && Math.abs(kal.toplam - k.toplam) < 0.5;
     var ayniMetin = (cost.paketSecenekleri || []).length ? 'Ek seçilmedi: Kaliteli ile aynı tutar.' : 'Bu sistemde ek gerekmiyor: Kaliteli ile aynı tutar.';
@@ -503,6 +509,7 @@ function kademeTablosuHtml(cost){
       '<div style="font-size:20px;font-weight:700;margin:6px 0 2px;white-space:nowrap">' + esc(k.metin || ledgerTl(k.toplam)) + '</div>' +
       (ayni ? '<div style="font-size:12px;opacity:.8">' + ayniMetin + '</div>' : '') +
       liste('Ekler', k.paketKalemleri, 'inherit') +
+      liste('Bu fiyata dahil değil', secenek.filter(function(x){ return k.paketKalemleri.indexOf(x) < 0; }), 'inherit') +
       (firma ? liste('Fiyatı eksik', k.fiyatiEksik, '#C0392B') +
         liste('Bu menşeiden ürün fiyatı yok (başka menşeiden fiyat kullanıldı)', k.markaUyumsuz, '#B9770E') : musteriAyrinti(k)) + '</div>';
   }).join('');
@@ -514,6 +521,7 @@ function kademeTablosuHtml(cost){
   return '<div class="inv-block fiyat-kademeleri"><h3>Fiyat kademeleri (KDV hariç)</h3>' +
     '<div style="display:flex;flex-wrap:wrap;gap:10px">' + kart + '</div>' +
     (ek ? '<div style="margin-top:10px;font-size:13px"><span style="opacity:.8;margin-right:10px">Uzun ömür paketine girecek ekler:</span>' + ek + '</div>' : '') +
+    '<p class="kademe-guvenlik" style="margin:10px 0 0;font-size:13px">Zorunlu koruma elemanları bütün kademelerde aynıdır; kademeler marka ve ek donanım farkıdır.' + (secenek.length ? ' Yukarıdaki eklerin gerekip gerekmediği keşifte kesinleşir. Tesis veya dağıtım şirketi şartları nedeniyle gerekli bulunan ek, hangi kademeyi seçerseniz seçin teklife girer.' : '') + '</p>' +
     '<div style="margin-top:4px;font-size:12px;opacity:.7">Ayrıntılı malzeme listesi için bir kademeye tıklayın.</div></div>';
 }
 document.addEventListener('click', function(e){

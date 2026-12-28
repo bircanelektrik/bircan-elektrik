@@ -1714,8 +1714,10 @@ function hesapElektrikTeklifi(){
     wellEachM:wellEach, surfaceEachM:panoMesafe + 8, sahaToplamM:Math.max(18, panoMesafe + 8), panoMesafe,
     trafoInputM:trafoM, effectiveTrafoM:hasGrid ? trafoM : 0, hasGridLine:hasGrid, isSolar, isHibrit:system === 'hibrit',
     motorOpts:{nominalA:I, estimatedText, cosfi, phase},
-    wellCableExisting:keepWell, skipWellRow:keepWell, dcRunM, motorCableTotalM, warnings, budgetPct:budget
+    wellCableExisting:keepWell, skipWellRow:keepWell, dcRunM, motorCableTotalM, warnings, budgetPct:budget, existingWellPct:existingDropPct
   });
+  // SL-02 (28.12.2026): kuyu içi düşüm bilinmeden kalkış çökmesi, dolayısıyla yol vericinin gerekip gerekmediği söylenemez.
+  if(hasGrid && wellUnknown) checks.push('Yol verme şekli: kuyu içi kablo bilinmediği için kalkıştaki gerilim çökmesi doğrulanamadı. Yumuşak yol verici gerekirse seçilen fiyat kademesinden bağımsız olarak teklife eklenir.');
   if(isSolar && motorCableTotalM == null) checks.push('dV/dt filtresi: gerekliliği doğrulanacak (sürücü → motor kablo boyu bilinmiyor; sürücü kılavuzundaki azami boyla karşılaştırılmalı).');
   if(isSolar) checks.push('Sürücünün IP sınıfı: IP20 ise havalandırmalı pano kutusu gerekir (modele göre).');
   if(mode === 'sokTak'){
@@ -1771,6 +1773,7 @@ function hesapElektrikTeklifi(){
     inputsUsed:{motorKw:kW, faz:phase, gerilimV:U, verim:+eta.toFixed(3), cosfi, akimA:+I.toFixed(2), akimKaynak:labelA ? 'etiket' : 'tahmini', kuyu:mode,
       askiDerinligiM:keepWell ? null : depth, trafoPanoM:hasGrid ? trafoM : null, panoKuyuM:panoMesafe, dcDiziSurucuM:isSolar ? dcRunM : null, motorKabloToplamM:motorCableTotalM, gunesHedef:isSolar ? target : null}};
   r.panelSahasi = isSolar ? panelSahasiBilgisi(s) : null;
+  r.gerilimDusumu = toplamGerilimDusumu(r);
   r.kabloDetayi = kabloDetayi(r);
   return r;
 }
@@ -1897,6 +1900,19 @@ function dcKorumaSec(dc){
   return {sinif, vReq, iReq, sigortaGerekli, kalemler,
     not:sigortaGerekli ? '' : 'Dizi sigortası gerekmez: ' + np + ' paralel dizide geri akım (' + Math.max(0, np - 1) + ' × ' + P.isc + ' A) panelin azami seri sigortasını (' + P.maxFuse + ' A) aşmaz (IEC 62548).'};
 }
+/* SL-01 (28.12.2026): besleme → motor toplam gerilim düşümü. Mevcut dalgıç kablonun kesiti veya boyu bilinmiyorsa toplam
+   doğrulanamaz: uygun = null döner, yalnız bilinen hatların toplamı verilir. Bilinen kısım tek başına %5'i aşıyorsa sonuç kesin "uygun değil"dir. */
+function toplamGerilimDusumu(r){
+  const c = r && r.circuit, f = r && r.feeder, u = (r && r.inputsUsed) || {};
+  if(!c || !c.ok) return null;
+  let kuyu = c.dropWellPct;
+  if(u.kuyu === 'mevcut'){
+    const sec = Number(S.mevcutKabloKesit) || 0, tot = Number(S.motorKabloToplamM) || 0;
+    kuyu = sec > 0 && tot > 0 ? +voltageDropPct(c.I, Math.max(0, tot - (u.panoKuyuM || 0) - 8), sec, 'Cu', u.faz).toFixed(2) : null;
+  }
+  const bilinen = +((f ? f.dropPct : 0) + c.dropSurfacePct + (kuyu || 0)).toFixed(2);
+  return {bilinenYuzde:bilinen, kuyuYuzde:kuyu, tamMi:kuyu != null, sinirYuzde:5, uygun:bilinen > 5 ? false : kuyu == null ? null : true};
+}
 function kabloDetayi(r){
   if(!r || !r.available) return null;
   const u = r.inputsUsed || {}, c = r.circuit, f = r.feeder, s = r.scenario;
@@ -1926,8 +1942,9 @@ function kabloDetayi(r){
       ekler.push({ad:'Dalgıç kablo eki (reçineli ek seti)', adet:1, yer:'Motor kablosu ile yeni kuyu içi kablonun birleşimi', not:'Su geçirmez; ek sonrası izolasyon (megger) testi.'});
     }
     ekler.push({ad:'Kablo pabucu + klemens', adet:2, yer:'Pano/sürücü çıkışı ve kuyu başı bağlantı kutusu', not:'Kesite uygun sıkma pabucu.'});
-    hat.push({ad:'Pano/sürücü → motor toplam', tur:'AC', kablo:'', uzunlukM:u.motorKabloToplamM, akimA:+c.I.toFixed(1), izA:null, izYeterli:null,
-      gerilimDusumuYuzde:+(c.dropPct + (f ? f.dropPct : 0)).toFixed(2), sinirYuzde:5, uygun:c.dropPct + (f ? f.dropPct : 0) <= 5, kaynak:'İç Tesisleri Yönetmeliği: besleme → motor toplam %5'});
+    const td = toplamGerilimDusumu(r), bas = f ? 'Besleme noktası' : 'Pano/sürücü';
+    hat.push({ad:td.tamMi ? bas + ' → motor toplam' : 'Bilinen hatların toplamı (kuyu içi hariç)', tur:'AC', kablo:'', uzunlukM:td.tamMi ? (u.motorKabloToplamM != null ? +(u.motorKabloToplamM + (f ? u.trafoPanoM || 0 : 0)).toFixed(1) : null) : null, akimA:+c.I.toFixed(1), izA:null, izYeterli:null,
+      gerilimDusumuYuzde:td.bilinenYuzde, sinirYuzde:5, uygun:td.uygun, not:td.tamMi ? '' : 'Kuyu içi kablonun kesiti ve boyu bilinmediği için toplam gerilim düşümü doğrulanamadı.', kaynak:'İç Tesisleri Yönetmeliği: besleme → motor toplam %5'});
   }
   if(s.toplamP > 0 && s.dcCable){
     const d = s.dcCable;
