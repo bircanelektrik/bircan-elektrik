@@ -52,10 +52,17 @@ const tours={
  ['G','Giriş ve saha','Yükleme alanında araç hareketlerini, personel girişinde ise kapıdan geçenleri görebilmek için kamera konumlarını ayrı ayrı değerlendiriyoruz.',35,'G5'],
  ['A5','Filo ve ziyaretçi araçları','Araçlar ne kadar park ediyor, kimler şarj edebilecek, tesis aynı anda ne kadar yük çekiyor? Üçü de panonun boyutunu etkiler.']]
 };
+// Sessiz saha videoları: img/<anahtar>.mp4 ve aynı adlı .webp kapak karesi.
+const clips={
+ 'film-spot-hizasi':'Tavandaki spot sıralarının hizası ve ışıkların sırayla yanması',
+ 'film-isik-dagilimi':'Spotların duvarda, kolonda ve zeminde bıraktığı ışık',
+ 'film-kumanda':'Mağazada lineer LED hatlarının ve spotların kumandayla sırayla yanması'
+};
 function filmShot(key,i){
  const first=i?'':' live';
  if(key==='saha-tabliye')return '<img class="frame'+first+'" src="img/saha-tabliye.webp?v=18" alt="Tabliye donatısı arasındaki elektrik boruları" decoding="async">';
  if(key==='v5-a1-montaj')return '<picture class="frame dual-shot fitting"><source media="(min-width:801px) and (max-aspect-ratio: 2/1)" srcset="img/v5-a1-montaj-dikey.webp"><img src="img/v5-a1-montaj.webp" alt="Anahtar ve topraklı prizin lazer ve su terazisiyle son kontrolü" decoding="async"></picture>';
+ if(clips[key])return '<span class="frame clip'+first+'"><video muted loop playsinline preload="none" poster="img/'+key+'.webp" src="img/'+key+'.mp4" width="720" height="1280" aria-label="'+esc(clips[key])+'"></video><button type="button"></button></span>';
  if(typeof key==='number'||/^isik-[0-6]$/.test(key)||/^v5-[a-z0-9-]+$/.test(key)||/^saha-[a-z-]+$/.test(key)||/^work-[0-9]+$/.test(key))return '<img class="frame'+first+'" src="img/'+String(key).padStart(2,'0')+'.webp" alt="" decoding="async">';
  const [name,index]=key.split(':');
  const cols=2;
@@ -163,17 +170,42 @@ function shortTour(id){
  const selection=p.length===4?p[1]:p[0];
  const tool={A1:'/mpa/',E1:'H2',E2:'H2',C4:'F2',H2:'E',H4:'H'}[id];
  return chapter([[null,first,selection,photoId],...(saha[id]||[]),
- ...(id==='A2'?[...isSatiri(id,'Mağaza Aydınlatması'),
+ ...(id==='A2'?[[null,'Işığın düştüğü yüzey','Spotun yerini belirlerken duvarda, kolonda ve zeminde bırakacağı ışığa da bakıyoruz. Videoda her spotun aydınlattığı yüzey ayrı ayrı görülüyor.','film-isik-dagilimi'],...isSatiri(id,'Mağaza Aydınlatması'),
  [null,'Sarkıtların yerleşimi','Bu mağazada sarkıtları sergilenen mobilyaların üzerine yerleştirdik. Tavandaki ray spotları ise ürünlere yönelttik.','saha-sarkit']]:[]),
- ...(id==='A2'?[[null,'Gömme spotların yerleşimi','Armatürler takılmadan önce tavandaki spot yuvalarının hizasını ve duvarlara olan mesafelerini kontrol ediyoruz.','saha-spot-yuva'],[null,'Manyetik ray hattı','Ray hattını tavan kapanmadan önce çizgiye göre yerleştiririz. İki hattın aralığı ve gizli LED bandına olan mesafe en baştan ölçülür, çünkü bitmiş tavanda en küçük sapma bile gözle görünür.','v5-a2-magnet']]:[]),
+ ...(id==='A2'?[[null,'Gömme spotların yerleşimi','Armatürler takılmadan önce tavandaki spot yuvalarının hizasını ve duvarlara olan mesafelerini kontrol ediyoruz.','saha-spot-yuva'],[null,'Spotların aynı doğrultuda dizilmesi','Uzun bir sırada küçük bir kayma bile göze çarpar. Videodaki yeşil çizgiler spotların izlediği doğrultuyu gösteriyor. Işıklar kumandayla sıra sıra açılıyor.','film-spot-hizasi'],[null,'Manyetik ray hattı','Ray hattını tavan kapanmadan önce çizgiye göre yerleştiririz. İki hattın aralığı ve gizli LED bandına olan mesafe en baştan ölçülür, çünkü bitmiş tavanda en küçük sapma bile gözle görünür.','v5-a2-magnet']]:[]),
+ ...(id==='A4'?isSatiri(id,'Kumsmall','film-kumanda','Mağazada kumandayla aydınlatma','Lineer LED hatlarını ve spotları gruplara ayırdık. Videoda önce tavandaki ışık hatları, ardından spotlar kumandayla sırayla yanıyor. Evde de ışıkları aynı şekilde gruplara ayırabiliriz.'):[]),
  [link,title,example,secondFrame(id,link),tool],...isSatiri(id,undefined,id==='C1'?'v5-c1-role':undefined),
  ...(id==='D5'?isSatiri(id,'Çatı Hasarı',null,null,'Çatının uçmasıyla havai besleme kablosu zarar gördü. Hasarlı kabloyu yeniledik. Proje fotoğraflarında hattın çatıya girişini ve eski kablodaki hasarı görebilirsiniz.'):[])],pages[id].title)
 }
 function secondFrame(id,link){
  return ({A1:7,A2:'isik-4',A3:'v5-a3-makine-ikinci',A4:8,B1:12,B2:'field:1',B3:15,C1:17,C2:18,C3:16,C4:20,D1:'v5-d1-ikinci',D2:'v5-d2-ikinci',D3:'v5-d3-ikinci',D4:'v5-d4-ikinci',D5:'v5-d5-ikinci',E1:'v5-e1-ikinci',E2:'v5-e2-ikinci',F2:'v5-f2-ikinci',G1:'v5-g1-ikinci',G2:'v5-g2-ikinci',G3:'v5-g3-ikinci',G4:'field:0',G5:'v5-g5-ikinci',H1:4,H2:40,H3:41,H4:42})[id]
 }
+// Video yalnızca ekrandayken oynar. Hareketi azaltma tercihinde kullanıcı başlatana kadar kapak karesi kalır.
+function bindClips(){
+ for(const clip of main.querySelectorAll('.clip')){
+  const video=clip.querySelector('video'),button=clip.querySelector('button'),film=clip.parentElement;
+  let seen=false,wanted=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  video.muted=true;
+  const label=()=>{
+   button.setAttribute('aria-label',video.paused?'Videoyu oynat':'Videoyu duraklat');
+   button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="'+(video.paused?'M8 5v14l11-7z':'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z')+'"/></svg>';
+  };
+  // Telefonda her kare kendi metninin üstünde durur, masaüstünde yalnızca .live olan görünür.
+  const sync=()=>{
+   const shown=seen&&(clip.classList.contains('live')||getComputedStyle(film).display==='contents');
+   clip.inert=!shown;
+   if(shown&&wanted)video.play().catch(()=>{});else video.pause();
+  };
+  button.onclick=()=>{wanted=video.paused;sync()};
+  video.onplay=video.onpause=label;label();
+  const view=new IntersectionObserver(([e])=>{seen=e.isIntersecting;sync()},{threshold:.25});
+  view.observe(clip);
+  new MutationObserver(sync).observe(clip,{attributes:true,attributeFilter:['class']});
+ }
+}
 function bindShowcase(id){
  Pano.bind(id);
+ bindClips();
  if(id==='G'){
   const shot=main.querySelector('.walk-film img[src="img/37.webp"]');
   const inside=document.createElement('template');

@@ -492,7 +492,7 @@ function startMotion(){
   graph.parentElement.insertAdjacentHTML('beforeend',a('/mpa/','Malzeme planını oluştur'));
  }
  for(const walk of main.querySelectorAll('.project-walk')){
-  const film=walk.querySelector('.walk-film'),pics=[...film.querySelectorAll(':scope > img,:scope > .sheet,:scope > .dual-shot')],articles=[...walk.querySelectorAll('article')];
+  const film=walk.querySelector('.walk-film'),pics=[...film.querySelectorAll(':scope > img,:scope > .sheet,:scope > .dual-shot,:scope > .clip')],articles=[...walk.querySelectorAll('article')];
   let raf=0,selected=-1;
   function present(index){
    selected=index;
@@ -504,7 +504,7 @@ function startMotion(){
      el.classList.toggle('live',el===frame);
     }
    };
-   if(img.complete&&img.naturalWidth)reveal();
+   if(!img||img.complete&&img.naturalWidth)reveal();
    else img.decode().then(reveal,()=>{if(img.naturalWidth)reveal()});
   }
   const paint=()=>{
